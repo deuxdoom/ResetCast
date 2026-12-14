@@ -13,9 +13,6 @@
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Extras)' == 'true'">
-    <DefineConstants>$(DefineConstants);EXTRAS</DefineConstants>
-  </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="brand\Galmuri-LICENSE.txt" LogicalName="Galmuri.OFL" />
   </ItemGroup>

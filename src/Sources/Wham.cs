@@ -1,4 +1,3 @@
-#if EXTRAS
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -83,4 +82,3 @@ internal sealed class Wham : IDisposable
 
     public void Dispose() => http.Dispose();
 }
-#endif

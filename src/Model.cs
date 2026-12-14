@@ -55,9 +55,7 @@ internal sealed class AlertWindow
 
 internal sealed class PersonalState
 {
-#if EXTRAS
     internal bool ViaWham;
-#endif
     internal Window FiveHour, Weekly;
     internal string ReachedType;
     internal bool? OrdinaryUsageAllowed;

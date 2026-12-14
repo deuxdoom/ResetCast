@@ -7,21 +7,36 @@ namespace ResetCast;
 
 internal sealed class Settings
 {
-    internal readonly bool Portable;
     internal readonly IniFile Config;
     internal readonly IniFile State;
     internal readonly Log Log;
 
     internal Settings() : this(AppDomain.CurrentDomain.BaseDirectory,
-                                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) { }
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) { }
 
-    internal Settings(string exeDir, string roaming, string local)
+    internal Settings(string exeDir, string local)
     {
-        string portableFile = Path.Combine(exeDir, "ResetCast.ini");
-        Portable = File.Exists(portableFile);
-        string dir = Portable ? exeDir : Path.Combine(local, "ResetCast");
-        Config = new IniFile(Portable ? portableFile : Path.Combine(roaming, "ResetCast", "settings.ini"));
+        string path = Path.Combine(exeDir, "ResetCast.ini");
+        Config = new IniFile(path);
+        if (Config.Empty)
+        {
+            Config["Size"] = "100";
+            Config["TopMost"] = "true";
+            Config["PetMode"] = "false";
+            Config["Sound"] = "true";
+            Config["WindowsNotifications"] = "true";
+            Config["ForecastAlerts"] = "true";
+            Config["ForecastThreshold"] = "70";
+            Config["CodexKeepAlive"] = "false";
+            Config["CodexPath"] = "";
+            Config["WhamFallback"] = "false";
+            Config["Ntfy"] = "false";
+            Config["NtfyTopic"] = "";
+            Config.Save();
+        }
+
+        // 사용자별 알림 이력과 진단 정보는 실행 파일을 공유해도 섞이지 않게 분리합니다.
+        string dir = Path.Combine(local, "ResetCast");
         State = new IniFile(Path.Combine(dir, "state.ini"));
         Log = new Log(dir);
     }
@@ -40,6 +55,8 @@ internal sealed class IniFile
         this.path = path;
         lines = File.Exists(path) ? new List<string>(File.ReadAllLines(path, Utf8)) : new List<string>();
     }
+
+    internal bool Empty => lines.Count == 0;
 
     internal bool Enabled(string key) =>
         this[key] != "0" && !string.Equals(this[key], "false", StringComparison.OrdinalIgnoreCase);

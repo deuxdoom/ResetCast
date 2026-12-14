@@ -1,4 +1,3 @@
-#if EXTRAS
 using System;
 using System.Text;
 using System.Threading;
@@ -65,4 +64,3 @@ internal sealed class Phone : IDisposable
         http.Dispose();
     }
 }
-#endif

@@ -22,11 +22,14 @@ jobs:
         shell: pwsh
         run: |
           ./tools/verify.ps1
-          ./tools/verify.ps1 -Extras
+          $hash = (Get-FileHash dist/ResetCast.exe -Algorithm SHA256).Hash
+          "$hash  ResetCast.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: ResetCast-Windows
-          path: bin/verified/release/
+          path: |
+            dist/ResetCast.exe
+            dist/SHA256SUMS.txt
           if-no-files-found: error
 
   release:

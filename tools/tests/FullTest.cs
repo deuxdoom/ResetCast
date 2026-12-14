@@ -17,9 +17,8 @@ internal static partial class FullTest
         GlobalChecks();
         PersonalChecks();
         AlertChecks();
-#if EXTRAS
         Extras();
-#endif
+        SettingsChecks();
         RefillChecks();
         Television(args.Length == 2 && args[0] is "--preview" or "--preview-ko" ? args[1] : null,
                    args.Length > 0 && args[0] == "--preview-ko");
@@ -31,20 +30,7 @@ internal static partial class FullTest
                 && BitConverter.ToInt16(pcm, 44) == 0 && BitConverter.ToInt16(pcm, pcm.Length - 2) == 0,
                 "PCM");
         }
-        if (args.Length == 2 && args[0] == "--demo") Demo(args[1]);
         Console.WriteLine("ResetCast scenarios passed");
-    }
-
-    // 설치나 네트워크 없이 실제 펫 시트와 배포본에서 합성한 두 음색을 비교합니다.
-    private static void Demo(string path)
-    {
-        string Image(string name) => Convert.ToBase64String(File.ReadAllBytes("brand/" + name));
-        string html = File.ReadAllText("tools/brand/preview.html")
-            .Replace("{{icon}}", Image("icon-32.png"))
-            .Replace("{{watch}}", Convert.ToBase64String(Chime.Render(false)))
-            .Replace("{{landed}}", Convert.ToBase64String(Chime.Render(true)))
-            .Replace("{{sprite}}", Image("pets/resetcast/spritesheet.png"));
-        File.WriteAllText(path, html);
     }
 
     private static void Timing()

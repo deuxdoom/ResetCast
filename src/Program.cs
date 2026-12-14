@@ -47,9 +47,13 @@ internal static class Program
 
         Settings settings = null;
         try { settings = new Settings(); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException
+                                  or System.Security.SecurityException)
         {
-            // 설정을 읽을 수 없어도 메모리에서 공개 데이터를 갱신합니다.
+            MessageBox.Show(Voice.Pick(
+                "설정이나 상태 파일을 열 수 없어 기본값으로 실행합니다. 실행 폴더의 쓰기 권한과 ResetCast.ini의 UTF-8 인코딩을 확인하세요.",
+                "Settings or state unavailable. Using defaults. Check write access beside the app and save ResetCast.ini as UTF-8."),
+                "ResetCast", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         using var site = new ResetSite(settings);
         using var personal = new PersonalSource(settings, () => site.Now);

@@ -5,9 +5,6 @@
     <LangVersion>latest</LangVersion>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Extras)' == 'true'">
-    <DefineConstants>$(DefineConstants);EXTRAS</DefineConstants>
-  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\ResetCast.csproj" />
     <Reference Include="System.Drawing" />

@@ -54,11 +54,7 @@ internal sealed class Http : IDisposable
     }
 
     // 작업 스레드에서 호출합니다. 요청 중이거나 대기 중이면 새 연결을 만들지 않습니다.
-#if EXTRAS
     internal string Get(string path, string bearer = null, byte[] message = null)
-#else
-    internal string Get(string path)
-#endif
     {
         var uri = new Uri(origin, path);
         if (uri.Scheme != origin.Scheme || uri.Host != origin.Host || uri.Port != origin.Port)
@@ -83,7 +79,6 @@ internal sealed class Http : IDisposable
         {
             // 느린 응답이 조금씩 도착해도 읽기 전체에 제한 시간을 적용합니다.
             using var timeout = new Timer(r => ((HttpWebRequest)r).Abort(), request, TimeoutMs, Timeout.Infinite);
-#if EXTRAS
             if (bearer != null)
             {
                 if (uri.Scheme != Uri.UriSchemeHttps || uri.Host != "chatgpt.com" || uri.Port != 443 || message != null ||
@@ -101,7 +96,6 @@ internal sealed class Http : IDisposable
                 using var output = request.GetRequestStream();
                 output.Write(message, 0, message.Length);
             }
-#endif
             DateTimeOffset start = DateTimeOffset.UtcNow;
             using var response = Open(request);
             var headers = response.Headers;

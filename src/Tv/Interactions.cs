@@ -168,9 +168,7 @@ internal sealed partial class TvWindow
         if (site.Announcement is string report) details += "opentherank.com · " + report + "\n";
         if (brain.Mode == Screen.Landed) details += Outcome() + "\n";
         string provider = "Codex CLI";
-#if EXTRAS
         if (current?.ViaWham == true) provider = "WHAM";
-#endif
         return details + provider + " · " + Time(personalAt) + "\n" + Notify.Source + " · " + Time(globalAt);
     }
 }

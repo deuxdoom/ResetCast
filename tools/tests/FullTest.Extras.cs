@@ -1,4 +1,3 @@
-#if EXTRAS
 using System;
 using ResetCast.Sources;
 using static ResetCast.SelfTest;
@@ -37,4 +36,3 @@ internal static partial class FullTest
         Denied(() => h.Get("https://other.invalid/", "invalid"));
     }
 }
-#endif
