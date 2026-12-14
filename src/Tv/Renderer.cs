@@ -12,6 +12,7 @@ internal struct Frame
     internal double Fraction;
     internal int Global, Five, Week;
     internal int Act, Age;
+    internal Sources.Sky? Sky;
     internal bool Blink, Hover;
 }
 
@@ -113,7 +114,7 @@ internal sealed partial class Renderer : IDisposable
         {
             if (cell == 2) value = Header(value) ?? value;
             foreach (char c in value)
-                if (c > 127)
+                if (c > 127 && c != '°')
                 {
                     Hangul(value, y, cell, color, glow);
                     return;
@@ -226,6 +227,7 @@ internal sealed partial class Renderer : IDisposable
 
     private void Content(Frame f, int accent, double landed)
     {
+        if (f.Mode == Screen.Clock) { Clock(f); return; }
         if (f.Act != 0) Expression(f.Act, f.Age);
         else
         {

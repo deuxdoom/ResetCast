@@ -189,7 +189,8 @@ internal sealed partial class TvWindow : Form
                 Screen.NoSignal => Renderer.Gray, _ => Renderer.Cyan
             });
             if (changed) tip.SetToolTip(this, Details());
-            delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
+            if (frame.Mode != Screen.Clock)
+                delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
         }
         else cycle.Reset();
         // 최초 CLR·셸·HTTPS 초기화 페이지를 한 번만 반환합니다. 반복 정리는 페이지 폴트를 유발합니다.
@@ -254,6 +255,7 @@ internal sealed partial class TvWindow : Form
             source.Updated -= Personal;
             site.Updated -= Global;
             timer.Dispose();
+            StopWeather();
             notify.Dispose();
             tip.Dispose();
             menu.Dispose();

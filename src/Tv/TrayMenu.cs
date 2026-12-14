@@ -71,6 +71,7 @@ internal sealed partial class TvWindow
             }, () => cycle.Seconds == seconds);
         Item(menu, Pick("가끔 딴짓하기", "Idle antics"),
             () => Store("IdlePlay", cycle.Play = !cycle.Play), () => cycle.Play);
+        ClockMenu();
         menu.Popup += delegate { menuOpen = true; Render(false); };
         menu.Collapse += delegate { menuOpen = false; Render(false); };
 

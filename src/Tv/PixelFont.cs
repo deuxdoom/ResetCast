@@ -4,7 +4,7 @@ namespace ResetCast.Tv;
 
 internal static class PixelFont
 {
-    private const string Keys = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%.:-!?/+><()'*";
+    private const string Keys = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%.:-!?/+><()'*°";
 
     // 글자별 초기화 데이터가 exe에 별도 필드로 들어가지 않게 생성 코드를 공유합니다.
     private static byte[] Glyph(byte a, byte b, byte c, byte d, byte e, byte f, byte g)
@@ -64,6 +64,7 @@ internal static class PixelFont
         Glyph( 8,  4,  2,  2,  2,  4,  8), // )
         Glyph( 4,  4,  0,  0,  0,  0,  0), // '
         Glyph( 0, 21, 14, 31, 14, 21,  0), // *
+        Glyph(14, 10, 14,  0,  0,  0,  0), // °
     };
 
     internal static byte[] Get(char ch)

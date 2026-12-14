@@ -5,7 +5,7 @@ namespace ResetCast.Tv;
 // UI의 단조 시각만 사용합니다. 데이터 조회나 알림 시각에는 관여하지 않습니다.
 internal sealed class IdleCycle
 {
-    internal const int Elapsed = 1, Forecast = 2, Remaining = 3, Pet = 4;
+    internal const int Elapsed = 1, Forecast = 2, Remaining = 3, Pet = 4, Clock = 5;
     internal const int TurnMs = 330, ActMs = 2600;
     internal int Seconds;
     internal bool Play;
@@ -30,15 +30,15 @@ internal sealed class IdleCycle
         turnAt = playAt = 0;
     }
 
-    internal static int Mask(bool time, bool forecast, bool left, bool pet) =>
+    internal static int Mask(bool time, bool forecast, bool left, bool pet, bool clock = false) =>
         (time ? 1 << Elapsed : 0) | (forecast ? 1 << Forecast : 0) |
-        (left ? 1 << Remaining : 0) | (pet ? 1 << Pet : 0);
+        (left ? 1 << Remaining : 0) | (pet ? 1 << Pet : 0) | (clock ? 1 << Clock : 0);
 
     private static int Next(int page, int mask)
     {
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < Clock; i++)
         {
-            page = page % 4 + 1;
+            page = page % Clock + 1;
             if ((mask & (1 << page)) != 0) return page;
         }
         return 0;
@@ -77,6 +77,7 @@ internal sealed class IdleCycle
 
         // 처음 보는 숫자는 충분히 읽게 하고, 채널 경계에 걸치는 동작은 다음 화면으로 미룹니다.
         if (!Play || !allowAct) { playAt = Act = 0; return Channel; }
+        if (Channel == Clock) { Act = 0; return Channel; }
         if (playAt == 0) playAt = ms + (lastAct == 0 ? 6000 : random.Next(38000, 66001));
         if (Act != 0)
         {

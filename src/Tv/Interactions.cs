@@ -15,7 +15,7 @@ internal sealed partial class TvWindow
     private bool pressed, dragging;
     private long clickAt, automatic;
     private int page;
-    private bool Holding => hover || pressed || dragging || clickAt != 0 || menuOpen;
+    private bool Holding => hover || pressed || dragging || clickAt != 0 || menuOpen || choosing;
     private DateTimeOffset? personalAt, globalAt;
 
     private void Save(IniFile file)
@@ -100,12 +100,16 @@ internal sealed partial class TvWindow
         if (e.Button == MouseButtons.Left && pressed)
         {
             pressed = false;
+            bool choose = false;
             if (dragging) Remember();
+            else if (frame.Mode == Screen.Clock && city == null && e.Y / scale is >= 98 and <= 130) choose = true;
+            else if (frame.Mode == Screen.Clock && weather != null && e.Y / scale is >= 118 and <= 130) WeatherLink();
             else if (Public(frame.Mode) && e.Y / scale is >= 110 and <= 130) Website();
             else clickAt = uptime.ElapsedMilliseconds + SystemInformation.DoubleClickTime;
             dragging = false;
             tip.Active = true;
             Capture = false;
+            if (choose) ChooseCity();
             Render(false);
         }
         base.OnMouseUp(e);
@@ -127,9 +131,8 @@ internal sealed partial class TvWindow
         {
             clickAt = 0;
             if (brain.Mode == Screen.Landed) { brain.Acknowledge(); page = 0; decision = default; }
-            else if (page == 0) page = channel == 3 || showingPet ? 1 :
-                frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
-            else page = page % 3 + 1;
+            else if (channel == IdleCycle.Remaining) page = clockMode == "off" ? 1 : IdleCycle.Clock;
+            else page = showingPet ? 1 : frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
             automatic = ms + 30000;
         }
         if (!Holding && ms >= automatic) page = 0;
@@ -171,6 +174,6 @@ internal sealed partial class TvWindow
         if (brain.Mode == Screen.Landed) details += Outcome() + "\n";
         string provider = "Codex CLI";
         if (current?.ViaWham == true) provider = "WHAM";
-        return details + provider + " · " + Time(personalAt) + "\n" + Notify.Source + " · " + Time(globalAt);
+        return details + provider + " · " + Time(personalAt) + "\n" + Notify.Source + " · " + Time(globalAt) + WeatherInfo();
     }
 }

@@ -30,7 +30,7 @@ def generate(package):
     with tarfile.open(package) as source:
         bdf = source.extractfile("package/dist/Galmuri9.bdf").read().decode()
         license_text = source.extractfile("package/dist/LICENSE.txt").read()
-    titles = "\n".join(literal for name in ("Hangul.cs", "Channels.cs", "TvWindow.cs")
+    titles = "\n".join(literal for name in ("Hangul.cs", "Channels.cs", "TvWindow.cs", "ClockFace.cs")
                        for literal in re.findall(r'"([^"\n]*)"', (tv / name).read_text(encoding="utf-8")))
     chars = "".join(sorted(set(re.findall("[가-힣]", titles))))
     lines = [

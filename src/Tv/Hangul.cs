@@ -22,7 +22,7 @@ internal sealed partial class Renderer
     private void Hangul(string value, float y, float cell, int color, bool glow)
     {
         int widthSum = -1;
-        foreach (char c in value) widthSum += c > 127 ? 10 : 6;
+        foreach (char c in value) widthSum += c > 127 && c != '°' ? 10 : 6;
         float original = cell;
         if (widthSum * cell > 172) cell = System.Math.Max(1, 172 / widthSum);
         float start = (float)System.Math.Round(120 - widthSum * cell / 2);

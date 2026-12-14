@@ -54,6 +54,7 @@ internal sealed partial class TvWindow
             Week = Led(current?.Weekly, before?.Weekly, brain.WeekUnknown),
             Badge = data.ServiceBadge(now) ? "SVC" : null
         };
+        if (page == IdleCycle.Clock) return ClockFace(f, DateTimeOffset.Now, weather, city != null, waiting);
         if (page == 3)
         {
             var w = current?.FiveHour ?? current?.Weekly;

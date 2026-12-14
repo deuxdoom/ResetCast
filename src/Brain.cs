@@ -4,7 +4,7 @@ using System.IO;
 
 namespace ResetCast;
 
-internal enum Screen { NoSignal, OnAir, Forecast, Refill, Watch, Landed }
+internal enum Screen { NoSignal, OnAir, Forecast, Refill, Watch, Landed, Clock }
 internal enum Notice { Landed, Away, Watch, Change, Soon, Forecast, Before, Refill, Spare, Grant, Expire }
 
 // 입력과 시간 경과를 UI 스레드에서 차례로 처리합니다. 판정 시각은 호출자가 공급합니다.

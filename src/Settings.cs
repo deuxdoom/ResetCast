@@ -25,6 +25,10 @@ internal sealed class Settings
             Config["PetMode"] = "false";
             Config["ChannelSeconds"] = "15";
             Config["IdlePlay"] = "true";
+            Config["ClockMode"] = "rotate";
+            Config["WeatherCity"] = "";
+            Config["WeatherLat"] = "";
+            Config["WeatherLon"] = "";
             Config["Sound"] = "true";
             Config["WindowsNotifications"] = "true";
             Config["ForecastAlerts"] = "true";

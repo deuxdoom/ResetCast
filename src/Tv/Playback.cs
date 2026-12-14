@@ -14,6 +14,11 @@ internal sealed partial class TvWindow
     private int SelectChannel(DateTimeOffset now, long ms, ref double delay)
     {
         bool normal = brain.Mode is Screen.OnAir or Screen.Forecast;
+        if (clockMode == "fixed" && page == 0 && message == null && (normal || brain.Mode == Screen.NoSignal))
+        {
+            cycle.Reset();
+            return IdleCycle.Clock;
+        }
         if (page != 0 || !normal || message != null || brain.ShortUnknown || brain.WeekUnknown)
         {
             cycle.Reset();
@@ -26,7 +31,8 @@ internal sealed partial class TvWindow
         bool clear = !data.ServiceBadge(now) && status != PersonalStatus.Failed &&
                      errors[0] == null && errors[1] == null && errors[2] == null;
         bool pet = petMode && clear;
-        int mask = IdleCycle.Mask(personal && w.ResetsAt > now, forecast, personal, pet);
+        int mask = IdleCycle.Mask(personal && w.ResetsAt > now, forecast, personal, pet,
+                                  clockMode == "rotate" && clear && cycle.Seconds > 0);
         int home = brain.Mode == Screen.Forecast ? IdleCycle.Forecast : pet ? IdleCycle.Pet : IdleCycle.Elapsed;
         return cycle.Select(ms, mask, home, Holding, ref delay, clear);
     }
@@ -35,6 +41,7 @@ internal sealed partial class TvWindow
     {
         int previous = channel;
         channel = SelectChannel(now, ms, ref delay);
+        if (channel == IdleCycle.Clock) UpdateClock(ms, ref delay);
         bool switched = channel != previous;
         if (switched)
         {

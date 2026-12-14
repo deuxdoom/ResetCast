@@ -16,6 +16,7 @@ internal static partial class FullTest
             var settings = new Settings(dir, dir);
             Require(File.Exists(ini), "settings beside executable");
             var config = settings.Config;
+            Require(config["ClockMode"] == "rotate" && Sources.City.Load(config) == null, "weather opt-in");
             Require(config.Enabled("ForecastAlerts") && config["ForecastThreshold"] == "70" &&
                     !config.Enabled("WhamFallback") && !config.Enabled("Ntfy") &&
                     !config.Enabled("CodexKeepAlive") && !config.Enabled("PetMode") &&
