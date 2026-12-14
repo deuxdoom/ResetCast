@@ -164,6 +164,46 @@ internal static partial class FullTest
         sheet.Save(preview, ImageFormat.Png);
     }
 
+    // README와 소개 페이지용으로 새 버전 안내와 교체 중 화면을 2배 크기로 나란히 그립니다.
+    private static void UpdateImages(string dir)
+    {
+        // 영어 화면은 한글이 든 줄을 걸러 내므로 언어마다 예시 노트를 따로 둡니다.
+        string ko = "- **알림 문구**\\u3000예고 시간 안내를 더 짧게 다듬었습니다.\\n" +
+            "- **펫 모드**\\u3000대기 동작이 더 자연스러워졌습니다.\\n- **안정성**\\u3000절전에서 복귀한 뒤 더 빨리 다시 확인합니다.";
+        string en = "- **Alerts**\\u3000Heads-up times read shorter.\\n" +
+            "- **Pet mode**\\u3000Idle moves look more natural.\\n- **Stability**\\u3000Rechecks sooner after sleep.";
+        var prior = CultureInfo.CurrentUICulture;
+        try
+        {
+            foreach (string locale in new[] { "ko-KR", "en-US" })
+            {
+                string json = "{\"tag_name\":\"v1.0.1\",\"draft\":false,\"prerelease\":false,\"body\":\"" +
+                    (locale == "ko-KR" ? ko : en) + "\",\"assets\":[" +
+                    "{\"name\":\"ResetCast.exe\",\"state\":\"uploaded\",\"size\":162304,\"digest\":\"" + Digest + "\"," +
+                    "\"browser_download_url\":\"https://github.com/deuxdoom/ResetCast/releases/download/v1.0.1/ResetCast.exe\"}]}";
+                var release = Release.Parse(json);
+                Require(release != null, "update image release");
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(locale);
+                using var sheet = new Bitmap(1568, 536, PixelFormat.Format32bppPArgb);
+                using (var page = Graphics.FromImage(sheet))
+                    foreach (int phase in new[] { 1, 3 })
+                    {
+                        using var window = new UpdateWindow(release, null);
+                        using var tile = new Bitmap(760, 536, PixelFormat.Format32bppPArgb);
+                        using (var g = Graphics.FromImage(tile))
+                        {
+                            g.ScaleTransform(2, 2);
+                            window.Set(phase, phase == 1 ? -1 : 2);
+                            window.Draw(g);
+                        }
+                        page.DrawImageUnscaled(tile, phase == 1 ? 0 : 808, 0);
+                    }
+                sheet.Save(Path.Combine(dir, locale == "ko-KR" ? "update-ko.png" : "update.png"), ImageFormat.Png);
+            }
+        }
+        finally { CultureInfo.CurrentUICulture = prior; }
+    }
+
     private static void UpdateClosing(Release release)
     {
         const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;

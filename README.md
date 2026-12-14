@@ -40,6 +40,7 @@ Forecast · Heads-up · Confirmed · Your own refill
 <a href="#how-it-works"><img src="https://img.shields.io/badge/HOW%20IT%20WORKS-2f353a?style=flat" alt="How it works"></a>
 <a href="#controls"><img src="https://img.shields.io/badge/CONTROLS-2f353a?style=flat" alt="Controls"></a>
 <a href="#settings"><img src="https://img.shields.io/badge/SETTINGS-2f353a?style=flat" alt="Settings"></a>
+<a href="#updates"><img src="https://img.shields.io/badge/UPDATES-2f353a?style=flat" alt="Updates"></a>
 <a href="#pet"><img src="https://img.shields.io/badge/PET%20MODE-2f353a?style=flat" alt="Pet mode"></a>
 <a href="#faq"><img src="https://img.shields.io/badge/FAQ-2f353a?style=flat" alt="FAQ"></a>
 
@@ -54,6 +55,7 @@ A global reset announcement does not mean your own account has refilled yet. Res
 | Tune alerts and sounds | [Controls](#controls) · [Settings](#settings) |
 | Get alerts on my phone | [Optional connections](#optional) |
 | Keep a pet instead of a TV | [Pet mode](#pet) |
+| Move to a new version | [Updates](#updates) |
 
 <a id="quick-start"></a>
 
@@ -129,7 +131,7 @@ Every 15 seconds the TV cycles through **elapsed time → 24-hour forecast → r
 | **Drag** | Move the TV. It snaps to screen edges and remembers its position on each monitor. |
 | **Click** | Hold the next channel for 30 seconds before returning to automatic display. On a global screen, the footer opens the [data source](https://codex-reset.com/). |
 | **Double-click** · `F5` | Refresh now. Global requests still follow the server's pacing. |
-| **Right-click** | Size, **Always on top**, **Pet mode**, sound, Windows notifications, forecast threshold, **Run at sign-in**, **Check for updates** and **Exit**. The tray icon has the same menu. |
+| **Right-click** | Size, **Always on top**, **Pet mode**, sound, Windows notifications, forecast threshold, **Run at sign-in**, **About ResetCast** (version and update check) and **Exit**. The tray icon has the same menu. |
 | **Channel rotation** | Choose Off, 10, 15, 30 or 60 seconds. Toggle **Idle antics** independently. |
 | **Desk clock** | Choose **Keep clock on** to show your PC’s time, date and weekday or **Include in rotation** to cycle through it. Use **Choose city…** to add temperature and weather. |
 | **Notifications → Preview watch sound · Preview reset sound** | Play both chimes. No alert is sent and the alert history stays unchanged. |
@@ -159,7 +161,7 @@ UpdateCheck=true
 - `Size` accepts `75`, `100` or `150`.
 - `CodexPath` can point to a trusted Codex CLI executable by absolute path.
 - By default the CLI child process exits after each read. `CodexKeepAlive=true` keeps one connection open.
-- `UpdateCheck=false` stops the automatic release check. **Check for updates** in the menu still works.
+- `UpdateCheck=false` stops the automatic release check. **About ResetCast → Check for updates** still works.
 
 <a id="optional"></a>
 
@@ -175,6 +177,32 @@ UpdateCheck=true
 **Anyone who knows your ntfy.sh topic can read these alerts.** Only public forecasts, heads-ups and confirmations are sent. Read [SECURITY.md](SECURITY.md) before turning them on.
 
 </details>
+
+<a id="updates"></a>
+
+## 🔄 Updates
+
+ResetCast checks GitHub for a new release one minute after launch and once a day after that. When one is out, a TV-style window shows the version and what changed. A notice from the automatic check does not take focus from the app you are using.
+
+<p align="center">
+  <img src="brand/update.png" width="760" alt="Update window: a new version notice and the file swap in progress">
+  <br>
+  <sub>Example notice for a new version (left) and an update in progress (right)</sub>
+</p>
+
+**Update now** runs four steps, shown by the lights under the progress bar.
+
+| Step | What happens |
+| --- | --- |
+| **GET** | Downloads the new `ResetCast.exe` beside the current one. Closing the window here cancels the update. |
+| **CHECK** | Continues only if the size and SHA-256 match what GitHub publishes and the product name and version match the release. |
+| **SWAP** | Renames the running file to `ResetCast.exe.old` and puts the new one in its place. `ResetCast.ini`, alert history and the TV's position stay put. |
+| **RESTART** | Starts the new version. Once its TV appears, the old one exits, the `.old` file is removed and the screen shows `UPDATED` for a minute. If it does not appear within 30 seconds, the previous file is restored. |
+
+- **Later** asks again the next day. **About ResetCast → Check for updates** in the right-click menu checks right away.
+- GitHub only receives the app name and version. To stop automatic checks, set `UpdateCheck=false` in [Settings](#settings).
+- If the app folder is not writable, choose **Download page** and replace the file yourself.
+- If the automatic restore fails, exit the app, copy `ResetCast.exe.old` to a separate folder, rename the copy to `ResetCast.exe` and run it.
 
 <a id="pet"></a>
 
@@ -247,13 +275,6 @@ Not by default. Authentication stays with the Codex CLI. Only if you set `WhamFa
 <summary><b>How often does it contact codex-reset.com?</b></summary>
 
 Never more than once a minute. It polls faster only around likely reset times and backs off on errors, so a typical hour stays well within the site's limit.
-
-</details>
-
-<details>
-<summary><b>How does updating work?</b></summary>
-
-One minute after launch and once a day after that, ResetCast asks GitHub for the latest release. When a newer version is out, a TV-style window lists what changed. **Update now** downloads the new `ResetCast.exe` beside the current one, checks its size, SHA-256 and version, swaps the files and restarts. Your settings stay where they are. Closing the window during the download cancels it. If the new widget does not appear within 30 seconds, ResetCast restores the previous file. If recovery fails, exit the app, copy `ResetCast.exe.old` to a separate folder, rename the copy to `ResetCast.exe` and run it. **Later** asks again the next day. If the app folder is not writable, use **Download page**.
 
 </details>
 

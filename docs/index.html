@@ -231,7 +231,7 @@
         <dt><kbd data-i18n="c.drag">Drag</kbd></dt><dd data-i18n="c.drag.p">Move it anywhere. It snaps to screen edges and remembers its place on each monitor.</dd>
         <dt><kbd data-i18n="c.click">Click</kbd></dt><dd data-i18n="c.click.p">Hold the next channel for 30 seconds. Automatic rotation switches every 15 seconds and pauses while you hover.</dd>
         <dt><kbd data-i18n="c.dbl">Double-click</kbd> <kbd>F5</kbd></dt><dd data-i18n="c.dbl.p">Refresh now. Global requests still follow the server's pacing.</dd>
-        <dt><kbd data-i18n="c.right">Right-click</kbd></dt><dd data-i18n="c.right.p">Adjust channel rotation, idle antics, pet mode, size, sound and alerts. Choose Desk clock to keep the local time and date on screen and select a city for weather.</dd>
+        <dt><kbd data-i18n="c.right">Right-click</kbd></dt><dd data-i18n="c.right.p">Adjust channel rotation, idle antics, pet mode, size, sound and alerts. Choose Desk clock to keep the local time and date on screen and select a city for weather. About ResetCast shows the version and checks for updates right away.</dd>
         <dt><kbd data-i18n="c.hover">Hover</kbd></dt><dd data-i18n="c.hover.p">Exact local times, usage and the last check for each window.</dd>
       </dl>
     </div>
@@ -246,9 +246,47 @@ Sound=true
 WindowsNotifications=true
 ForecastAlerts=true
 ForecastThreshold=70
-CodexKeepAlive=false</code></pre>
+CodexKeepAlive=false
+UpdateCheck=true</code></pre>
       <figcaption data-i18n="c.ini">On first launch, the app creates <code>ResetCast.ini</code> beside the exe. The TV, menus and alerts follow the Windows display language. Korean and English are supported.</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="section" id="updates">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">AUTO UPDATE</p>
+      <h2 data-i18n="u.title">New versions come on air</h2>
+      <p data-i18n="u.lead">One minute after launch and once a day after that, ResetCast checks GitHub for a new release. A TV-style window shows what changed without taking focus from your work.</p>
+    </div>
+    <figure class="shot">
+      <img class="en-only" src="img/update.png" alt="Update window: a new version notice and the file swap in progress" width="1568" height="536" loading="lazy">
+      <img class="ko-only" src="img/update-ko.png" alt="업데이트 창: 새 버전 안내와 파일 교체 진행 화면" width="1568" height="536" loading="lazy">
+    </figure>
+    <ol class="steps upd">
+      <li class="step" style="--c:var(--phosphor)">
+        <span class="tag">01 GET</span>
+        <h3 data-i18n="u1.t">Download</h3>
+        <p data-i18n="u1.p">Update now downloads the new <code>ResetCast.exe</code> beside the current one. Closing the window at this step cancels the update.</p>
+      </li>
+      <li class="step" style="--c:var(--phosphor)">
+        <span class="tag">02 CHECK</span>
+        <h3 data-i18n="u2.t">Verify</h3>
+        <p data-i18n="u2.p">It continues only if the size and SHA-256 match what GitHub publishes and the product name and version match the release.</p>
+      </li>
+      <li class="step" style="--c:var(--phosphor)">
+        <span class="tag">03 SWAP</span>
+        <h3 data-i18n="u3.t">Swap</h3>
+        <p data-i18n="u3.p">The running file becomes <code>ResetCast.exe.old</code> and the new one takes its place. Settings, alert history and the TV's position stay put.</p>
+      </li>
+      <li class="step" style="--c:var(--mint)">
+        <span class="tag">04 RESTART</span>
+        <h3 data-i18n="u4.t">Restart</h3>
+        <p data-i18n="u4.p">Once the new TV appears, the old one exits and the screen shows UPDATED for a minute. If it does not appear within 30 seconds, the previous file comes back.</p>
+      </li>
+    </ol>
+    <p class="rule" data-i18n="u.rule"><b>Your call:</b> nothing changes until you press Update now. Later asks again the next day, and <code>UpdateCheck=false</code> turns off automatic checks. GitHub only receives the app name and version.</p>
   </div>
 </section>
 
