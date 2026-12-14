@@ -26,11 +26,10 @@ internal static class Program
         {
             // 설정을 읽을 수 없어도 메모리에서 공개 데이터를 갱신합니다.
         }
-        using var personal = new PersonalSource(settings);
         using var site = new ResetSite(settings);
+        using var personal = new PersonalSource(settings, () => site.Now);
         using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        using var window = new PersonalView(personal) { Icon = icon };
-        site.Updated += personal.GlobalChanged;
+        using var window = new PersonalView(personal, site, settings, icon);
         window.Shown += delegate { personal.Start(); site.Start(); };
         Application.Run(window);
         return 0;

@@ -60,7 +60,7 @@ internal sealed class RefillCheck
             at.AddSeconds(20) > now)
         {
             reset = at;
-            used = at <= now ? 0 : window.UsedPercent;
+            used = window.UsedPercent;
             check = at.AddSeconds(20);
             delay = 30;
             waiting = false;

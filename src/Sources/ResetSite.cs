@@ -13,6 +13,7 @@ internal sealed class ResetSite : IDisposable
     private readonly Settings settings;
     private readonly object gate = new object();
     private volatile bool stopped;
+    private bool wake;
     private volatile GlobalState current = new GlobalState();
 
     internal GlobalState Current => current;
@@ -35,9 +36,25 @@ internal sealed class ResetSite : IDisposable
 
     private TimeSpan Delay(out ResetFeed feed)
     {
+        if (wake)
+        {
+            feed = ResetFeed.Push;
+            var waitForSite = http.RetryAfter;
+            if (waitForSite == TimeSpan.Zero) wake = false;
+            return waitForSite;
+        }
         var wait = schedule.Next(clock.Elapsed, current.Hot(Now), out feed);
         var retry = http.RetryAfter;
         return wait > retry ? wait : retry;
+    }
+
+    internal void Resume()
+    {
+        lock (gate)
+        {
+            wake = true;
+            Monitor.Pulse(gate);
+        }
     }
 
     // 긴 유휴 간격마다 스레드 풀 작업자를 새로 만들지 않고 다음 기한까지 잠듭니다.
@@ -45,13 +62,17 @@ internal sealed class ResetSite : IDisposable
     {
         while (!stopped)
         {
-            var wait = Delay(out var feed);
-            if (wait > TimeSpan.Zero)
+            ResetFeed feed;
+            lock (gate)
             {
-                int ms = (int)Math.Min(int.MaxValue, Math.Ceiling(wait.TotalMilliseconds));
-                lock (gate)
-                    if (!stopped) Monitor.Wait(gate, ms);
-                continue;
+                if (stopped) return;
+                var wait = Delay(out feed);
+                if (wait > TimeSpan.Zero)
+                {
+                    int ms = (int)Math.Min(int.MaxValue, Math.Ceiling(wait.TotalMilliseconds));
+                    Monitor.Wait(gate, ms);
+                    continue;
+                }
             }
             Poll(feed);
         }

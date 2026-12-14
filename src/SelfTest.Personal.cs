@@ -36,12 +36,13 @@ internal static partial class SelfTest
                 partial.Credits == null, "unknown window and omitted details");
         Require(PersonalSource.Next(weekly, now) == now.AddMinutes(15) &&
                 PersonalSource.Next(partial, now) == now.AddMinutes(5), "personal cadence");
-        var boundary = weekly.Weekly.ResetsAt.Value;
-        Require(PersonalSource.Next(weekly, boundary.AddSeconds(-10)) == boundary.AddSeconds(20) &&
-                PersonalSource.Next(weekly, boundary.AddSeconds(20)) == boundary.AddMinutes(15).AddSeconds(20),
-                "weekly boundary");
-        var shortReset = both.FiveHour.ResetsAt.Value;
-        Require(PersonalSource.Next(both, shortReset.AddSeconds(4)) == shortReset.AddSeconds(20),
-                "5h boundary");
+        foreach (Window w in new[] { weekly.Weekly, both.FiveHour })
+        {
+            var boundary = w.ResetsAt.Value;
+            var check = new RefillCheck();
+            check.Observe(w, now, boundary.AddSeconds(-10), null);
+            Require(!check.Due(boundary.AddSeconds(4), out var next) && next == boundary.AddSeconds(20) &&
+                check.Due(next, out _) && !check.Due(next, out _), "personal boundary");
+        }
     }
 }

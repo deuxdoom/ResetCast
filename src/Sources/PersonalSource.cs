@@ -12,19 +12,20 @@ internal sealed class PersonalSource : IDisposable
     private readonly object gate = new object();
     private readonly Settings settings;
     private readonly bool keepAlive;
-    private readonly DateTimeOffset started = DateTimeOffset.UtcNow;
-    private bool running, refresh = true, firstPush = true;
+    private readonly Func<DateTimeOffset> clock;
+    private bool running, refresh = true;
     private volatile bool stopped;
     private AppServer server;
     private object notification;
 
     internal PersonalState Current { get; private set; }
     internal PersonalStatus Status { get; private set; }
-    internal event Action<PersonalStatus, PersonalState> Updated;
+    internal event Action<PersonalStatus, PersonalState, DateTimeOffset?> Updated;
 
-    internal PersonalSource(Settings settings)
+    internal PersonalSource(Settings settings, Func<DateTimeOffset> clock)
     {
         this.settings = settings;
+        this.clock = clock;
         string option = settings?.Config["CodexKeepAlive"];
         keepAlive = option == "1" || string.Equals(option, "true", StringComparison.OrdinalIgnoreCase);
     }
@@ -39,18 +40,6 @@ internal sealed class PersonalSource : IDisposable
         }
     }
 
-    internal void GlobalChanged(ResetFeed feed, GlobalState state)
-    {
-        if (state == null) return;
-        if (feed == ResetFeed.Push && firstPush)
-        {
-            firstPush = false;
-            // 첫 조회에 실린 과거 공지는 앱 시작 시의 개인 조회로 충분합니다.
-            if (state.ResetAt < started) return;
-        }
-        if (state.Confirmed) Refresh();
-    }
-
     internal void Refresh()
     {
         lock (gate)
@@ -63,18 +52,8 @@ internal sealed class PersonalSource : IDisposable
     internal static DateTimeOffset Next(PersonalState state, DateTimeOffset lastRead)
     {
         bool busy = state?.FiveHour?.UsedPercent >= 80 || state?.Weekly?.UsedPercent >= 80;
-        var due = lastRead.AddMinutes(busy ? 5 : 15);
-        void Consider(Window window)
-        {
-            if (window?.ResetsAt is DateTimeOffset reset && reset < due)
-            {
-                var check = reset.AddSeconds(20);
-                if (check > lastRead && check < due) due = check;
-            }
-        }
-        Consider(state?.FiveHour);
-        Consider(state?.Weekly);
-        return due;
+        // 경계 재확인과 재시도는 RefillCheck에서만 예약합니다.
+        return lastRead.AddMinutes(busy ? 5 : 15);
     }
 
     private void Run()
@@ -99,14 +78,19 @@ internal sealed class PersonalSource : IDisposable
                 refresh = false;
                 if (limits == null) lastRead = now;
             }
-            if (limits == null) Read();
+            DateTimeOffset? requested = null;
+            if (limits == null)
+            {
+                requested = clock();
+                Read();
+            }
             else
             {
                 try { Current = RateLimits.Update(limits, Current); }
                 catch (FormatException) { continue; }
                 Status = PersonalStatus.Ready;
             }
-            if (!stopped) Updated?.Invoke(Status, Current);
+            if (!stopped) Updated?.Invoke(Status, Current, requested);
         }
     }
 
