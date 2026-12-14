@@ -10,7 +10,7 @@ def render_png(out, svg_name, png_name, w, h):
     subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                     "--default-background-color=00000000", f"--window-size={w},{h}", f"--screenshot={dst}", src],
                    check=True, capture_output=True, timeout=60)
-    print(f"  brand/{png_name}  (png)")
+    print(f"  {os.path.basename(out)}/{png_name}  (png)")
 
 
 def render_previews(out):
