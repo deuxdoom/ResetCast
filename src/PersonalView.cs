@@ -20,6 +20,7 @@ internal sealed class PersonalView : Form
     private PersonalState current, before;
     private DateTimeOffset announced, until;
     private string landed, refill, message;
+    private bool watchMessage;
 
     private static Label Line(int height) => new Label
     {
@@ -74,13 +75,20 @@ internal sealed class PersonalView : Form
         {
             landed = text;
             before = current;
+            current = null;
             announced = now;
             status = PersonalStatus.Loading;
             message = null;
         }
-        else if (type == Notice.Refill) refill = text;
-        else if (type is not (Notice.Watch or Notice.Change or Notice.Forecast))
+        else if (type == Notice.Refill)
         {
+            refill = text;
+            message = null;
+        }
+        else if (type is Notice.Watch or Notice.Forecast) message = null;
+        else
+        {
+            watchMessage = type is Notice.Change or Notice.Soon;
             message = text;
             until = now.AddMinutes(1);
         }
@@ -128,6 +136,7 @@ internal sealed class PersonalView : Form
         var now = site.Now;
         var next = brain.Tick(now);
         var mode = brain.Mode;
+        var global = brain.GlobalData;
         header.Text = mode switch
         {
             Screen.NoSignal => "NO SIGNAL", Screen.OnAir => "ON AIR",
@@ -138,14 +147,13 @@ internal sealed class PersonalView : Form
             Screen.Watch or Screen.Forecast => Color.FromArgb(255, 200, 105),
             Screen.NoSignal => Color.Silver, _ => Color.FromArgb(112, 239, 200)
         };
-        if (now >= until) message = null;
+        if (now >= until || watchMessage && !global.Watch(now)) message = null;
         if (message != null && until < next) next = until;
-        var global = brain.GlobalData;
         bool showGlobal = mode is Screen.Watch or Screen.Landed or Screen.Forecast;
         credit.Text = showGlobal ? Notify.Source : "";
         bulletin.Text = mode switch
         {
-            Screen.Landed => landed,
+            Screen.Landed => landed + PersonalChange(),
             Screen.Watch => Watch(global.Window, false),
             Screen.Refill => refill,
             Screen.Forecast when global.Probability24 != null => Forecast(global, now),
@@ -164,6 +172,22 @@ internal sealed class PersonalView : Form
         }
     }
 
+    private string PersonalChange()
+    {
+        if (before == null || current == null || status != PersonalStatus.Ready) return "";
+        bool shortDrop = current.FiveHour?.UsedPercent < before.FiveHour?.UsedPercent;
+        bool weekDrop = current.Weekly?.UsedPercent < before.Weekly?.UsedPercent;
+        if (shortDrop || weekDrop)
+        {
+            string what = shortDrop && weekDrop ? Limit(false) + " · " + Limit(true) : Limit(weekDrop);
+            return "\n" + what + Pick(" 사용률이 낮아졌습니다.", " usage decreased.");
+        }
+        if (current.FiveHour == null && current.Weekly == null ||
+            current.FiveHour?.UsedPercent != before.FiveHour?.UsedPercent ||
+            current.Weekly?.UsedPercent != before.Weekly?.UsedPercent) return "";
+        return Pick("\n내 한도 사용률은 그대로입니다.", "\nYour usage is unchanged.");
+    }
+
     private string Summary()
     {
         string Describe(bool week, Window w, Window prior, bool unknown)
@@ -176,7 +200,7 @@ internal sealed class PersonalView : Form
                 text += w.UsedPercent + Pick("% 사용", "% used");
                 if (w.ResetsAt > site.Now)
                     text += Pick("   리셋 예정 ", "   Due ") + w.ResetsAt.Value.ToLocalTime().ToString("MM/dd HH:mm");
-                else if (!unknown && w.ResetsAt != null) text += Pick("   확인 중", "   Checking");
+                if (!unknown && brain.Checking(week, site.Now)) text += Pick("   확인 중", "   Checking");
             }
             if (unknown) text += Pick("  미확인", "  Unverified");
             return text + "\n";

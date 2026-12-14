@@ -13,7 +13,7 @@ internal sealed partial class Brain
     private readonly IniFile state;
     private readonly Log log;
     private readonly Func<Notice, string, bool> show;
-    private readonly bool forecastAlerts;
+    private readonly bool forecastAlerts, firstRun;
     private readonly int threshold;
     private readonly DateTimeOffset started;
     private GlobalState global = new GlobalState();
@@ -30,6 +30,7 @@ internal sealed partial class Brain
     internal Brain(IniFile state, IniFile config, DateTimeOffset start, Func<Notice, string, bool> show)
     {
         this.state = state;
+        firstRun = state["ResetCursor"] == null;
         this.show = show;
         started = start;
         forecastAlerts = config?.Enabled("ForecastAlerts") ?? true;
@@ -130,10 +131,10 @@ internal sealed partial class Brain
         if (cursor == id || prior == time && at != null ||
             at != null && long.TryParse(prior, out long last) && at.Value.ToUnixTimeSeconds() < last) return;
 
-        bool historical = at == null ? cursor == null : at < started && cursor == null;
+        bool historical = at == null ? cursor == null : at < started && firstRun;
         bool away = at <= resumed || at < started;
         // 첫 forecast는 push와 달리 과거 last_reset_at만 포함할 수 있습니다.
-        if (!push && !data.Confirmed && prior == null) historical = true;
+        if (!push && !data.Confirmed && prior == null && at < started) historical = true;
         if (!historical && !(away && now - at > TimeSpan.FromHours(12)))
         {
             string key = "reset:" + id;

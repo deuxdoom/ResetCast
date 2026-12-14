@@ -8,6 +8,7 @@ internal sealed partial class Brain
     private PersonalState personal;
     internal bool ShortUnknown => shortLimit.Unknown;
     internal bool WeekUnknown => weekly.Unknown;
+    internal bool Checking(bool week, DateTimeOffset now) => (week ? weekly : shortLimit).Pending(now);
 
     internal void Personal(PersonalState data, DateTimeOffset? requested, DateTimeOffset now)
     {
@@ -75,10 +76,15 @@ internal sealed partial class Brain
         bool known = int.TryParse(state["CreditCount"], out int previous);
         long.TryParse(state["CreditSince"], out long since);
         int added = 0;
+        long latest = since;
         if (known && count > 0 && credits != null)
             foreach (var c in credits)
                 if (c.Status == "available" && !(c.ExpiresAt <= now) && c.GrantedAt <= now &&
-                    c.GrantedAt?.ToUnixTimeSeconds() > since) added++;
+                    c.GrantedAt?.ToUnixTimeSeconds() > since)
+                {
+                    latest = Math.Max(latest, c.GrantedAt.Value.ToUnixTimeSeconds());
+                    added++;
+                }
         if (known && (count > previous || added > 0))
         {
             int n = Math.Min(count, Math.Max(count - previous, added));
@@ -86,6 +92,8 @@ internal sealed partial class Brain
             if (state[key] == null && !Send(key, Notice.Grant, Voice.Grant(n))) return;
         }
         state["CreditCount"] = count.ToString();
-        state["CreditSince"] = Stamp(now);
+        // 변화가 없는 정기 조회에서는 상태 파일을 다시 쓰지 않습니다.
+        if (!known || count != previous) state["CreditSince"] = Stamp(now);
+        else if (latest > since) state["CreditSince"] = latest.ToString();
     }
 }

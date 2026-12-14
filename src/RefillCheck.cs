@@ -9,6 +9,7 @@ internal sealed class RefillCheck
     private int used, delay;
     private bool waiting;
     internal bool Unknown { get; private set; }
+    internal bool Pending(DateTimeOffset now) => reset != default && now >= reset;
 
     internal bool Due(DateTimeOffset now, out DateTimeOffset next)
     {
