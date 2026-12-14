@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResetCast · Codex usage-limit resets, on air</title>
+<meta name="description" content="A tiny retro-TV desktop widget for Windows that tells you when Codex usage limits reset: forecast, heads-up, and a confirmed alert only after the data proves it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ResetCast: Codex reset alerts on a tiny retro TV">
+<meta property="og:description" content="Forecast, heads-up, confirmed. One ~100 KB Windows exe, no install, no dependencies.">
+<meta property="og:url" content="https://deuxdoom.github.io/ResetCast/">
+<meta property="og:image" content="https://deuxdoom.github.io/ResetCast/img/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBE6CB">
+<link rel="icon" href="img/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/icon-256.png">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top"><img src="img/mark.svg" alt="" width="34" height="34"><img src="img/wordmark.svg" alt="ResetCast" width="146" height="23"></a>
+    <nav aria-label="Sections">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
+      <a href="https://github.com/deuxdoom/ResetCast">GitHub</a>
+      <button type="button" class="lang" id="lang" lang="ko">한국어</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="onair"><span class="rec" aria-hidden="true"></span>ON AIR · Windows 10 / 11</p>
+      <h1 data-i18n="hero.title">Reset forecasts,<br>on air.</h1>
+      <p class="lead" data-i18n="hero.lead">A tiny retro TV for your Windows desktop. It tells you when Codex usage limits reset, then checks that <em>your</em> limits actually came back.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/deuxdoom/ResetCast/releases" data-i18n="hero.download">Download for Windows</a>
+        <a class="btn" href="https://github.com/deuxdoom/ResetCast" data-i18n="hero.source">View source</a>
+      </div>
+      <ul class="facts">
+        <li data-i18n="fact.size">~100 KB single .exe</li>
+        <li data-i18n="fact.install">No installer</li>
+        <li data-i18n="fact.deps">Zero dependencies</li>
+        <li>MIT</li>
+      </ul>
+    </div>
+    <figure class="stage" data-state="onair">
+      <button type="button" class="tv" id="tv" aria-label="Show the next screen" data-i18n-label="tv.next">
+        <img src="img/tv-onair.svg" alt="" data-state="onair" class="on" width="240" height="200">
+        <img src="img/tv-forecast.svg" alt="" data-state="forecast" width="240" height="200">
+        <img src="img/tv-watch.svg" alt="" data-state="watch" width="240" height="200">
+        <img src="img/tv-landed.svg" alt="" data-state="landed" width="240" height="200">
+        <img src="img/tv-refill.svg" alt="" data-state="refill" width="240" height="200">
+        <img src="img/tv-nosignal.svg" alt="" data-state="nosignal" width="240" height="200">
+        <span class="flash" aria-hidden="true"></span>
+      </button>
+      <figcaption class="caption" aria-live="polite">
+        <strong id="state-name">ON AIR</strong>
+        <span id="state-text">Time elapsed toward your next personal reset. Hover the TV for exact usage.</span>
+      </figcaption>
+      <div class="dots" role="group" aria-label="Screens" data-i18n-label="tv.screens">
+        <button type="button" data-state="onair" aria-label="ON AIR" aria-pressed="true"></button>
+        <button type="button" data-state="forecast" aria-label="FORECAST" aria-pressed="false"></button>
+        <button type="button" data-state="watch" aria-label="WATCH" aria-pressed="false"></button>
+        <button type="button" data-state="landed" aria-label="LANDED" aria-pressed="false"></button>
+        <button type="button" data-state="refill" aria-label="REFILL" aria-pressed="false"></button>
+        <button type="button" data-state="nosignal" aria-label="NO SIGNAL" aria-pressed="false"></button>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="section cream" id="how">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">SIGNAL CHAIN</p>
+      <h2 data-i18n="how.title">From odds to a real refill</h2>
+      <p data-i18n="how.lead">Four screens for four levels of certainty. ResetCast never mixes them up.</p>
+    </div>
+    <ol class="steps">
+      <li class="step forecast">
+        <img src="img/tv-forecast.svg" alt="FORECAST screen showing a 62% chance" width="240" height="200" loading="lazy">
+        <span class="tag">01 FORECAST</span>
+        <h3 data-i18n="s1.t">Odds, not promises</h3>
+        <p data-i18n="s1.p">See the chance of a reset within 24 hours. By default you get one alert per reset cycle once it reaches 70%.</p>
+      </li>
+      <li class="step watch">
+        <img src="img/tv-watch.svg" alt="WATCH screen counting down 02:14" width="240" height="200" loading="lazy">
+        <span class="tag">02 WATCH</span>
+        <h3 data-i18n="s2.t">A heads-up, counted down</h3>
+        <p data-i18n="s2.p">When a reset is announced, the screen turns amber and counts down to the announced window. It stands down once the window passes or the data goes stale.</p>
+      </li>
+      <li class="step landed">
+        <img src="img/tv-landed.svg" alt="LANDED screen showing 100%" width="240" height="200" loading="lazy">
+        <span class="tag">03 LANDED</span>
+        <h3 data-i18n="s3.t">Confirmed by data</h3>
+        <p data-i18n="s3.p">The green flash and the landing chime follow only a reset the data reports as done, never the clock alone. Then it rereads your limits to show what dropped.</p>
+      </li>
+      <li class="step refill">
+        <img src="img/tv-refill.svg" alt="REFILL screen for the 5-hour window" width="240" height="200" loading="lazy">
+        <span class="tag">04 REFILL</span>
+        <h3 data-i18n="s4.t">Your limits, verified</h3>
+        <p data-i18n="s4.p">Twenty seconds after your 5-hour or weekly window resets, it rechecks usage through the local Codex CLI. REFILL appears only if usage really dropped. After 10 minutes without proof, it says unconfirmed.</p>
+      </li>
+    </ol>
+    <p class="rule" data-i18n="rule"><b>The rule:</b> a forecast or a countdown reaching zero never fires a confirmed alert. Only fresh data does.</p>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">SPEC SHEET</p>
+      <h2 data-i18n="f.title">Small enough to forget, careful enough to trust</h2>
+      <p data-i18n="f.lead">Built for a widget that stays on all day.</p>
+    </div>
+    <div class="grid">
+      <article class="feature" style="--c:var(--phosphor)"><p class="stat">~100 KB</p>
+        <h3 data-i18n="f1.t">One small file</h3>
+        <p data-i18n="f1.p">A single .exe with no installer and no third-party packages. It runs on the .NET Framework 4.8 built into Windows 10 (1903+) and Windows 11.</p></article>
+      <article class="feature" style="--c:var(--mint)"><p class="stat">3 LEDs</p>
+        <h3 data-i18n="f2.t">Global and personal, one TV</h3>
+        <p data-i18n="f2.p">Three LEDs track the global signal, your 5-hour window and your weekly window. Hover for exact local times, usage and the last check.</p></article>
+      <article class="feature" style="--c:var(--amber)"><p class="stat">ONCE</p>
+        <h3 data-i18n="f3.t">Reliable, not repetitive</h3>
+        <p data-i18n="f3.p">After sleep, a clock change or a network drop, it checks again right away. Each alert fires once, even across restarts.</p></article>
+      <article class="feature" style="--c:var(--blue)"><p class="stat">0 TOKENS</p>
+        <h3 data-i18n="f4.t">Private by default</h3>
+        <p data-i18n="f4.p">Personal limits come from your local Codex CLI. The standard build never reads your credentials and never sends usage or account details to third-party sites.</p></article>
+      <article class="feature" style="--c:var(--orange)"><p class="stat">≤ 1/MIN</p>
+        <h3 data-i18n="f5.t">Polite to its sources</h3>
+        <p data-i18n="f5.p">It asks codex-reset.com at most once a minute, backs off on errors and credits the source on screen. OpenTheRank is checked only after 30 minutes without fresh data.</p></article>
+      <article class="feature" style="--c:var(--mint)"><p class="stat">2 CHIMES</p>
+        <h3 data-i18n="f6.t">Chiptune alerts, quiet idle</h3>
+        <p data-i18n="f6.p">Short synthesized chimes for heads-up and confirmed resets, plus Windows notifications, each optional. Animations run only when something changes.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section cream" id="controls">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">CONTROLS</p>
+      <h2 data-i18n="c.title">Lives in a corner, stays out of the way</h2>
+      <dl class="ctl">
+        <dt><kbd data-i18n="c.drag">Drag</kbd></dt><dd data-i18n="c.drag.p">Move it anywhere. It snaps to screen edges and remembers its place on each monitor.</dd>
+        <dt><kbd data-i18n="c.click">Click</kbd></dt><dd data-i18n="c.click.p">Cycle ON AIR, FORECAST and your remaining limits. It returns after 30 seconds.</dd>
+        <dt><kbd data-i18n="c.dbl">Double-click</kbd> <kbd>F5</kbd></dt><dd data-i18n="c.dbl.p">Refresh now. Global requests still follow the server's pacing.</dd>
+        <dt><kbd data-i18n="c.right">Right-click</kbd></dt><dd data-i18n="c.right.p">Size (75, 100, 150%), always on top, sound, notifications, forecast threshold, start with Windows and quit. The tray icon has the same menu.</dd>
+        <dt><kbd data-i18n="c.hover">Hover</kbd></dt><dd data-i18n="c.hover.p">Exact local times, usage and the last check for each window.</dd>
+      </dl>
+    </div>
+    <figure class="screen-card">
+      <pre><code>Size=100
+TopMost=true
+Sound=true
+WindowsNotifications=true
+ForecastAlerts=true
+ForecastThreshold=70
+CodexKeepAlive=false</code></pre>
+      <figcaption data-i18n="c.ini">Settings live in <code>%APPDATA%\ResetCast\settings.ini</code>. Put a blank <code>ResetCast.ini</code> next to the exe for portable mode.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section dark" id="install">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">TUNE IN</p>
+      <h2 data-i18n="i.title">Up and running in a minute</h2>
+    </div>
+    <ol class="install">
+      <li><h3 data-i18n="i1.t">Download</h3>
+        <p data-i18n="i1.p">Get <code>ResetCast.exe</code> from <a href="https://github.com/deuxdoom/ResetCast/releases">Releases</a>. No release yet? Build it from source below.</p></li>
+      <li><h3 data-i18n="i2.t">Verify</h3>
+        <p data-i18n="i2.p">Compare <code>Get-FileHash .\ResetCast.exe</code> with <code>SHA256SUMS.txt</code>. Builds are not code-signed yet, so SmartScreen may ask once.</p></li>
+      <li><h3 data-i18n="i3.t">Run</h3>
+        <p data-i18n="i3.p">Drop it in any folder and open it. Sign in to the <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> to see your own limits. Global signals work without it.</p></li>
+    </ol>
+    <div class="more">
+      <article class="panel build">
+        <h3 data-i18n="b.t">Build from source</h3>
+        <p data-i18n="b.p">Needs Windows, the .NET SDK 8 or later and the .NET Framework 4.8 Targeting Pack. One script builds, self-tests and hashes the exe.</p>
+        <pre><code>git clone https://github.com/deuxdoom/ResetCast
+cd ResetCast
+.\tools\verify.ps1
+.\bin\verified\release\ResetCast.exe</code></pre>
+      </article>
+      <article class="panel">
+        <h3 data-i18n="x.t">Extras edition</h3>
+        <p data-i18n="x.p"><code>ResetCast-Extras.exe</code> adds Korean TV titles, an opt-in direct usage read when the CLI fails, and phone alerts through ntfy. Every network extra is off by default. Read <a href="https://github.com/deuxdoom/ResetCast/blob/main/SECURITY.md">SECURITY.md</a> first.</p>
+      </article>
+      <article class="panel">
+        <h3 data-i18n="p.t">Desktop pet</h3>
+        <p data-i18n="p.p">A TV pet with 9 animations for compatible desktop-pet clients. It reacts to work status, while live quota data still comes from the widget.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p data-i18n="foot.data">Global reset data: <a href="https://codex-reset.com/">codex-reset.com</a>. Fallback announcement time: <a href="https://opentherank.com/codex-reset/">OpenTheRank</a>. The landing chime adapts “Win Jingle” by Fupi (CC0).</p>
+    <p data-i18n="foot.legal">ResetCast is an independent project and is not affiliated with or endorsed by OpenAI. “Codex” is a trademark of OpenAI.</p>
+    <p class="links"><a href="https://github.com/deuxdoom/ResetCast/blob/main/LICENSE" data-i18n="foot.license">MIT License</a> · <a href="https://github.com/deuxdoom/ResetCast/blob/main/SECURITY.md" data-i18n="foot.security">Security</a> · <a href="https://github.com/deuxdoom/ResetCast/blob/main/NOTICE" data-i18n="foot.notice">Notice</a> · <a href="https://github.com/deuxdoom/ResetCast">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

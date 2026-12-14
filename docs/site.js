@@ -1,0 +1,143 @@
+// TV 화면 순환과 영어·한국어 전환. 스크립트가 없어도 영어 페이지는 그대로 읽을 수 있습니다.
+(() => {
+  const STATES = {
+    onair: ["ON AIR", "Time elapsed toward your next personal reset. Hover the TV for exact usage.",
+      "다음 개인 리셋까지 시간이 얼마나 지났는지 보여 줍니다. TV에 마우스를 올리면 실제 사용률을 확인할 수 있습니다."],
+    forecast: ["FORECAST 24H", "The chance of a reset within 24 hours. By default, one alert per cycle at 70% or higher.",
+      "24시간 안에 리셋될 확률입니다. 기본 설정에서는 70% 이상이 되면 리셋 주기마다 한 번 알립니다."],
+    watch: ["! RESET WATCH", "A reset has been announced. The TV counts down to the announced window.",
+      "리셋 예고가 나왔습니다. 예고된 시간대까지 남은 시간을 카운트다운합니다."],
+    landed: ["RESET LANDED!", "A global reset is confirmed by data. The footer then shows how much your usage dropped.",
+      "전체 리셋이 데이터로 확인됐습니다. 이어서 화면 아래쪽에 내 사용률이 얼마나 내려갔는지 표시합니다."],
+    refill: ["5H REFILLED", "Your own 5-hour or weekly usage has actually dropped.",
+      "내 5시간 또는 주간 사용률이 실제로 내려간 것을 확인했습니다."],
+    nosignal: ["NO SIGNAL", "Nothing to report yet. After a failed check, older values are marked with *.",
+      "보고할 데이터가 없습니다. 조회에 실패하면 이전 값에 *를 붙여 표시합니다."]
+  };
+
+  const KO = {
+    title: "ResetCast · Codex 사용 한도 리셋을 방송하는 작은 TV",
+    skip: "본문으로 건너뛰기",
+    "nav.how": "작동 방식", "nav.features": "특징", "nav.install": "설치",
+    "hero.title": "리셋 예보를<br>방송하는 작은 TV",
+    "hero.lead": "Windows 바탕화면에 두는 작은 레트로 TV입니다. Codex 사용 한도가 리셋되는 시점을 알려 주고, <em>내</em> 한도가 실제로 돌아왔는지도 다시 확인합니다.",
+    "hero.download": "Windows용 내려받기", "hero.source": "소스 보기",
+    "fact.size": "약 100KB 단일 exe", "fact.install": "설치 과정 없음", "fact.deps": "외부 의존성 0개",
+    "tv.next": "다음 화면 보기", "tv.screens": "화면 선택",
+    "how.title": "확률에서 실제 충전까지",
+    "how.lead": "네 가지 화면은 확실성의 수준이 각각 다릅니다. ResetCast는 이 단계들을 서로 섞지 않습니다.",
+    "s1.t": "약속이 아닌 확률",
+    "s1.p": "24시간 안에 리셋될 확률을 보여 줍니다. 기본 설정에서는 확률이 70%에 도달하면 리셋 주기마다 한 번 알립니다.",
+    "s2.t": "카운트다운이 붙은 예고",
+    "s2.p": "리셋 예고가 나오면 화면이 주황색으로 바뀌고, 예고된 시간대까지 카운트다운합니다. 시간대가 지나거나 자료가 오래되면 예고 표시를 내립니다.",
+    "s3.t": "데이터로 확인한 확정",
+    "s3.p": "초록색 화면 효과와 확정음은 데이터가 리셋 완료를 보고했을 때만 나옵니다. 예정 시각만 보고 판단하지 않습니다. 이어서 내 한도를 다시 읽어 어떤 창의 사용률이 내려갔는지 보여 줍니다.",
+    "s4.t": "직접 확인한 내 한도",
+    "s4.p": "내 5시간 또는 주간 창이 리셋되고 20초가 지나면 로컬 Codex CLI로 사용률을 다시 조회합니다. 사용률이 실제로 내려갔을 때만 REFILL을 표시하고, 10분 동안 확인하지 못하면 미확인으로 표시합니다.",
+    rule: "<b>원칙:</b> 예보 확률이나 카운트다운이 0에 도달한 것만으로는 확정 알림을 보내지 않습니다. 확정은 새로 받은 데이터로만 판단합니다.",
+    "f.title": "잊고 지낼 만큼 작고, 믿을 만큼 신중합니다",
+    "f.lead": "하루 종일 켜 두는 위젯에 맞춰 설계했습니다.",
+    "f1.t": "작은 파일 하나",
+    "f1.p": "설치 과정과 외부 패키지가 없는 exe 파일 하나입니다. Windows 10(1903 이상)과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.",
+    "f2.t": "전체와 개인 한도를 한 화면에",
+    "f2.p": "LED 세 개가 전체 리셋 신호, 5시간 창, 주간 창의 상태를 각각 표시합니다. 마우스를 올리면 정확한 현지 시각과 사용률, 마지막 확인 시각을 볼 수 있습니다.",
+    "f3.t": "중복 없이 정확하게",
+    "f3.p": "절전에서 복귀하거나 시계가 바뀌거나 네트워크가 다시 연결되면 곧바로 다시 조회합니다. 같은 알림은 앱을 다시 시작해도 한 번만 보냅니다.",
+    "f4.t": "기본은 개인정보 보호",
+    "f4.p": "개인 한도는 로컬 Codex CLI로 조회합니다. 기본판은 인증 정보를 읽지 않으며, 사용량이나 계정 정보를 외부 사이트에 보내지 않습니다.",
+    "f5.t": "데이터 출처를 배려하는 조회",
+    "f5.p": "codex-reset.com에는 1분에 한 번을 넘지 않게 요청하고, 오류가 나면 간격을 늘리며, 화면에 출처를 표시합니다. 30분 동안 새 데이터를 받지 못했을 때만 OpenTheRank를 확인합니다.",
+    "f6.t": "칩튠 알림과 조용한 대기",
+    "f6.p": "예고와 확정에 각각 짧은 합성 효과음을 재생하고 Windows 알림도 보냅니다. 두 기능은 따로 끌 수 있으며, 애니메이션은 상태가 바뀔 때만 실행됩니다.",
+    "c.title": "화면 구석에서 방해하지 않습니다",
+    "c.drag": "드래그", "c.click": "클릭", "c.dbl": "더블클릭", "c.right": "우클릭", "c.hover": "마우스 올리기",
+    "c.drag.p": "원하는 위치로 옮깁니다. 화면 가장자리에 붙고, 모니터마다 위치를 기억합니다.",
+    "c.click.p": "ON AIR, FORECAST, 남은 한도 화면을 차례로 전환합니다. 30초가 지나면 기본 화면으로 돌아옵니다.",
+    "c.dbl.p": "즉시 새로고침합니다. 전체 리셋 정보는 서버가 정한 요청 간격을 지켜서 조회합니다.",
+    "c.right.p": "크기(75, 100, 150%), 항상 위, 효과음, 알림, 예보 기준, Windows 시작 시 실행, 종료를 설정합니다. 트레이 아이콘에서도 같은 메뉴를 사용할 수 있습니다.",
+    "c.hover.p": "창별로 정확한 현지 시각, 사용률, 마지막 확인 시각을 보여 줍니다.",
+    "c.ini": "설정은 <code>%APPDATA%\\ResetCast\\settings.ini</code>에 저장됩니다. exe 옆에 빈 <code>ResetCast.ini</code>를 만들면 포터블 모드로 동작합니다.",
+    "i.title": "1분이면 시작할 수 있습니다",
+    "i1.t": "내려받기",
+    "i1.p": "<a href=\"https://github.com/deuxdoom/ResetCast/releases\">릴리스</a>에서 <code>ResetCast.exe</code>를 내려받습니다. 아직 릴리스가 없다면 아래 방법으로 직접 빌드합니다.",
+    "i2.t": "확인",
+    "i2.p": "<code>Get-FileHash .\\ResetCast.exe</code>의 결과를 <code>SHA256SUMS.txt</code>와 비교합니다. 아직 코드 서명이 없어서 처음 실행할 때 SmartScreen 경고가 나올 수 있습니다.",
+    "i3.t": "실행",
+    "i3.p": "원하는 폴더에 두고 실행합니다. 내 한도를 보려면 <a href=\"https://developers.openai.com/codex/cli/\">Codex CLI</a>에 로그인해 둡니다. CLI가 없어도 전체 리셋 신호는 받을 수 있습니다.",
+    "b.t": "소스에서 빌드",
+    "b.p": "Windows, .NET SDK 8 이상, .NET Framework 4.8 Targeting Pack이 필요합니다. 스크립트 하나가 빌드, 자체 검사, 해시 계산을 모두 실행합니다.",
+    "x.t": "확장판",
+    "x.p": "<code>ResetCast-Extras.exe</code>는 한글 TV 제목, CLI 조회에 실패했을 때 사용하는 선택형 직접 조회, ntfy 휴대폰 알림을 추가합니다. 네트워크를 사용하는 추가 기능은 모두 기본으로 꺼져 있습니다. 사용하기 전에 <a href=\"https://github.com/deuxdoom/ResetCast/blob/main/SECURITY.md\">SECURITY.md</a>를 확인하세요.",
+    "p.t": "데스크톱 펫",
+    "p.p": "호환되는 데스크톱 펫 클라이언트에서 쓸 수 있는 TV 펫이며, 동작이 9가지입니다. 펫은 작업 상태에 반응하고, 실시간 한도 정보는 위젯이 담당합니다.",
+    "foot.data": "전체 리셋 데이터는 <a href=\"https://codex-reset.com/\">codex-reset.com</a>에서, 대체 발표 시각은 <a href=\"https://opentherank.com/codex-reset/\">OpenTheRank</a>에서 가져옵니다. 확정음의 마지막 부분은 Fupi의 “Win Jingle”(CC0)을 편곡했습니다.",
+    "foot.legal": "ResetCast는 독립 프로젝트이며, OpenAI와 제휴하거나 OpenAI의 승인을 받은 제품이 아닙니다. “Codex”는 OpenAI의 상표입니다.",
+    "foot.license": "MIT 라이선스", "foot.security": "보안", "foot.notice": "고지"
+  };
+
+  const order = Object.keys(STATES);
+  const stage = document.querySelector(".stage");
+  const tv = document.getElementById("tv");
+  const flash = tv.querySelector(".flash");
+  const images = [...tv.querySelectorAll("img")];
+  const dots = [...document.querySelectorAll(".dots button")];
+  const name = document.getElementById("state-name");
+  const text = document.getElementById("state-text");
+  let lang = "en", index = 0, timer = 0;
+
+  function show(next, animate) {
+    index = (next + order.length) % order.length;
+    const key = order[index];
+    images.forEach(img => img.classList.toggle("on", img.dataset.state === key));
+    dots.forEach(dot => dot.setAttribute("aria-pressed", String(dot.dataset.state === key)));
+    stage.dataset.state = key;
+    name.textContent = STATES[key][0];
+    text.textContent = STATES[key][lang === "ko" ? 2 : 1];
+    if (animate) {
+      flash.classList.remove("go");
+      void flash.offsetWidth;
+      flash.classList.add("go");
+    }
+  }
+
+  function pick(next) {
+    clearInterval(timer);
+    show(next, true);
+  }
+
+  tv.addEventListener("click", () => pick(index + 1));
+  dots.forEach((dot, i) => dot.addEventListener("click", () => pick(i)));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    timer = setInterval(() => { if (!document.hidden) show(index + 1, true); }, 3600);
+
+  const nodes = [...document.querySelectorAll("[data-i18n]")];
+  const labels = [...document.querySelectorAll("[data-i18n-label]")];
+  const english = new Map(nodes.map(n => [n, n.innerHTML]));
+  const englishLabels = new Map(labels.map(n => [n, n.getAttribute("aria-label")]));
+  const englishTitle = document.title;
+  const toggle = document.getElementById("lang");
+
+  function setLang(next) {
+    lang = next;
+    const ko = next === "ko";
+    document.documentElement.lang = next;
+    document.title = ko ? KO.title : englishTitle;
+    nodes.forEach(n => { n.innerHTML = ko && KO[n.dataset.i18n] ? KO[n.dataset.i18n] : english.get(n); });
+    labels.forEach(n => n.setAttribute("aria-label", ko ? KO[n.dataset.i18nLabel] : englishLabels.get(n)));
+    toggle.textContent = ko ? "English" : "한국어";
+    toggle.lang = ko ? "en" : "ko";
+    show(index, false);
+  }
+
+  toggle.addEventListener("click", () => {
+    setLang(lang === "ko" ? "en" : "ko");
+    try { localStorage.setItem("resetcast-lang", lang); } catch (e) { /* 저장소를 쓸 수 없으면 이번 방문에만 적용합니다. */ }
+  });
+
+  let saved = null;
+  try { saved = localStorage.getItem("resetcast-lang"); } catch (e) { /* 무시합니다. */ }
+  const query = new URLSearchParams(location.search).get("lang");
+  const browser = (navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en";
+  const initial = query === "ko" || query === "en" ? query : saved || browser;
+  if (initial === "ko") setLang("ko");
+})();
