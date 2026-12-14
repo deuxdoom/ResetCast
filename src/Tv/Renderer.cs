@@ -82,8 +82,8 @@ internal sealed partial class Renderer : IDisposable
     {
         g.PixelOffsetMode = PixelOffsetMode.Half;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        var shadow = new RectangleF(16, 184, 208, 16);
-        using (var dark = Glow(shadow, Tint(0x7a4a20, 89), Tint(0x7a4a20, 0))) g.FillEllipse(dark, shadow);
+        var shadow = new RectangleF(16, 183, 208, 16);
+        using (var dark = Glow(shadow, Tint(0, 56), Tint(0, 0))) g.FillEllipse(dark, shadow);
         Box(Brush(Ink), 38, 166, 42, 22, 5);
         Box(fill, 160, 166, 42, 22, 5);
         using var blue = new LinearGradientBrush(new Point(0, 4), new Point(0, 176), Tint(0x7db5f0), Tint(0x3570c2))

@@ -79,6 +79,11 @@ internal static partial class FullTest
                 int x = col * 192, y = row * 208;
                 bool used = col < counts[row];
                 Require(sheet.GetPixel(x+96, y+115).A == (used ? 255 : 0), "pet cell");
+                if (used)
+                {
+                    var shadow = sheet.GetPixel(x+96, y+192);
+                    Require(shadow.R == 0 && shadow.G == 0 && shadow.B == 0 && shadow.A is > 0 and < 60, "pet shadow");
+                }
                 for (int i = 0; i < 208; i++)
                     Require(sheet.GetPixel(x, y+i).A == 0 && sheet.GetPixel(x+191, y+i).A == 0, "pet edge");
                 for (int i = 0; i < 192; i++)

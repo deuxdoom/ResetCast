@@ -67,7 +67,7 @@ DEFS = f"""<defs>
 <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE6F0"/><stop offset="1" stop-color="#7F93AA"/></linearGradient>
 <radialGradient id="glass" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#132634"/><stop offset="1" stop-color="{PAL['screen']}"/></radialGradient>
 <radialGradient id="power" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FF9A66"/><stop offset="1" stop-color="#D9481A"/></radialGradient>
-<radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7A4A20" stop-opacity=".35"/><stop offset="1" stop-color="#7A4A20" stop-opacity="0"/></radialGradient>
+<radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <linearGradient id="peach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE6CB"/><stop offset="1" stop-color="#F3C99A"/></linearGradient>
 <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".28"/></pattern>
 <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -125,7 +125,7 @@ def screen(state, sx=28, sy=24, sw=184, sh=112):
 def tv(state, x=0, y=0, wordmark=True):
     """Full widget, design size 240x200 at 100% DPI."""
     g = [f'<g transform="translate({x},{y})">',
-         '<ellipse cx="120" cy="192" rx="104" ry="8" fill="url(#shadow)"/>',
+         '<ellipse cx="120" cy="191" rx="104" ry="8" fill="url(#shadow)"/>',
          f'<rect x="38" y="166" width="42" height="22" rx="5" fill="{PAL["ink_navy"]}"/>',
          f'<rect x="160" y="166" width="42" height="22" rx="5" fill="{PAL["ink_navy"]}"/>',
          '<rect x="6" y="4" width="228" height="172" rx="30" fill="url(#body)"/>',

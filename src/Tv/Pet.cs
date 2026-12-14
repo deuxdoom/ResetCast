@@ -52,7 +52,7 @@ internal static class Pet
         using var light = new SolidBrush(Color.FromArgb(0xff << 24 | color));
         using var outline = new Pen(ink, 10) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         using var white = new Pen(light, 6) { StartCap = LineCap.Square, EndCap = LineCap.Square };
-        using var shadow = new SolidBrush(Color.FromArgb(45, 12, 24, 40));
+        using var shadow = new SolidBrush(Color.FromArgb(45, Color.Black));
         // 데스크톱 TV와 같은 중심·배율에서 출발해 몸집이 작아지면 팔다리를 폅니다.
         float fold = 1 - reveal;
         if (reveal > .3f) g.FillEllipse(shadow, 37 + bounce/2, 187, 118 - bounce, 9);

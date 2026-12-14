@@ -68,6 +68,10 @@ internal static partial class FullTest
                 tv.Draw(frames[i], .6, .3);
                 tv.Draw(frames[i]);
                 Require(image.GetPixel(0, 0).A == 0 && image.GetPixel(image.Width/2, image.Height/2).A == 255, "alpha");
+                var shadow = image.GetPixel(image.Width / 2, (int)(191 * scale));
+                var fade = image.GetPixel(image.Width / 2, (int)(196 * scale));
+                Require(shadow.R == 0 && shadow.G == 0 && shadow.B == 0 && shadow.A is > 35 and <= 60 &&
+                        fade.A > 0 && fade.A < shadow.A, "soft neutral shadow");
                 g.DrawImageUnscaled(image, i%3 * image.Width, i/3 * image.Height);
             }
             if (scale == 1.5f && preview != null) sheet.Save(preview, ImageFormat.Png);
