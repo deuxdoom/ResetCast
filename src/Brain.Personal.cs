@@ -6,17 +6,21 @@ internal sealed partial class Brain
 {
     private readonly RefillCheck shortLimit = new RefillCheck(), weekly = new RefillCheck();
     private PersonalState personal;
+    private DateTimeOffset? readAfter;
     internal bool ShortUnknown => shortLimit.Unknown;
     internal bool WeekUnknown => weekly.Unknown;
     internal bool RefilledWeek { get; private set; }
     internal bool Checking(bool week, DateTimeOffset now) => (week ? weekly : shortLimit).Pending(now);
 
-    internal void Personal(PersonalState data, DateTimeOffset? requested, DateTimeOffset now)
+    internal bool Personal(PersonalState data, DateTimeOffset? requested, DateTimeOffset now)
     {
+        if (readAfter != null && !(requested >= readAfter)) return false;
+        readAfter = null;
         shortLimit.Observe(data?.FiveHour, requested, now, time => Refilled(false, time, now));
         weekly.Observe(data?.Weekly, requested, now, time => Refilled(true, time, now));
         personal = data;
         if (data?.AvailableCount is int count && requested != null) Grants(count, data.Credits, now);
+        return true;
     }
 
     private bool Refilled(bool week, DateTimeOffset time, DateTimeOffset now)

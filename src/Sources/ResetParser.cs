@@ -21,6 +21,15 @@ internal static class ResetParser
         return null;
     }
 
+    // 없는 시각은 ID로 판정할 수 있지만 잘못됐거나 미래인 시각은 기준선으로 저장하지 않습니다.
+    private static DateTimeOffset? ResetTime(object raw, DateTimeOffset now)
+    {
+        if (raw == null) return null;
+        var at = Time(raw);
+        if (at == null || at > now) throw new FormatException();
+        return at;
+    }
+
     // 오래된 응답은 해당 경로만 stale로 표시합니다. 확정 ID나 예고 상태는 덮어쓰지 않습니다.
     internal static GlobalState Apply(GlobalState previous, ResetFeed feed, object json,
                                       DateTimeOffset now, string published = null)
@@ -43,11 +52,11 @@ internal static class ResetParser
         {
             case ResetFeed.Push:
                 next.PushUntil = until;
-                if (until > now) Push(next, map);
+                if (until > now) Push(next, map, now);
                 break;
             case ResetFeed.Forecast:
                 next.ForecastUntil = until;
-                if (until > now) Forecast(next, map);
+                if (until > now) Forecast(next, map, now);
                 break;
             case ResetFeed.Status:
                 next.StatusUntil = until;
@@ -57,7 +66,7 @@ internal static class ResetParser
         return next;
     }
 
-    private static void Push(GlobalState state, Dictionary<string, object> map)
+    private static void Push(GlobalState state, Dictionary<string, object> map, DateTimeOffset now)
     {
         if (!map.TryGetValue("alert", out object alert)) throw new FormatException();
         if (alert == null)
@@ -68,7 +77,7 @@ internal static class ResetParser
         string id = J.Get(alert, "id") as string;
         string kind = J.Get(alert, "kind") as string;
         if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(kind)) throw new FormatException();
-        var at = Time(J.Get(alert, "at"));
+        var at = kind == "reset" ? ResetTime(J.Get(alert, "at"), now) : null;
         if (kind == "reset" && (at < state.ResetAt || at < state.LastResetAt)) return;
         state.AlertId = id;
         state.Kind = kind;
@@ -77,14 +86,20 @@ internal static class ResetParser
         state.Confirmed = at == null || at != state.ResetAt;
         state.ResetId = id;
         state.ResetAt = at;
+        if (state.Confirmed && (at == null || at != state.LastResetAt))
+        {
+            // 직전 주기의 높은 확률을 새 주기의 예보로 재사용하지 않습니다.
+            state.ForecastUntil = default;
+            state.Probability24 = state.Probability48 = null;
+        }
         ClearWatch(state);
     }
 
-    private static void Forecast(GlobalState state, Dictionary<string, object> map)
+    private static void Forecast(GlobalState state, Dictionary<string, object> map, DateTimeOffset now)
     {
-        var at = Time(J.Get(map, "last_reset_at"));
+        var at = ResetTime(J.Get(map, "last_reset_at"), now);
         var prior = state.LastResetAt;
-        if (at < prior)
+        if (at < prior || at < state.ResetAt)
         {
             state.ForecastUntil = default;
             return;

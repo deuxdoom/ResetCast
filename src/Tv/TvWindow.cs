@@ -17,7 +17,7 @@ internal sealed partial class TvWindow : Form
     private readonly Notify notify;
     private readonly Timer timer = new Timer();
     private readonly Stopwatch uptime = Stopwatch.StartNew();
-    private DateTimeOffset decision, announced, messageUntil;
+    private DateTimeOffset decision, messageUntil;
     private long celebration = -2000;
     private long dots;
     private bool warmed;
@@ -112,7 +112,6 @@ internal sealed partial class TvWindow : Form
         {
             before = current;
             current = null;
-            announced = now;
             celebration = uptime.ElapsedMilliseconds;
             status = PersonalStatus.Loading;
         }
@@ -158,10 +157,8 @@ internal sealed partial class TvWindow : Form
         Dispatch(() =>
         {
             var fresh = result == PersonalStatus.Ready ? data : null;
+            if (!brain.Personal(fresh, requested, site.Now)) return;
             if (fresh != null) personalAt = site.Now;
-            brain.Personal(fresh, requested, site.Now);
-            if (status == PersonalStatus.Loading && announced != default &&
-                (requested == null || requested < announced)) return;
             if (fresh != null || result == PersonalStatus.NeedCli) current = fresh;
             status = result;
         });

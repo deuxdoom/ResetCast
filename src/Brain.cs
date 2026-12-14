@@ -143,6 +143,8 @@ internal sealed partial class Brain
             {
                 if (!Send(key, away ? Notice.Away : Notice.Landed, Voice.Landed(away))) return;
                 landedUntil = now.AddMinutes(30);
+                personal = null;
+                readAfter = now;
                 refresh = true;
             }
         }

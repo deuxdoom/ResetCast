@@ -10,6 +10,7 @@ internal static partial class FullTest
 {
     private static void AlertChecks()
     {
+        OutOfOrderChecks();
         var t = new DateTimeOffset(2026, 12, 14, 1, 1, 0, TimeSpan.Zero);
         var events = new List<Notice>();
         var state = new IniFile();
@@ -83,6 +84,48 @@ internal static partial class FullTest
         brain = new Brain(state, null, t, Show);
         Feed(push, latest);
         Require(state["reset:fail"] != null, "redelivered");
+    }
+
+    private static void OutOfOrderChecks()
+    {
+        var t = new DateTimeOffset(2026, 12, 14, 1, 0, 0, TimeSpan.Zero);
+        var state = new IniFile();
+        var notices = new List<Notice>();
+        var brain = new Brain(state, null, t.AddMinutes(-1), (type, _) => { notices.Add(type); return true; });
+        const string reset = "{\"alert\":{\"kind\":\"reset\",\"id\":\"new\",\"at\":\"2026-12-14T01:00:00Z\"}}";
+        const string forecast = "{\"last_reset_at\":\"2026-12-14T01:00:00Z\",\"probabilities\":{\"rounded_24h\":95}}";
+        var data = new GlobalState();
+        foreach (string time in new[] { "2026-12-14T01:00:01Z", "invalid" })
+        foreach (var feed in new[] { ResetFeed.Push, ResetFeed.Forecast })
+        {
+            var input = (feed == ResetFeed.Push ? reset : forecast).Replace("2026-12-14T01:00:00Z", time);
+            try { ResetParser.Apply(data, feed, J.Parse(input), t); }
+            catch (FormatException) { continue; }
+            throw new InvalidDataException("bad reset time accepted");
+        }
+        data = ResetParser.Apply(data, ResetFeed.Forecast, J.Parse("{\"probabilities\":{\"rounded_24h\":99}}"), t);
+        data = ResetParser.Apply(data, ResetFeed.Push, J.Parse(reset), t);
+        brain.Global(ResetFeed.Push, data, t);
+        brain.Tick(t);
+        brain.Acknowledge();
+        brain.Tick(t);
+        Require(data.Probability24 == null && brain.Mode == Screen.OnAir, "forget prior forecast");
+        var late = ResetParser.Apply(data, ResetFeed.Forecast, J.Parse(forecast.Replace("01:00", "00:00")), t);
+        Require(late.Stale(ResetFeed.Forecast, t) && late.Probability24 == null, "forecast behind push");
+
+        var stale = new PersonalState
+        {
+            FiveHour = new Window { UsedPercent = 100, ResetsAt = t.AddMinutes(5) }, AvailableCount = 3
+        };
+        Require(!brain.Personal(stale, t.AddSeconds(-1), t) && !brain.Personal(stale, null, t), "late personal data");
+        brain.Tick(t);
+        Require(state["CreditCount"] == null && notices.Count == 1 && notices[0] == Notice.Landed,
+            "stale responses cannot issue alerts or update the credit baseline");
+        Require(brain.Personal(new PersonalState { AvailableCount = 1 }, t, t) && state["CreditCount"] == "1",
+            "post-reset response accepted");
+        brain.Global(ResetFeed.Forecast, ResetParser.Apply(late, ResetFeed.Forecast, J.Parse(forecast), t), t);
+        brain.Tick(t);
+        Require(notices.Count == 2 && notices[1] == Notice.Forecast, "new forecast cycle");
     }
 
     private static void RefillChecks()
