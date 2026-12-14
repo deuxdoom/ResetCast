@@ -22,7 +22,7 @@
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="최신 릴리스"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="전체 다운로드 수"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="지원 플랫폼: Windows 10 1903 이상과 Windows 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~120%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 120KiB 단일 실행 파일">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~141%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 141KiB 단일 실행 파일">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT 라이선스"></a>
 </p>
 
@@ -105,7 +105,7 @@ flowchart LR
 <details>
 <summary><b>특징</b>　하루 종일 켜 두어도 되는 이유</summary>
 
-- **약 120KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 141KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
 - **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켜지 않는 한, 인증은 Codex CLI가 담당합니다.
@@ -118,12 +118,16 @@ flowchart LR
 
 ## 🖱️ 조작
 
+기본적으로 **시간 경과 → 24시간 예보 → 잔여 한도 → 탁상시계** 순으로 15초마다 화면이 넘어갑니다. 데이터가 없는 채널은 건너뜁니다. 마우스를 올리거나 메뉴를 열면 순환이 멈추고 리셋 알림은 우선 표시됩니다.
+
 | 조작 | 결과 |
 | --- | --- |
 | **드래그** | TV를 옮깁니다. 화면 가장자리에 붙고, 모니터마다 위치를 기억합니다. |
-| **클릭** | ON AIR, FORECAST, 남은 한도 화면을 차례로 전환하고, 30초가 지나면 기본 화면으로 돌아옵니다. 전체 리셋 화면에서는 바닥글이 [데이터 출처](https://codex-reset.com/)를 엽니다. |
+| **클릭** | 다음 채널을 30초간 유지한 뒤 자동 표시로 돌아옵니다. 전체 리셋 화면에서는 바닥글이 [데이터 출처](https://codex-reset.com/)를 엽니다. |
 | **더블클릭** · `F5` | 즉시 새로고침합니다. 전체 리셋 정보는 서버가 정한 요청 간격을 지켜서 조회합니다. |
 | **우클릭** | 크기, **항상 위**, **펫 모드**, 효과음, Windows 알림, 예보 기준, **Windows 시작 시 실행**, **종료**를 설정합니다. 트레이 아이콘에서도 같은 메뉴를 사용할 수 있습니다. |
+| **자동 채널 전환** | 끄기, 10초, 15초, 30초, 60초 중 선택합니다. **가끔 딴짓하기**를 따로 켜거나 끌 수 있습니다. |
+| **탁상시계** | **시계 고정**으로 PC의 시각과 날짜, 요일을 계속 보거나 **채널에 포함**으로 함께 넘깁니다. **날씨 지역 선택…**에서 도시를 검색하면 기온과 날씨도 표시합니다. |
 | **알림 설정 → 예고음 듣기 · 확정음 듣기** | 두 효과음을 미리 들어 봅니다. 실제 알림은 발생하지 않으며 알림 이력도 바뀌지 않습니다. |
 
 <a id="settings"></a>
@@ -136,6 +140,9 @@ flowchart LR
 Size=100
 TopMost=true
 PetMode=false
+ChannelSeconds=15
+IdlePlay=true
+ClockMode=rotate
 Sound=true
 WindowsNotifications=true
 ForecastAlerts=true
@@ -143,6 +150,7 @@ ForecastThreshold=70
 CodexKeepAlive=false
 ```
 
+- `ClockMode`는 `rotate`(순환), `fixed`(고정), `off`(끄기)입니다. `ChannelSeconds=0`은 자동 전환을 끄고 `IdlePlay=false`는 대기 동작을 끕니다.
 - `Size`에는 `75`, `100`, `150`을 지정할 수 있습니다.
 - `CodexPath`에는 신뢰할 수 있는 Codex CLI 실행 파일의 절대 경로를 지정할 수 있습니다.
 - 기본적으로 개인 한도 조회가 끝나면 CLI 자식 프로세스도 종료합니다. `CodexKeepAlive=true`로 설정하면 연결을 계속 유지합니다.
@@ -150,10 +158,11 @@ CodexKeepAlive=false
 <a id="optional"></a>
 
 <details>
-<summary><b>선택형 네트워크 기능</b>　직접 조회와 휴대폰 알림, 모두 기본으로 꺼져 있음</summary>
+<summary><b>선택형 네트워크 기능</b>　날씨, 직접 조회, 휴대폰 알림은 기본으로 꺼져 있습니다</summary>
 
 | 기능 | 사용법 |
 | --- | --- |
+| 날씨 | 도시를 선택하면 시계가 보일 때 [Open-Meteo](https://open-meteo.com/)에서 15분 간격으로 갱신합니다. [무료 서비스](https://open-meteo.com/en/pricing)는 비상업용입니다. **탁상시계 → 날씨 끄기**로 저장한 지역을 지웁니다. |
 | 개인 한도 보조 조회 | `WhamFallback=true`로 켭니다. CLI 조회에 실패했을 때만 로컬 인증 파일의 토큰으로 비공개 API를 조회합니다. |
 | 휴대폰 알림 | ntfy 앱에서 길고 무작위인 주제를 구독한 뒤, `Ntfy=true`와 `NtfyTopic=구독한주제`를 각각 한 줄에 적습니다. 주제는 영문, 숫자, `_`, `-`로 최대 64자입니다. |
 
@@ -165,7 +174,7 @@ CodexKeepAlive=false
 
 ## 🐾 펫 모드
 
-TV를 우클릭하고 **펫 모드**를 켜면 대기 중에 펫이 나타납니다. 마우스를 올리면 손을 흔들고, 클릭하면 수치를 보여 줍니다. 알림이나 오류가 생기면 자동으로 정보 화면이 열립니다.
+TV는 가끔 별을 따라 눈을 움직이거나, 졸거나, 흥얼거리거나, 돋보기로 화면을 살핍니다. 우클릭으로 **펫 모드**를 켜면 TV가 작아지며 팔다리가 생겨 제자리에서 뛰어놀기도 합니다. 마우스를 올리면 손을 흔들고, 클릭하면 수치를 보여 줍니다. 알림이나 오류가 생기면 자동으로 정보 화면이 열립니다.
 
 **펫 패키지 저장…**을 선택하면 [9가지 동작](brand/pets/resetcast)이 담긴 `ResetCast-Pet.zip`을 만듭니다. 압축을 풀어 호환 클라이언트에서 `pet.json`과 투명 PNG 시트를 함께 사용하세요. 사용법은 [공식 펫 안내](https://learn.chatgpt.com/docs/pets)에서 확인할 수 있습니다.
 

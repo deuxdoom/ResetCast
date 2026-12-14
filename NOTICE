@@ -8,6 +8,15 @@ https://codex-reset.com/
 Fallback announcement time provided by OpenTheRank
 https://opentherank.com/codex-reset/
 
+Optional weather data by Open-Meteo, licensed under CC BY 4.0.
+ResetCast rounds temperatures to whole degrees Celsius and groups WMO
+weather codes into localized descriptions and icons. City search uses
+Open-Meteo geocoding with location data from GeoNames.
+https://open-meteo.com/en/licence
+https://creativecommons.org/licenses/by/4.0/
+https://www.geonames.org/
+The free API is for non-commercial use. See https://open-meteo.com/en/pricing
+
 Personal rate limits are provided by the locally installed Codex CLI by default.
 Direct account reads and delivery via ntfy.sh are optional and off by default.
 OpenAI software and third-party services are distributed separately.

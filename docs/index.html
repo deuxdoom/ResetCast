@@ -7,7 +7,7 @@
 <meta name="description" content="A tiny retro-TV desktop widget for Windows that tells you when Codex usage limits reset: forecast, heads-up, and a confirmed alert only after the data proves it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ResetCast: Codex reset alerts on a tiny retro TV">
-<meta property="og:description" content="Forecast, heads-up, confirmed. One ~120 KiB Windows exe, no install, no dependencies.">
+<meta property="og:description" content="Forecast, heads-up, confirmed. One ~141 KiB Windows exe, no install, no dependencies.">
 <meta property="og:url" content="https://deuxdoom.github.io/ResetCast/">
 <meta property="og:image" content="https://deuxdoom.github.io/ResetCast/img/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -50,7 +50,7 @@
         <a class="btn" href="https://github.com/deuxdoom/ResetCast" data-i18n="hero.source">View source</a>
       </div>
       <ul class="facts">
-        <li data-i18n="fact.size">~120 KiB single .exe</li>
+        <li data-i18n="fact.size">~141 KiB single .exe</li>
         <li data-i18n="fact.install">No installer</li>
         <li data-i18n="fact.deps">Zero dependencies</li>
         <li>MIT</li>
@@ -127,7 +127,7 @@
       <p data-i18n="f.lead">Built for a widget that stays on all day.</p>
     </div>
     <div class="grid">
-      <article class="feature" style="--c:var(--phosphor)"><p class="stat">~120 KiB</p>
+      <article class="feature" style="--c:var(--phosphor)"><p class="stat">~141 KiB</p>
         <h3 data-i18n="f1.t">One small file</h3>
         <p data-i18n="f1.p">A single .exe with no installer and no third-party packages. It runs on the .NET Framework 4.8 built into Windows 10 (1903+) and Windows 11.</p></article>
       <article class="feature" style="--c:var(--mint)"><p class="stat">3 LEDs</p>
@@ -144,7 +144,7 @@
         <p data-i18n="f5.p">It asks codex-reset.com at most once a minute, backs off on errors and credits the source on screen. OpenTheRank is checked only after 30 minutes without fresh data.</p></article>
       <article class="feature" style="--c:var(--mint)"><p class="stat">2 CHIMES</p>
         <h3 data-i18n="f6.t">Chiptune alerts, quiet idle</h3>
-        <p data-i18n="f6.p">Short synthesized chimes for heads-up and confirmed resets, plus Windows notifications, each optional. Animations run only when something changes.</p></article>
+        <p data-i18n="f6.p">Short synthesized chimes for heads-up and confirmed resets, plus Windows notifications, each optional. The TV sometimes dozes or follows a star. Turn idle animations off at any time.</p></article>
     </div>
   </div>
 </section>
@@ -156,9 +156,9 @@
       <h2 data-i18n="c.title">Lives in a corner, stays out of the way</h2>
       <dl class="ctl">
         <dt><kbd data-i18n="c.drag">Drag</kbd></dt><dd data-i18n="c.drag.p">Move it anywhere. It snaps to screen edges and remembers its place on each monitor.</dd>
-        <dt><kbd data-i18n="c.click">Click</kbd></dt><dd data-i18n="c.click.p">Cycle ON AIR, FORECAST and your remaining limits. It returns after 30 seconds.</dd>
+        <dt><kbd data-i18n="c.click">Click</kbd></dt><dd data-i18n="c.click.p">Hold the next channel for 30 seconds. Automatic rotation switches every 15 seconds and pauses while you hover.</dd>
         <dt><kbd data-i18n="c.dbl">Double-click</kbd> <kbd>F5</kbd></dt><dd data-i18n="c.dbl.p">Refresh now. Global requests still follow the server's pacing.</dd>
-        <dt><kbd data-i18n="c.right">Right-click</kbd></dt><dd data-i18n="c.right.p">Size (75, 100, 150%), always on top, pet mode, sound, notifications, forecast threshold, start with Windows and quit. The tray icon has the same menu.</dd>
+        <dt><kbd data-i18n="c.right">Right-click</kbd></dt><dd data-i18n="c.right.p">Adjust channel rotation, idle antics, pet mode, size, sound and alerts. Choose Desk clock to keep the local time and date on screen and select a city for weather.</dd>
         <dt><kbd data-i18n="c.hover">Hover</kbd></dt><dd data-i18n="c.hover.p">Exact local times, usage and the last check for each window.</dd>
       </dl>
     </div>
@@ -166,6 +166,9 @@
       <pre><code>Size=100
 TopMost=true
 PetMode=false
+ChannelSeconds=15
+IdlePlay=true
+ClockMode=rotate
 Sound=true
 WindowsNotifications=true
 ForecastAlerts=true
@@ -201,11 +204,11 @@ cd ResetCast
       </article>
       <article class="panel">
         <h3 data-i18n="x.t">Optional connections</h3>
-        <p data-i18n="x.p">Direct account reads when the CLI fails and phone alerts via ntfy are included. Both are off by default. Read <a href="https://github.com/deuxdoom/ResetCast/blob/main/SECURITY.md">SECURITY.md</a> first.</p>
+        <p data-i18n="x.p">Weather by <a href="https://open-meteo.com/">Open-Meteo</a>, direct account reads and phone alerts via ntfy are off by default. Read <a href="https://github.com/deuxdoom/ResetCast/blob/main/SECURITY.md">SECURITY.md</a> first.</p>
       </article>
       <article class="panel">
         <h3 data-i18n="p.t">Desktop pet</h3>
-        <p data-i18n="p.p">Right-click the TV to turn on Pet mode. Hover to say hello or click to see your limits. Choose Save pet package to export all 9 animations for a compatible client.</p>
+        <p data-i18n="p.p">Right-click the TV to turn on Pet mode. Watch it hop, wave and investigate. Hover to say hello or click to see your limits. Choose Save pet package to export all 9 animations for a compatible client.</p>
       </article>
     </div>
   </div>
