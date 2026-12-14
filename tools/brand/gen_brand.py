@@ -1,13 +1,13 @@
-"""ResetCast brand asset generator.
+"""ResetCast 브랜드 SVG와 앱용 픽셀 폰트를 생성합니다."""
+import argparse
+import os
+import random
+import sys
 
-Writes every SVG under brand/ from one source of truth (palette, 5x7 pixel font,
-reset-arrow bitmap, TV geometry). The FONT table is also the glyph table the app
-ports to C#, so screen text in mockups and in the app stays identical.
-
-Usage:  python tools/brand/gen_brand.py            (SVG only)
-        python tools/brand/gen_brand.py --png      (also PNG previews + app.ico, needs Edge + Pillow)
-"""
-import os, random, subprocess, sys
+# python -I는 스크립트의 디렉터리도 모듈 검색 경로에서 제외합니다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cast_pixel import FONT, pixels, text_w, write_font
+from raster import render_previews, write_icon
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "brand")
@@ -32,65 +32,6 @@ PAL = {
     "alert_red":      "#FF5A5F",
 }
 
-# ---------------------------------------------------------------- 5x7 pixel font ("CastPixel")
-_F = """
-A .XXX. X...X X...X XXXXX X...X X...X X...X
-B XXXX. X...X X...X XXXX. X...X X...X XXXX.
-C .XXX. X...X X.... X.... X.... X...X .XXX.
-D XXXX. X...X X...X X...X X...X X...X XXXX.
-E XXXXX X.... X.... XXXX. X.... X.... XXXXX
-F XXXXX X.... X.... XXXX. X.... X.... X....
-G .XXX. X...X X.... X.XXX X...X X...X .XXXX
-H X...X X...X X...X XXXXX X...X X...X X...X
-I .XXX. ..X.. ..X.. ..X.. ..X.. ..X.. .XXX.
-J ..XXX ...X. ...X. ...X. ...X. X..X. .XX..
-K X...X X..X. X.X.. XX... X.X.. X..X. X...X
-L X.... X.... X.... X.... X.... X.... XXXXX
-M X...X XX.XX X.X.X X.X.X X...X X...X X...X
-N X...X X...X XX..X X.X.X X..XX X...X X...X
-O .XXX. X...X X...X X...X X...X X...X .XXX.
-P XXXX. X...X X...X XXXX. X.... X.... X....
-Q .XXX. X...X X...X X...X X.X.X X..X. .XX.X
-R XXXX. X...X X...X XXXX. X.X.. X..X. X...X
-S .XXXX X.... X.... .XXX. ....X ....X XXXX.
-T XXXXX ..X.. ..X.. ..X.. ..X.. ..X.. ..X..
-U X...X X...X X...X X...X X...X X...X .XXX.
-V X...X X...X X...X X...X X...X .X.X. ..X..
-W X...X X...X X...X X.X.X X.X.X X.X.X .X.X.
-X X...X X...X .X.X. ..X.. .X.X. X...X X...X
-Y X...X X...X .X.X. ..X.. ..X.. ..X.. ..X..
-Z XXXXX ....X ...X. ..X.. .X... X.... XXXXX
-0 .XXX. X...X X..XX X.X.X XX..X X...X .XXX.
-1 ..X.. .XX.. ..X.. ..X.. ..X.. ..X.. .XXX.
-2 .XXX. X...X ....X ...X. ..X.. .X... XXXXX
-3 XXXXX ...X. ..X.. ...X. ....X X...X .XXX.
-4 ...X. ..XX. .X.X. X..X. XXXXX ...X. ...X.
-5 XXXXX X.... XXXX. ....X ....X X...X .XXX.
-6 ..XX. .X... X.... XXXX. X...X X...X .XXX.
-7 XXXXX ....X ...X. ..X.. .X... .X... .X...
-8 .XXX. X...X X...X .XXX. X...X X...X .XXX.
-9 .XXX. X...X X...X .XXXX ....X ...X. .XX..
-% XX... XX..X ...X. ..X.. .X... X..XX ...XX
-. ..... ..... ..... ..... ..... ..... ..X..
-: ..... ..X.. ..... ..... ..... ..X.. .....
-- ..... ..... ..... .XXX. ..... ..... .....
-! ..X.. ..X.. ..X.. ..X.. ..X.. ..... ..X..
-? .XXX. X...X ....X ...X. ..X.. ..... ..X..
-/ ..... ....X ...X. ..X.. .X... X.... .....
-+ ..... ..X.. ..X.. XXXXX ..X.. ..X.. .....
-> .X... ..X.. ...X. ....X ...X. ..X.. .X...
-< ...X. ..X.. .X... X.... .X... ..X.. ...X.
-( ...X. ..X.. .X... .X... .X... ..X.. ...X.
-) .X... ..X.. ...X. ...X. ...X. ..X.. .X...
-' ..X.. ..X.. ..... ..... ..... ..... .....
-* ..... X.X.X .XXX. XXXXX .XXX. X.X.X .....
-"""
-FONT = {" ": ["....."] * 7}
-for line in _F.strip().splitlines():
-    ch, *rows = line.split(" ")
-    assert len(rows) == 7 and all(len(r) == 5 for r in rows), ch
-    FONT[ch] = rows
-
 # ---------------------------------------------------------------- reset arrow (clockwise, 16x14)
 ARROW = [
     ".....####.......",
@@ -108,27 +49,6 @@ ARROW = [
     "...########.....",
     ".....####.......",
 ]
-
-
-def text_w(s, scale):
-    return (len(s) * 6 - 1) * scale
-
-
-def pixels(rows, x, y, cell, fill, extra=""):
-    """Bitmap rows -> horizontal-run rects (compact SVG)."""
-    out = []
-    for j, row in enumerate(rows):
-        i = 0
-        while i < len(row):
-            if row[i] in "X#":
-                k = i
-                while k < len(row) and row[k] in "X#":
-                    k += 1
-                out.append(f'<rect x="{x + i * cell:g}" y="{y + j * cell:g}" width="{(k - i) * cell:g}" height="{cell:g}"/>')
-                i = k
-            else:
-                i += 1
-    return f'<g fill="{fill}" {extra}>' + "".join(out) + "</g>"
 
 
 def text(s, x, y, scale, fill, center=False, extra=""):
@@ -332,17 +252,7 @@ def write(name, content):
     print(f"  brand/{name}  {len(content.encode()):>7} B")
 
 
-def render_png(svg_name, png_name, w, h):
-    edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-    src = "file:///" + os.path.join(OUT, svg_name).replace("\\", "/")
-    dst = os.path.join(OUT, png_name)
-    subprocess.run([edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                    "--default-background-color=00000000", f"--window-size={w},{h}", f"--screenshot={dst}", src],
-                   check=True, capture_output=True, timeout=60)
-    print(f"  brand/{png_name}  (png)")
-
-
-def main():
+def write_svg():
     os.makedirs(OUT, exist_ok=True)
     write("logo-mark.svg", svg(256, 256, mark()))
     write("icon-16.svg", icon_small(16))
@@ -353,21 +263,20 @@ def main():
     write("palette.svg", palette_svg())
     write("screens.svg", screens_svg())
     write("brand-sheet.svg", sheet_svg())
-    if "--png" in sys.argv:
-        render_png("brand-sheet.svg", "brand-sheet.png", 1000, 1290)
-        render_png("screens.svg", "screens.png", 900, 580)
-        render_png("hero.svg", "hero.png", 480, 340)
-        for n, px in [("logo-mark", 256), ("icon-32", 32), ("icon-16", 16)]:
-            render_png(f"{n}.svg", f"{n}.png", px, px)
-        from PIL import Image
-        big = Image.open(os.path.join(OUT, "logo-mark.png")).convert("RGBA")
-        i32 = Image.open(os.path.join(OUT, "icon-32.png")).convert("RGBA")
-        i16 = Image.open(os.path.join(OUT, "icon-16.png")).convert("RGBA")
-        frames = {16: i16, 24: i32.resize((24, 24), Image.LANCZOS), 32: i32, 48: big.resize((48, 48), Image.LANCZOS),
-                  64: big.resize((64, 64), Image.LANCZOS), 256: big}
-        frames[256].save(os.path.join(OUT, "app.ico"), sizes=[(s, s) for s in frames], append_images=[frames[s] for s in (16, 24, 32, 48, 64)])
-        print(f"  brand/app.ico  {os.path.getsize(os.path.join(OUT, 'app.ico')):>7} B")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--font", action="store_true", help="PixelFont.cs 생성")
+    parser.add_argument("--ico", action="store_true", help="기존 PNG에서 app.ico 생성")
+    parser.add_argument("--png", action="store_true", help="SVG, 폰트, PNG, app.ico 모두 생성")
+    args = parser.parse_args()
+    make_svg = args.png or not (args.ico or args.font)
+    if make_svg:
+        write_svg()
+    if make_svg or args.font:
+        write_font(ROOT)
+    if args.png:
+        render_previews(OUT)
+    if args.png or args.ico:
+        write_icon(OUT)
