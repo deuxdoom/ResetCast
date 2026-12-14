@@ -20,6 +20,7 @@ internal sealed partial class UpdateWindow
     private readonly SolidBrush fill = new SolidBrush(Color.Black);
     private readonly RectangleF[] hits = new RectangleF[3];
     private Graphics g;
+    private System.Collections.Generic.List<string> notes;
 
     private SolidBrush Brush(int rgb, int alpha = 255)
     {
@@ -125,8 +126,8 @@ internal sealed partial class UpdateWindow
         hits[2] = RectangleF.Empty;
         if (phase == Offer)
         {
-            var notes = release.Highlights(Ko);
-            for (int i = 0; i < Math.Min(3, notes.Count); i++)
+            notes ??= release.Highlights(Ko);
+            for (int i = 0; i < notes.Count; i++)
                 g.DrawString("•  " + notes[i], small, Brush(0x8fa3bd), new RectangleF(36, 134 + i*16, W - 72, 16), Clip);
             string more = Pick("전체 변경 사항 보기 ›", "Full release notes ›");
             var size = g.MeasureString(more, small);

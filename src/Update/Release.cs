@@ -33,7 +33,9 @@ internal sealed class Release
     {
         object root = J.Parse(json);
         string tag = J.Get(root, "tag_name") as string;
-        if (J.Get(root, "draft") is not false || J.Get(root, "prerelease") is not false || tag == null ||
+        if (tag == null || J.Get(root, "draft") is not bool draft || J.Get(root, "prerelease") is not bool preview)
+            throw new FormatException();
+        if (draft || preview ||
             tag.Length < 6 || tag[0] != 'v' || !System.Version.TryParse(tag.Substring(1), out var latest) ||
             latest.Build < 0 || latest.Revision >= 0 || latest.ToString() != tag.Substring(1) ||
             latest <= new Version(Current.Major, Current.Minor, Current.Build)) return null;
@@ -43,14 +45,23 @@ internal sealed class Release
             string digest = J.Get(asset, "digest") as string;
             if (J.Get(asset, "name") as string == "ResetCast.exe" && J.Get(asset, "state") as string == "uploaded" &&
                 J.Get(asset, "browser_download_url") as string == url && J.Get(asset, "size") is double size &&
-                size > 0 && size <= 1 << 24 && digest?.Length == 71 && digest.StartsWith("sha256:", StringComparison.Ordinal))
+                size > 0 && size <= 1 << 24 && size == (long)size && ValidDigest(digest))
                 return new Release
                 {
                     Version = tag.Substring(1), Url = url, Size = (long)size,
                     Hash = digest.Substring(7).ToLowerInvariant(), Notes = J.Get(root, "body") as string
                 };
         }
-        return null;
+        // 더 높은 정식 버전이 있지만 검증할 파일이 없으면 '최신'으로 안내하지 않습니다.
+        throw new FormatException();
+    }
+
+    private static bool ValidDigest(string digest)
+    {
+        if (digest?.Length != 71 || !digest.StartsWith("sha256:", StringComparison.Ordinal)) return false;
+        for (int i = 7; i < digest.Length; i++)
+            if (!Uri.IsHexDigit(digest[i])) return false;
+        return true;
     }
 
     // 변경 이력의 '- **기능명** 설명' 줄을 링크 문법 없이 순서대로 돌려줍니다.
@@ -62,11 +73,12 @@ internal sealed class Release
         {
             string line = raw.Trim();
             int end = line.StartsWith("- **", StringComparison.Ordinal) ? line.IndexOf("**", 4, StringComparison.Ordinal) : -1;
-            if (end < 5) continue;
+            if (end < 5 || line.Length > 2048) continue;
             line = Plain(line.Substring(4, end - 4)) + "  " + Plain(line.Substring(end + 2)).Trim(' ', '　');
             bool hangul = false;
             foreach (char c in line) hangul |= c is >= '가' and <= '힣';
             if (korean || !hangul) list.Add(line);
+            if (list.Count == 3) break;
         }
         return list;
     }

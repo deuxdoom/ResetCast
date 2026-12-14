@@ -35,20 +35,25 @@ internal static partial class FullTest
                  {
                      ReleaseJson(current), ReleaseJson("v0.9.9"), ReleaseJson("v9.9"), ReleaseJson("v09.9.9"),
                      ReleaseJson("v9.9.9-beta"), ReleaseJson("9.9.9"), ReleaseJson("v9.9.9.1"),
-                     ReleaseJson("v9.9.9", "true,\"prerelease\":false"), ReleaseJson("v9.9.9", "false,\"prerelease\":true"),
+                     ReleaseJson("v9.9.9", "true,\"prerelease\":false"), ReleaseJson("v9.9.9", "false,\"prerelease\":true")
+                 })
+            Require(Release.Parse(json) == null, "release filter");
+        foreach (string broken in new[]
+                 {
+                     "{", "{}", "null", ReleaseJson("v9.9.9", digest: Digest.Replace("A", "G")),
+                     ReleaseJson("v9.9.9").Replace("161280", "1.5"), ReleaseJson("v9.9.9").Replace("161280", "0"),
+                     ReleaseJson("v9.9.9").Replace("uploaded", "pending"),
                      ReleaseJson("v9.9.9", name: "ResetCast.zip"), ReleaseJson("v9.9.9", digest: "sha512:00"),
                      ReleaseJson("v9.9.9", repo: "someone/ResetCast")
                  })
-            Require(Release.Parse(json) == null, "release filter");
-        try
         {
-            Release.Parse("{");
-            throw new InvalidDataException("broken release JSON accepted");
+            try { Release.Parse(broken); }
+            catch (FormatException) { continue; }
+            throw new InvalidDataException("broken release metadata accepted");
         }
-        catch (FormatException) { }
 
         var korean = found.Highlights(true);
-        Require(korean.Count == 4 && korean[0] == "한도 위젯  작은 TV에서 남은 한도를 봅니다." &&
+        Require(korean.Count == 3 && korean[0] == "한도 위젯  작은 TV에서 남은 한도를 봅니다." &&
                 korean[1] == "웹 체험  설치 없이 TV를 조작합니다." && korean[2] == "Pet mode  The TV turns into a pet.",
                 "release highlights");
         var english = found.Highlights(false);
