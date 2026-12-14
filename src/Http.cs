@@ -37,6 +37,7 @@ internal sealed class Http
     }
 
     internal int StatusCode { get; private set; }
+    internal string PublishedCheckedAt { get; private set; }
     internal TimeSpan? ClockOffset { get { lock (timing) return timing.ClockOffset; } }
     internal TimeSpan RetryAfter
     {
@@ -61,6 +62,7 @@ internal sealed class Http
             if (busy || elapsed.Elapsed < delay) return null;
             busy = true;
             StatusCode = 0;
+            PublishedCheckedAt = null;
             delay = minimum;
             elapsed.Restart();
         }
@@ -80,6 +82,7 @@ internal sealed class Http
             lock (timing)
             {
                 StatusCode = (int)response.StatusCode;
+                PublishedCheckedAt = headers["x-published-checked-at"];
                 TimeSpan wait = timing.Observe(StatusCode, start, DateTimeOffset.UtcNow,
                                                headers[HttpResponseHeader.Date], headers[HttpResponseHeader.RetryAfter]);
                 delay = wait > minimum ? wait : minimum;
