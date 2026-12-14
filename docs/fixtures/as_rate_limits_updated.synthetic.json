@@ -1,0 +1,23 @@
+{
+ "jsonrpc": "2.0",
+ "method": "account/rateLimits/updated",
+ "params": {
+  "rateLimits": {
+   "limitId": "codex",
+   "limitName": null,
+   "planType": "plus",
+   "primary": {
+    "usedPercent": 0,
+    "windowDurationMins": 300,
+    "resetsAt": 1797238000
+   },
+   "secondary": {
+    "usedPercent": 62,
+    "windowDurationMins": 10080,
+    "resetsAt": 1797700000
+   },
+   "credits": null,
+   "rateLimitReachedType": "rate_limit_reached"
+  }
+ }
+}

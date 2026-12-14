@@ -1,0 +1,11 @@
+{
+ "alert": {
+  "id": "2131494304573215049",
+  "kind": "reset",
+  "event_id": "reset:2131494304573215049",
+  "title": "✅ Codex reset confirmed",
+  "body": "Our checks show that Codex usage limits reset around 04:00 UTC on Dec 12.",
+  "at": "2026-12-12T04:00:02.000Z",
+  "url": "/"
+ }
+}

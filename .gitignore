@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+*.log
+__pycache__/
+*.pyc
+ResetCast.ini
+settings.ini
+state.ini

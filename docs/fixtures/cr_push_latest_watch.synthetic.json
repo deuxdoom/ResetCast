@@ -1,0 +1,11 @@
+{
+ "alert": {
+  "id": "9999999999999999999",
+  "kind": "watch",
+  "event_id": "watch:9999999999999999999",
+  "title": "⚠️ Codex reset watch",
+  "body": "Tibo signalled a reset (synthetic test fixture).",
+  "at": "2026-12-20T02:00:00.000Z",
+  "url": "/"
+ }
+}

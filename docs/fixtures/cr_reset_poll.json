@@ -1,0 +1,74 @@
+{
+ "open": true,
+ "poll_id": "2026-12-12T04:00:02.000Z",
+ "opened_at": "2026-12-12T04:00:02.000Z",
+ "anchor": "reset",
+ "expires_at": "2026-12-19T04:00:02.000Z",
+ "windows": [
+  {
+   "id": "within_24h",
+   "deadline_at": "2026-12-13T04:00:02.000Z",
+   "after_at": null
+  },
+  {
+   "id": "in_1_3_days",
+   "deadline_at": "2026-12-15T04:00:02.000Z",
+   "after_at": "2026-12-13T04:00:02.000Z"
+  },
+  {
+   "id": "in_4_7_days",
+   "deadline_at": "2026-12-19T04:00:02.000Z",
+   "after_at": "2026-12-15T04:00:02.000Z"
+  },
+  {
+   "id": "not_soon",
+   "deadline_at": null,
+   "after_at": "2026-12-19T04:00:02.000Z"
+  }
+ ],
+ "open_buckets": [
+  "in_1_3_days",
+  "in_4_7_days",
+  "not_soon"
+ ],
+ "tally": {
+  "total_votes": 47,
+  "min_votes": 5,
+  "unlocked": true,
+  "buckets": [
+   {
+    "id": "within_24h",
+    "votes": 7,
+    "share": 15
+   },
+   {
+    "id": "in_1_3_days",
+    "votes": 13,
+    "share": 28
+   },
+   {
+    "id": "in_4_7_days",
+    "votes": 11,
+    "share": 23
+   },
+   {
+    "id": "not_soon",
+    "votes": 16,
+    "share": 34
+   }
+  ]
+ },
+ "accuracy": {
+  "resolved_polls": 39,
+  "crowd_correct": 24,
+  "crowd_accuracy": 62
+ },
+ "model": {
+  "rounded_24h": 12,
+  "rounded_48h": 23,
+  "displayed_24h": 12,
+  "displayed_48h": 23,
+  "confidence": "medium"
+ },
+ "voted": null
+}

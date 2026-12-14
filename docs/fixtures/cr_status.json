@@ -1,0 +1,72 @@
+{
+ "indicator": "minor",
+ "description": "Partial System Degradation",
+ "codex": "degraded_performance",
+ "codex_components": 4,
+ "surfaces": [
+  {
+   "id": "web",
+   "label": "Codex Web",
+   "status": "unknown",
+   "component_ids": [],
+   "component_names": []
+  },
+  {
+   "id": "api",
+   "label": "Codex API",
+   "status": "degraded_performance",
+   "component_ids": [
+    "01KMP3KP5MGE23B80K1EK4S8PV"
+   ],
+   "component_names": [
+    "Codex API"
+   ]
+  },
+  {
+   "id": "cli",
+   "label": "Codex CLI",
+   "status": "degraded_performance",
+   "component_ids": [
+    "01KMKFAMWKNQ84Z1766MV08ZDE"
+   ],
+   "component_names": [
+    "CLI"
+   ]
+  },
+  {
+   "id": "vscode",
+   "label": "VS Code extension",
+   "status": "degraded_performance",
+   "component_ids": [
+    "01KMP3KP5M8X0EBTVW6KN327EE"
+   ],
+   "component_names": [
+    "VS Code extension"
+   ]
+  },
+  {
+   "id": "desktop",
+   "label": "Codex in ChatGPT Desktop",
+   "status": "operational",
+   "component_ids": [
+    "01KMKFAMWKQ81YWSE1Z18R6VHR"
+   ],
+   "component_names": [
+    "Codex in ChatGPT Desktop"
+   ]
+  }
+ ],
+ "degraded": true,
+ "active_incident": {
+  "id": "01M9RNR3B60NGC52DM88NQ673R",
+  "name": "Elevated error rates in ChatGPT, Codex",
+  "impact": "minor",
+  "status": "monitoring",
+  "started_at": "2026-12-13T21:43:07.000Z",
+  "source_url": "https://status.openai.com/incidents/01M9RNR3B60NGC52DM88NQ673R",
+  "surfaces": [],
+  "hours": 3.3
+ },
+ "incident_count": 1,
+ "checked_at": "2026-12-14T01:00:56.000Z"
+}
