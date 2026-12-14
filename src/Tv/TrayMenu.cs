@@ -38,6 +38,13 @@ internal sealed partial class TvWindow
             }, () => percent == n);
         Item(menu, Pick("항상 위", "Always on top"),
             () => Store("TopMost", TopMost = !TopMost), () => TopMost);
+        Item(menu, Pick("펫 모드", "Pet mode"), () =>
+        {
+            page = 0;
+            petMode = !petMode;
+            if (!petMode) renderer?.ReleasePet();
+            Store("PetMode", petMode);
+        }, () => petMode);
         Item(menu, Pick("효과음", "Sound"),
             () => Store("Sound", notify.Sound = !notify.Sound), () => notify.Sound);
         var alerts = menu.MenuItems.Add(Pick("알림 설정", "Notifications"));
@@ -56,6 +63,7 @@ internal sealed partial class TvWindow
         Item(menu, Pick("Windows 시작 시 실행", "Run at sign-in"), () => Startup(true), () => Startup(false));
         menu.MenuItems.Add("-");
         Item(menu, Pick("codex-reset.com 열기", "Open codex-reset.com"), Website);
+        Item(menu, Pick("펫 패키지 저장…", "Save pet package…"), ExportPet);
         Item(menu, Pick("정보", "About"), () => MessageBox.Show(this,
             "ResetCast  " + Application.ProductVersion + "\n" + Pick(
                 "클릭으로 채널 전환 · 더블클릭으로 새로고침\n드래그로 이동 · 우클릭으로 설정",

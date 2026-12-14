@@ -22,7 +22,7 @@ internal static partial class FullTest
         RefillChecks();
         Television(args.Length == 2 && args[0] is "--preview" or "--preview-ko" ? args[1] : null,
                    args.Length > 0 && args[0] == "--preview-ko");
-        if (args.Length == 2 && args[0] == "--pet") Pet(args[1]);
+        PetChecks(args.Length == 2 && args[0] == "--pet" ? args[1] : null);
         foreach (bool landed in new[] { false, true })
         {
             var pcm = Chime.Render(landed);

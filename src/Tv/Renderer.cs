@@ -221,6 +221,7 @@ internal sealed partial class Renderer : IDisposable
 
     public void Dispose()
     {
+        ReleasePet();
         g?.Dispose();
         display?.Dispose();
         body?.Dispose();

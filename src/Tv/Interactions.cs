@@ -126,7 +126,7 @@ internal sealed partial class TvWindow
         {
             clickAt = 0;
             if (brain.Mode == Screen.Landed) { brain.Acknowledge(); page = 0; decision = default; }
-            else if (page == 0) page = frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
+            else if (page == 0) page = showingPet ? 1 : frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
             else page = page % 3 + 1;
             automatic = ms + 30000;
         }
