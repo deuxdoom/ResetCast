@@ -1,7 +1,10 @@
 using System;
 using System.Drawing;
+using System.IO;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
+using ResetCast.Sources;
 
 namespace ResetCast;
 
@@ -24,6 +27,14 @@ internal static class Program
             Icon = icon,
             ClientSize = new Size(240, 200)
         };
+        Settings settings = null;
+        try { settings = new Settings(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
+        {
+            // 설정을 읽을 수 없어도 메모리에서 공개 데이터를 갱신합니다.
+        }
+        using var site = new ResetSite(settings);
+        site.Start();
         Application.Run(window);
         return 0;
     }
