@@ -21,16 +21,17 @@ internal static class Program
     [DllImport("user32")] private static extern bool ShowWindowAsync(IntPtr hwnd, int cmd);
 
     [STAThread]
-    private static int Main(string[] args)
+    private static int Main()
     {
-        if (args.Length == 1 && args[0] == "--selftest")
+        var args = Environment.GetCommandLineArgs();
+        if (args.Length == 2 && args[1] == "--selftest")
             return SelfTest.Run();
 
         // 인계 중인 두 프로세스가 같은 뮤텍스를 유지해 일반 실행이 끼어들지 않게 합니다.
         EventWaitHandle ready = null;
         int pid = 0;
-        if (args.Length == 2 && args[0] == "--updated" &&
-            (!int.TryParse(args[1], out pid) || pid <= 0 ||
+        if (args.Length == 3 && args[1] == "--updated" &&
+            (!int.TryParse(args[2], out pid) || pid <= 0 ||
              !EventWaitHandle.TryOpenExisting(Updates.Release.Signal + pid, out ready))) return 1;
         using var instance = new Mutex(false, @"Local\ResetCast", out bool first);
         if (!first && ready == null)

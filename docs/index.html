@@ -7,7 +7,7 @@
 <meta name="description" content="A tiny retro-TV desktop widget for Windows that tells you when Codex usage limits reset: forecast, heads-up, and a confirmed alert only after the data proves it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ResetCast: Codex reset alerts on a tiny retro TV">
-<meta property="og:description" content="Forecast, heads-up, confirmed. One ~173 KiB Windows exe, no install, no dependencies.">
+<meta property="og:description" content="Forecast, heads-up, confirmed. One ~183 KiB Windows exe, no install, no dependencies.">
 <meta property="og:url" content="https://deuxdoom.github.io/ResetCast/">
 <meta property="og:image" content="https://deuxdoom.github.io/ResetCast/img/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -52,7 +52,7 @@
         <a class="btn" href="#preview" data-i18n="hero.demo">Try in browser</a>
       </div>
       <ul class="facts">
-        <li data-i18n="fact.size">~173 KiB single .exe</li>
+        <li data-i18n="fact.size">~183 KiB single .exe</li>
         <li data-i18n="fact.install">No installer</li>
         <li data-i18n="fact.deps">Zero dependencies</li>
         <li>MIT</li>
@@ -200,7 +200,7 @@
       <p data-i18n="f.lead">Built for a widget that stays on all day.</p>
     </div>
     <div class="grid">
-      <article class="feature" style="--c:var(--phosphor)"><p class="stat">~173 KiB</p>
+      <article class="feature" style="--c:var(--phosphor)"><p class="stat">~183 KiB</p>
         <h3 data-i18n="f1.t">One small file</h3>
         <p data-i18n="f1.p">A single .exe with no installer and no third-party packages. It runs on the .NET Framework 4.8 built into Windows 10 (1903+) and Windows 11.</p></article>
       <article class="feature" style="--c:var(--mint)"><p class="stat">3 LEDs</p>
@@ -302,12 +302,12 @@ UpdateCheck=true</code></pre>
       <li><h3 data-i18n="i2.t">Verify</h3>
         <p data-i18n="i2.p">Compare <code>Get-FileHash .\ResetCast.exe</code> with <code>SHA256SUMS.txt</code>. Builds are not code-signed yet, so SmartScreen may ask once.</p></li>
       <li><h3 data-i18n="i3.t">Run</h3>
-        <p data-i18n="i3.p">Put it in a writable folder you control and open it. Sign in to the <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> to see your own limits. Global signals work without it.</p></li>
+        <p data-i18n="i3.p">Run it from a writable folder. If prompted, install the <a href="https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48">.NET Framework 4.8 Runtime</a> and reopen ResetCast. Sign in to the <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> for personal limits.</p></li>
     </ol>
     <div class="more">
       <article class="panel build">
         <h3 data-i18n="b.t">Build from source</h3>
-        <p data-i18n="b.p">Needs Windows, the .NET SDK 8 or later and the .NET Framework 4.8 Targeting Pack. One script builds, self-tests and hashes the exe.</p>
+        <p data-i18n="b.p">On Windows, install the .NET SDK 8 or later, the .NET Framework 4.8 SDK and Targeting Pack, and Visual Studio C++ tools with MSVC x86 and the Windows SDK.</p>
         <pre><code>git clone https://github.com/deuxdoom/ResetCast
 cd ResetCast
 .\tools\verify.ps1

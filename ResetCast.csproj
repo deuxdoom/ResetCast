@@ -9,8 +9,10 @@
     <Deterministic>true</Deterministic>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <ApplicationIcon>brand\app.ico</ApplicationIcon>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- 배포본의 아이콘과 매니페스트는 Windows가 처음 여는 실행 파일에 한 번만 넣습니다. -->
+    <ApplicationIcon Condition="'$(PackagedWidget)' != 'true'">brand\app.ico</ApplicationIcon>
+    <ApplicationManifest Condition="'$(PackagedWidget)' != 'true'">app.manifest</ApplicationManifest>
+    <NoWin32Manifest Condition="'$(PackagedWidget)' == 'true'">true</NoWin32Manifest>
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>

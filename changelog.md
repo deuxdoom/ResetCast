@@ -30,6 +30,8 @@ ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니�
   - 실행 1분 뒤와 하루마다 GitHub 릴리스를 확인합니다. 받는 도중 창을 닫으면 설치를 취소합니다. 파일의 SHA-256과 버전을 확인한 뒤 교체하고, 새 위젯이 30초 안에 표시되지 않으면 이전 버전으로 복구합니다. **ResetCast 정보 → 업데이트 확인**에서 직접 확인하거나 `UpdateCheck=false`로 자동 확인을 끌 수 있습니다.
 - **한국어·영어 자동 전환** Windows 표시 언어에 맞춰 TV 화면과 메뉴, 알림을 표시합니다.
   - 실행 파일 하나로 구동하며 설정은 같은 폴더의 `ResetCast.ini`에 저장합니다.
+- **실행 환경 안내** .NET Framework 4.8 이상이 필요하면 실행할 때 Microsoft 다운로드 주소와 페이지 열기 버튼이 표시됩니다.
+  - [Microsoft 공식 페이지](https://dotnet.microsoft.com/ko-kr/download/dotnet-framework/net48)에서 런타임을 설치한 뒤 ResetCast를 다시 실행하세요. 프로그램이 설치 파일을 자동으로 받거나 실행하지 않습니다.
 - **[웹 체험](https://deuxdoom.github.io/ResetCast/?lang=ko#preview)** 설치나 로그인 없이 알림음을 듣고 TV와 펫, 시계를 조작할 수 있습니다.
   - 웹 체험에서는 예시 한도와 날씨를 사용합니다.
 

@@ -8,11 +8,17 @@ $Output = [IO.Path]::GetFullPath($Output)
 $Artifacts = [IO.Path]::GetFullPath($Artifacts)
 Push-Location -LiteralPath (Join-Path $PSScriptRoot '..')
 try {
-    dotnet build tools/tests/ResetCast.Tests.csproj -c Release --artifacts-path $Artifacts
+    dotnet build tools/tests/ResetCast.Tests.csproj -c Release -p:PackagedWidget=true --artifacts-path $Artifacts
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
 
-    $exe = Join-Path $Artifacts 'bin\ResetCast\release\ResetCast.exe'
+    $managed = Join-Path $Artifacts 'bin\ResetCast\release\ResetCast.exe'
     $tests = Join-Path $Artifacts 'bin\ResetCast.Tests\release'
+    if ((Get-FileHash -LiteralPath $managed).Hash -ne (Get-FileHash -LiteralPath (Join-Path $tests 'ResetCast.exe')).Hash) {
+        throw 'Scenario tests must use the packaged assembly'
+    }
+    $work = Join-Path $Artifacts 'bootstrap'
+    & "$PSScriptRoot\build-host.ps1" -Managed $managed -Work $work
+    $exe = Join-Path $work 'ResetCast.exe'
     $process = Start-Process -FilePath $exe -ArgumentList '--selftest' -WindowStyle Hidden -PassThru
     try {
         if (-not $process.WaitForExit(30000)) {
@@ -23,9 +29,6 @@ try {
     } finally { $process.Dispose() }
 
     $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
-    if ($hash -ne (Get-FileHash -LiteralPath (Join-Path $tests 'ResetCast.exe')).Hash) {
-        throw 'Scenario tests must use the same binary'
-    }
     $runner = Join-Path $tests 'ResetCast.Tests.exe'
     & $runner
     if ($LASTEXITCODE -ne 0) { throw 'Scenario checks failed' }

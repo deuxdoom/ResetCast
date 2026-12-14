@@ -23,7 +23,7 @@ Forecast · Heads-up · Confirmed · Your own refill
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="Latest release"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="Total downloads"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="Platform: Windows 10 1903+ and 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~173%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 173 KiB">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~183%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 183 KiB">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT license"></a>
 </p>
 
@@ -68,6 +68,8 @@ A global reset announcement does not mean your own account has refilled yet. Res
 3. Open it. The TV starts **ON AIR** and loads global reset data right away. Sign in to the Codex CLI to see your own limits. Global signals work without it.
 4. Drag the TV into a corner. Right-click for size, sounds, alerts and **Run at sign-in**.
 
+If you see the .NET prompt, choose **Open download page**, install the **Runtime** from [Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) and reopen ResetCast. If you already have 4.8 or later, check Windows Update and repair options.
+
 <a id="screens"></a>
 
 ## 📺 Screens
@@ -110,7 +112,7 @@ For your personal limits, ResetCast checks again 20 seconds after each window's 
 <details>
 <summary><b>Highlights</b>　why it stays on all day</summary>
 
-- **About 173 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
+- **About 183 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
 - **No repeat alarms.** Each alert is recorded once, so restarts and wake-ups never replay old news. A reset that happened before the first launch only becomes a baseline.
 - **Resilient.** It rechecks after sleep, clock changes and network recovery. When a check fails, the last value stays on screen with a `*`.
 - **Private by default.** Personal limits come from the local Codex CLI. ResetCast leaves authentication to the CLI unless you explicitly opt in to direct account reads.
@@ -223,14 +225,14 @@ Choose **Save pet package…** to export the [nine animations](brand/pets/resetc
 
 ## 🛠️ Build from source
 
-You need Windows, the .NET SDK 8 or later and the .NET Framework 4.8 Targeting Pack. Run from the repository root in PowerShell.
+On Windows, install the .NET SDK 8 or later, the .NET Framework 4.8 SDK and Targeting Pack, and the Visual Studio **Desktop development with C++** tools (MSVC x86 and Windows SDK). Run from the repository root in PowerShell.
 
 ```powershell
 .\tools\verify.ps1
 .\dist\ResetCast.exe
 ```
 
-The script runs `--selftest` and scenario tests against the samples in [docs/fixtures](docs/fixtures). Only `dist\ResetCast.exe` is needed to run the widget.
+The script packages the C# widget and the native Windows launcher that shows the .NET prompt. It runs `--selftest` and scenario tests with [sample data](docs/fixtures). You only need `dist\ResetCast.exe` to run the widget.
 
 <a id="faq"></a>
 

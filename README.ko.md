@@ -23,7 +23,7 @@
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="최신 릴리스"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="전체 다운로드 수"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="지원 플랫폼: Windows 10 1903 이상과 Windows 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~173%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 173KiB 단일 실행 파일">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~183%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 183KiB 단일 실행 파일">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT 라이선스"></a>
 </p>
 
@@ -68,6 +68,8 @@
 3. 실행하면 TV가 **ON AIR** 화면으로 시작하고 곧바로 전체 리셋 정보를 가져옵니다. 내 한도를 보려면 Codex CLI에 로그인해 둡니다. CLI가 없어도 전체 리셋 신호는 받을 수 있습니다.
 4. TV를 화면 구석으로 끌어다 놓습니다. 우클릭하면 크기, 효과음, 알림, **Windows 시작 시 실행**을 설정할 수 있습니다.
 
+.NET 안내창이 뜨면 **다운로드 페이지 열기**를 선택하세요. [Microsoft 공식 페이지](https://dotnet.microsoft.com/ko-kr/download/dotnet-framework/net48)에서 **런타임**을 설치한 뒤 ResetCast를 다시 실행합니다. 이미 4.8 이상이 설치돼 있으면 Windows 업데이트와 복구 옵션을 확인하세요.
+
 <a id="screens"></a>
 
 ## 📺 화면 읽기
@@ -110,7 +112,7 @@ flowchart LR
 <details>
 <summary><b>특징</b>　하루 종일 켜 두어도 되는 이유</summary>
 
-- **약 173KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 183KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
 - **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켜지 않는 한, 인증은 Codex CLI가 담당합니다.
@@ -223,14 +225,14 @@ TV는 가끔 별을 따라 눈을 움직이거나, 졸거나, 흥얼거리거나
 
 ## 🛠️ 소스에서 빌드
 
-Windows, .NET SDK 8 이상, .NET Framework 4.8 Targeting Pack이 필요합니다. 저장소 루트에서 PowerShell로 실행합니다.
+Windows에서 .NET SDK 8 이상, .NET Framework 4.8 SDK와 타기팅 팩, Visual Studio의 **C++를 사용한 데스크톱 개발** 도구(MSVC x86, Windows SDK)를 준비합니다. 저장소 루트에서 PowerShell로 실행합니다.
 
 ```powershell
 .\tools\verify.ps1
 .\dist\ResetCast.exe
 ```
 
-검증 스크립트는 [docs/fixtures](docs/fixtures)의 샘플로 `--selftest`와 시나리오 검사를 실행합니다. 실행에는 `dist\ResetCast.exe` 하나만 필요합니다.
+스크립트는 C# 위젯과 .NET 설치 안내용 Windows 시작 코드를 하나로 묶고 [docs/fixtures](docs/fixtures)의 샘플로 `--selftest`와 시나리오 검사를 실행합니다. 실행에는 `dist\ResetCast.exe` 하나만 필요합니다.
 
 <a id="faq"></a>
 
