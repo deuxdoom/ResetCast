@@ -20,15 +20,18 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/variable/woff2/SUITE-Variable.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="preview/demo.css">
+<noscript><style>#preview, a[href="#preview"] { display: none !important; }</style></noscript>
 <script src="site.js" defer></script>
+<script src="preview/demo.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-
 <header class="bar">
   <div class="wrap bar-in">
     <a class="brand" href="#top"><img src="img/mark.svg" alt="" width="34" height="34"><img src="img/wordmark.svg" alt="ResetCast" width="146" height="23"></a>
     <nav aria-label="Sections">
+      <a href="#preview" data-i18n="nav.demo">Try it</a>
       <a href="#how" data-i18n="nav.how">How it works</a>
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#install" data-i18n="nav.install">Install</a>
@@ -37,7 +40,6 @@
     </nav>
   </div>
 </header>
-
 <main id="main">
 <section class="hero" id="top">
   <div class="wrap hero-in">
@@ -47,7 +49,7 @@
       <p class="lead" data-i18n="hero.lead">A tiny retro TV for your Windows desktop. It tells you when Codex usage limits reset, then checks that <em>your</em> limits actually came back.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/deuxdoom/ResetCast/releases" data-i18n="hero.download">Download for Windows</a>
-        <a class="btn" href="https://github.com/deuxdoom/ResetCast" data-i18n="hero.source">View source</a>
+        <a class="btn" href="#preview" data-i18n="hero.demo">Try in browser</a>
       </div>
       <ul class="facts">
         <li data-i18n="fact.size">~141 KiB single .exe</li>
@@ -81,7 +83,78 @@
     </figure>
   </div>
 </section>
-
+<section id="preview" class="section cream" aria-labelledby="preview-title">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">INTERACTIVE DEMO</p>
+      <h2 id="preview-title" data-i18n="demo.title">Take the remote</h2>
+      <p data-i18n="demo.intro">Move the TV, try the chimes or meet the pet. All limits and weather are samples. No account needed.</p>
+    </div>
+    <div class="studio">
+      <div class="monitor">
+        <div class="desktop">
+          <div class="scene-tools">
+            <span class="demo-badge"><i></i> DEMO</span>
+            <button type="button" id="demo-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg><span data-i18n="demo.reset">Reset</span></button>
+          </div>
+          <div class="playfield">
+            <button type="button" id="widget" aria-describedby="demo-tip"></button>
+          </div>
+          <div class="scene-nav">
+            <button type="button" data-turn="-1" aria-label="Previous channel" data-i18n-label="demo.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <span id="demo-tip"></span>
+            <button type="button" data-turn="1" aria-label="Next channel" data-i18n-label="demo.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="broadcast" role="status" aria-atomic="true"><strong></strong><span></span></div>
+      </div>
+      <div class="remote">
+        <div class="modes" role="group" aria-label="Preview mode" data-i18n-label="demo.mode">
+          <button type="button" data-mode="tv" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="m8 2 4 4 4-4M7 20v2m10-2v2"/></svg>TV</button>
+          <button type="button" data-mode="pet" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V4l6 3h6l6-3v10q-1 7-9 7t-9-7zm5 1v2m8-2v2m-5 2h2"/></svg><span data-i18n="demo.pet">Pet</span></button>
+          <button type="button" data-mode="clock" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="demo.clock">Clock</span></button>
+        </div>
+        <div data-panel="tv">
+          <label for="chance"><span data-i18n="demo.odds">24-hour forecast</span><output for="chance">62%</output></label>
+          <input id="chance" type="range" min="0" max="100" value="62">
+          <p class="hint" data-i18n="demo.threshold">Try crossing the 70% alert threshold.</p>
+          <fieldset class="keys"><legend data-i18n="demo.sound">Play an alert</legend>
+            <button type="button" data-alarm="watch"><i></i><span data-i18n="demo.watch">Heads-up</span></button>
+            <button type="button" data-alarm="landed"><i></i><span data-i18n="demo.landed">Confirmed</span></button>
+          </fieldset>
+          <fieldset class="keys"><legend data-i18n="demo.usage">Recheck 5-hour usage</legend>
+            <button type="button" data-usage="82" data-i18n="demo.same">Still at 82%</button>
+            <button type="button" data-usage="0" data-i18n="demo.drop">Down to 0%</button>
+          </fieldset>
+        </div>
+        <div data-panel="pet" hidden>
+          <fieldset class="keys"><legend data-i18n="demo.acts">Pick a move</legend>
+            <button type="button" data-pose="3" data-i18n="demo.wave">Wave</button>
+            <button type="button" data-pose="4" data-i18n="demo.jump">Jump</button>
+            <button type="button" data-pose="1" data-i18n="demo.run">Run</button>
+            <button type="button" data-pose="8" data-i18n="demo.inspect">Inspect</button>
+            <button type="button" data-pose="6" data-i18n="demo.think">Think</button>
+            <button type="button" data-pose="7" data-i18n="demo.charge">Recharge</button>
+          </fieldset>
+          <p class="hint" data-i18n="demo.petTip">Tap the pet to say hello. In the Windows app, it also plays on its own between updates.</p>
+        </div>
+        <div data-panel="clock" hidden>
+          <label for="temp"><span data-i18n="demo.temp">Sample temperature</span><output for="temp">18°C</output></label>
+          <input id="temp" type="range" min="-20" max="40" value="18">
+          <fieldset class="keys"><legend data-i18n="demo.sky">Sample weather</legend>
+            <button type="button" data-sky="0" data-i18n="demo.sun">Clear</button>
+            <button type="button" data-sky="1" data-i18n="demo.cloud">Cloudy</button>
+            <button type="button" data-sky="2" data-i18n="demo.rain">Rain</button>
+            <button type="button" data-sky="3" data-i18n="demo.snow">Snow</button>
+          </fieldset>
+          <p class="hint" data-i18n="demo.clockTip">The time and date follow your device. To see real weather, choose a city in the Windows app.</p>
+        </div>
+        <audio id="watch-audio" src="preview/watch.wav" preload="none"></audio>
+        <audio id="landed-audio" src="preview/landed.wav" preload="none"></audio>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="section cream" id="how">
   <div class="wrap">
     <div class="head">

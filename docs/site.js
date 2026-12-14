@@ -21,7 +21,20 @@
     "nav.how": "작동 방식", "nav.features": "특징", "nav.install": "설치",
     "hero.title": "리셋 예보를<br>방송하는 작은 TV",
     "hero.lead": "Windows 바탕화면에 두는 작은 레트로 TV입니다. Codex 사용 한도가 리셋되는 시점을 알려 주고, <em>내</em> 한도가 실제로 돌아왔는지도 다시 확인합니다.",
-    "hero.download": "Windows용 내려받기", "hero.source": "소스 보기",
+    "hero.download": "Windows용 내려받기", "hero.demo": "브라우저에서 체험하기", "nav.demo": "체험하기",
+    "demo.title": "리모컨으로 직접 켜 보세요",
+    "demo.intro": "TV를 옮기고 알림을 울려 보세요. 로그인 없이 예시 한도와 날씨로 체험할 수 있습니다.",
+    "demo.reset": "처음으로", "demo.prev": "이전 채널", "demo.next": "다음 채널", "demo.mode": "체험 모드",
+    "demo.pet": "펫", "demo.clock": "시계", "demo.odds": "24시간 리셋 확률",
+    "demo.threshold": "알림 기준인 70%를 넘겨 보세요.",
+    "demo.sound": "실제 알림음 듣기", "demo.watch": "예고음", "demo.landed": "확정음",
+    "demo.usage": "5시간 사용률 다시 확인하기", "demo.same": "82% 유지", "demo.drop": "0%로 감소",
+    "demo.acts": "펫 동작 고르기", "demo.wave": "손 흔들기", "demo.jump": "점프",
+    "demo.run": "달리기", "demo.inspect": "돋보기", "demo.think": "생각하기", "demo.charge": "충전하기",
+    "demo.petTip": "펫을 누르면 손을 흔들어요. Windows 앱에서는 알림을 기다리며 혼자 놀기도 합니다.",
+    "demo.temp": "예시 기온", "demo.sky": "예시 날씨", "demo.sun": "맑음", "demo.cloud": "흐림",
+    "demo.rain": "비", "demo.snow": "눈",
+    "demo.clockTip": "날짜와 시각은 지금 쓰는 기기를 따릅니다. 실제 날씨는 Windows 앱에서 도시를 선택하면 볼 수 있어요.",
     "fact.size": "약 141KiB 단일 exe", "fact.install": "설치 과정 없음", "fact.deps": "외부 의존성 0개",
     "tv.next": "다음 화면 보기", "tv.screens": "화면 선택",
     "how.title": "확률에서 실제 충전까지",
@@ -102,14 +115,23 @@
   }
 
   function pick(next) {
+    stage.dataset.paused = "";
     clearInterval(timer);
     show(next, true);
   }
 
   tv.addEventListener("click", () => pick(index + 1));
   dots.forEach((dot, i) => dot.addEventListener("click", () => pick(i)));
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    timer = setInterval(() => { if (!document.hidden) show(index + 1, true); }, 3600);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let inView = false;
+  function rotate() {
+    clearInterval(timer);
+    if (inView && !reduced.matches && !document.hidden && !stage.hasAttribute("data-paused"))
+      timer = setInterval(() => show(index + 1, true), 3600);
+  }
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; rotate(); }).observe(stage);
+  document.addEventListener("visibilitychange", rotate);
+  reduced.addEventListener("change", rotate);
 
   const nodes = [...document.querySelectorAll("[data-i18n]")];
   const labels = [...document.querySelectorAll("[data-i18n-label]")];
@@ -128,6 +150,7 @@
     toggle.textContent = ko ? "English" : "한국어";
     toggle.lang = ko ? "en" : "ko";
     show(index, false);
+    document.dispatchEvent(new Event("resetcast-language"));
   }
 
   toggle.addEventListener("click", () => {

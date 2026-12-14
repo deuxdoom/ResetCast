@@ -103,6 +103,7 @@ h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; margin: 12px 0 14px; }
 
 .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
 .split h2 { margin-bottom: 26px; }
+.screen-card, .more .panel { min-width: 0; }
 .ctl { display: grid; grid-template-columns: max-content 1fr; gap: 14px 20px; margin: 0; }
 .ctl dt { white-space: nowrap; }
 .ctl dd { margin: 0; color: var(--ink); }

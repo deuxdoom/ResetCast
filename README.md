@@ -12,6 +12,7 @@
 Forecast · Heads-up · Confirmed · Your own refill
 
 <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/badge/Download-Windows-4C8DDB?style=for-the-badge&labelColor=2f353a" alt="Download for Windows"></a>
+<a href="https://deuxdoom.github.io/ResetCast/?lang=en#preview"><img src="https://img.shields.io/badge/Try%20the%20TV-F2642D?style=for-the-badge" alt="Try the interactive demo"></a>
 <a href="https://deuxdoom.github.io/ResetCast/"><img src="https://img.shields.io/badge/Website-2f353a?style=for-the-badge&logo=github&logoColor=white" alt="Website"></a>
 <a href="README.ko.md"><img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-README-F7D9B5?style=for-the-badge&labelColor=2f353a" alt="한국어 README"></a>
 
@@ -68,6 +69,8 @@ A global reset announcement does not mean your own account has refilled yet. Res
 <a id="screens"></a>
 
 ## 📺 Screens
+
+[Try the TV in your browser](https://deuxdoom.github.io/ResetCast/?lang=en#preview) · Slide the forecast up to 70%, play the chimes, then check what happens when usage stays at 82% or drops to zero. The pet and desk clock work here too. All account data is simulated. To try it locally, open `docs/index.html` in your browser.
 
 | Screen | Meaning |
 | --- | --- |

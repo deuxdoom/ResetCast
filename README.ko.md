@@ -12,6 +12,7 @@
 예보 · 예고 · 확정 · 내 한도 충전 확인
 
 <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/badge/%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-Windows-4C8DDB?style=for-the-badge&labelColor=2f353a" alt="Windows용 다운로드"></a>
+<a href="https://deuxdoom.github.io/ResetCast/?lang=ko#preview"><img src="https://img.shields.io/badge/%EC%9B%B9%EC%97%90%EC%84%9C%20%EC%B2%B4%ED%97%98%ED%95%98%EA%B8%B0-F2642D?style=for-the-badge" alt="웹에서 체험하기"></a>
 <a href="https://deuxdoom.github.io/ResetCast/?lang=ko"><img src="https://img.shields.io/badge/%EA%B3%B5%EC%8B%9D%20%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-2f353a?style=for-the-badge&logo=github&logoColor=white" alt="공식 홈페이지"></a>
 <a href="README.md"><img src="https://img.shields.io/badge/English-README-F7D9B5?style=for-the-badge&labelColor=2f353a" alt="English README"></a>
 
@@ -68,6 +69,8 @@
 <a id="screens"></a>
 
 ## 📺 화면 읽기
+
+[브라우저에서 TV를 조작해 보세요](https://deuxdoom.github.io/ResetCast/?lang=ko#preview). 예보 확률을 70%로 올려 보고, 예고음과 확정음을 들어 보세요. 사용률이 82%로 유지될 때와 0%로 줄었을 때의 차이도 비교할 수 있습니다. 펫과 탁상시계까지 로그인 없이 예시 데이터로 체험할 수 있습니다. 로컬에서는 `docs/index.html`을 브라우저로 여세요.
 
 | 화면 | 의미 |
 | --- | --- |

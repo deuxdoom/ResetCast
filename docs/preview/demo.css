@@ -1,0 +1,128 @@
+/* 체험 화면과 리모컨 */
+#preview { padding: 54px 0 38px; }
+#how { padding-top: 60px; }
+#preview .head { margin-bottom: 34px; }
+#preview button {
+  cursor: pointer; color: inherit; font: 750 16px/1.35 var(--sans); border: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+#preview button:focus-visible, #preview input:focus-visible { outline: 3px solid var(--blue-lo); outline-offset: 3px; }
+#preview button svg:not(.dial) {
+  width: 20px; height: 20px; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.studio {
+  --accent: var(--phosphor);
+  display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(340px, 1fr); padding: 14px; gap: 10px;
+  border-radius: 30px; border: 2px solid var(--navy); background: #ffecd4;
+  box-shadow: inset 0 3px #fff9ef, 0 6px var(--navy), 0 20px 34px #8a542021;
+}
+.studio[data-channel="watch"] { --accent: var(--amber); }
+.studio:is([data-channel="landed"],[data-channel="refill"]) { --accent: var(--mint); }
+.monitor {
+  display: flex; flex-direction: column; background: var(--screen); padding: 5px;
+  border-radius: 19px; box-shadow: 0 2px #fff; color: white;
+}
+.desktop {
+  flex: 1; position: relative; isolation: isolate; overflow: hidden; border-radius: 14px;
+  background: #394476 url(skyline.svg) center / cover no-repeat;
+  min-height: 368px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.scene-tools, .scene-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
+.scene-tools { position: relative; z-index: 1; pointer-events: none; }
+#demo-reset { pointer-events: auto; }
+.demo-badge, #preview #demo-reset, #preview .scene-nav button {
+  background: #101f3acc; border: 1px solid #fff4; border-radius: 9px; color: #fff;
+  font: 700 12px/1.2 var(--pixel); display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px;
+}
+.demo-badge { letter-spacing: 2px; }
+.demo-badge i, .keys i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+#preview #demo-reset svg { width: 15px; height: 15px; }
+#preview .desktop button:focus-visible { outline-color: white; }
+#preview .desktop button:not(#widget):hover { background: var(--blue-lo); }
+.scene-nav { padding: 8px 14px 10px; background: linear-gradient(transparent,#10192fb0); }
+#preview .scene-nav button { width: 42px; height: 38px; }
+#demo-tip { font: 650 14px/1.4 var(--sans); text-align: center; text-shadow: 0 1px 4px #000; }
+.playfield { position: absolute; inset: 10px 9px 49px; }
+#preview #widget {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: min(74%, 292px); aspect-ratio: 6/5;
+  display: block; background: transparent; border-radius: 15%; cursor: grab;
+  user-select: none; touch-action: none; -webkit-touch-callout: none;
+  filter: drop-shadow(0 7px 8px #111b3c66);
+}
+#preview #widget:active { cursor: grabbing; }
+#widget > * { pointer-events: none; position: absolute; }
+.cabinet, .dial { inset: 0; width: 100%; height: 100%; }
+.dial { fill: var(--accent); }
+.dial text { font: bold 12px var(--pixel); text-anchor: middle; }
+#dial-foot { font-size: 9px; }
+#dial-digits { fill: #f4fcff; filter: drop-shadow(0 0 1.6px #c9ecff80); }
+.track { stroke: var(--accent); fill: #133445; }
+.dial circle:last-child { fill: var(--amber); }
+.studio[data-channel="clock"] .track { display: none; }
+.studio[data-channel="clock"] #dial-foot { fill: var(--mint); font-size: 12px; }
+.sky-icon {
+  left: 19%; top: 49%; width: 11.67%; height: 12%; background: url(weather.png) 0 / 400% 100%;
+}
+.sprite { width: 77%; height: 100%; left: 11.5%; top: 0; background-size: 800% 900%; }
+.studio[data-channel="pet"] :is(.cabinet,.dial) { visibility: hidden; }
+.studio[data-channel="pet"] .sprite { background-image: url(pet.png); }
+@keyframes tune { from { opacity: .35; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dial.tune { animation: tune .23s ease-out; }
+}
+.broadcast {
+  display: flex; align-items: center; gap: 16px; padding: 13px 17px; min-height: 78px;
+  color: #d6e4f8; font-size: 15px; line-height: 1.5;
+}
+.broadcast strong {
+  color: var(--accent); font: 700 12px/1.4 var(--pixel); letter-spacing: 1px;
+  white-space: nowrap; text-shadow: 0 0 8px #5fe3ff4d;
+}
+.remote { padding: 12px 14px 14px; min-width: 0; }
+.modes { background: #dcc2a9; border-radius: 14px; padding: 4px; display: flex; box-shadow: inset 0 2px 3px #48311d40; }
+#preview .modes button { flex: 1; border-radius: 11px; min-height: 46px; background: transparent; }
+#preview .modes button:hover { background: #fff4; }
+#preview .modes button[aria-pressed="true"] { color: white; background: var(--navy); box-shadow: 0 2px 3px #1724372e; }
+.remote label, .remote legend { font-weight: 800; line-height: 1.4; font-size: 17px; padding: 0; }
+.remote legend { margin-bottom: 10px; }
+.remote label { display: flex; justify-content: space-between; align-items: center; margin-top: 23px; }
+.remote output { color: var(--link); font: 700 24px/1.25 var(--pixel); }
+.remote input { display: block; margin: 7px 0 0; width: 100%; height: 26px; cursor: pointer; accent-color: var(--link); }
+.remote fieldset { margin: 24px 0 0; padding: 0; border: none; min-width: 0; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+#preview .keys button {
+  background: #fffcf5; padding: 8px; min-height: 47px; border: 2px solid var(--navy);
+  border-radius: 12px; box-shadow: 0 3px var(--navy); transition: background .12s,transform .12s;
+}
+#preview .keys button:hover { background: #e8f2ff; }
+#preview .keys button:is(:active,[aria-pressed="true"]) {
+  background: #cde5ff; transform: translateY(2px); box-shadow: 0 1px var(--navy);
+}
+.keys i { width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--navy); margin-right: 3px; }
+[data-alarm="watch"] i { background: var(--amber); }
+.remote .hint { font-size: 15px; line-height: 1.5; color: var(--ink); margin: 20px 0 0; }
+.remote input + .hint { margin-top: 3px; }
+@media (max-width: 940px) {
+  .studio { max-width: 690px; margin: auto; grid-template-columns: 1fr; }
+  .remote { padding: 6px 4px 10px; }
+  .remote fieldset, .remote label { margin-top: 19px; }
+}
+@media (max-width: 560px) {
+  #preview .wrap { padding-inline: 12px; }
+  #preview .head { padding: 0 10px; margin-bottom: 24px; }
+  .studio { padding: 7px; border-radius: 23px; }
+  .desktop { min-height: 306px; }
+  .scene-tools, .scene-nav { padding: 8px; }
+  #demo-tip { font-size: 12px; }
+  #preview #widget { width: min(69%,222px); }
+  .playfield { inset: 23px 6px 48px; }
+  #preview .keys button, #preview .modes button { font-size: 15px; gap: 6px; }
+  .broadcast { flex-direction: column; align-items: start; justify-content: center; gap: 4px; padding: 9px 11px; min-height: 85px; font-size: 14px; }
+  .remote fieldset, .remote label { margin-top: 13px; }
+  .remote .hint { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .bar nav a[href="#features"] { display: none; }
+}
