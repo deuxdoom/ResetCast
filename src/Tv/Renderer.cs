@@ -14,7 +14,7 @@ internal struct Frame
     internal bool Blink, Hover;
 }
 
-internal sealed class Renderer : IDisposable
+internal sealed partial class Renderer : IDisposable
 {
     internal const int Cyan = 0x5fe3ff, Mint = 0x45f0a2, Amber = 0xffb23e, Gray = 0x8a94a6;
     private const int Ink = 0x13233b, White = 0xf2f7ff;
@@ -108,6 +108,13 @@ internal sealed class Renderer : IDisposable
     private void Text(string value, float y, float cell, int color, bool glow = true)
     {
         if (string.IsNullOrEmpty(value)) return;
+#if EXTRAS
+        if (Korean && cell == 2 && Header(value) is string title)
+        {
+            Hangul(title, y - 2, color, glow);
+            return;
+        }
+#endif
         float start = 120 - (value.Length * 6 - 1) * cell / 2;
         if (cell == 1) start = (float)Math.Round(start);
         for (int offset = glow ? (cell == 1 ? 1 : 2) : 0; offset >= 0; offset--)

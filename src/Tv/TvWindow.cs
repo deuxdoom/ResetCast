@@ -83,6 +83,11 @@ internal sealed partial class TvWindow : Form
         float ratio = dpi * percent / 9600f;
         if (scale == ratio) return;
         var updated = new Renderer(ratio);
+#if EXTRAS
+        updated.Korean = settings?.Config["KoreanScreen"] is string language
+            ? string.Equals(language, "true", StringComparison.OrdinalIgnoreCase)
+            : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko";
+#endif
         renderer?.Dispose();
         renderer = updated;
         scale = ratio;

@@ -24,6 +24,21 @@ internal static partial class FullTest
         foreach (float scale in new[] { .75f, 1, 1.5f, 2.25f })
         {
             using var tv = new Renderer(scale);
+#if EXTRAS
+            tv.Korean = true;
+            using var license = typeof(Renderer).Assembly.GetManifestResourceStream("Galmuri.OFL");
+            Require(license != null && license.Length > 4000, "embedded font license");
+            void TestTitle(string head)
+            {
+                string title = Renderer.Header(head);
+                Require(title != null, "missing title");
+                foreach (char c in title)
+                    Require(c <= 127 || ScreenGlyphs.Characters.IndexOf(c) >= 0, "missing glyph");
+            }
+            foreach (var f in frames) TestTitle(f.Head);
+            foreach (string head in new[] { "ON AIR", "LOADING.", "LOADING..", "5H LEFT", "WEEKLY LEFT", "WEEKLY REFILL" })
+                TestTitle(head);
+#endif
             var image = tv.Image;
             Require(image.Width == 240 * scale && image.Height == 200 * scale, "scaled TV");
             using var sheet = new Bitmap(image.Width * 3, image.Height * 2);

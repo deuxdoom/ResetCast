@@ -16,6 +16,9 @@
   <PropertyGroup Condition="'$(Extras)' == 'true'">
     <DefineConstants>$(DefineConstants);EXTRAS</DefineConstants>
   </PropertyGroup>
+  <ItemGroup Condition="'$(Extras)' == 'true'">
+    <EmbeddedResource Include="brand\Galmuri-LICENSE.txt" LogicalName="Galmuri.OFL" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
     <Reference Include="System.Drawing" />
