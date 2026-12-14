@@ -20,6 +20,13 @@ internal static partial class SelfTest
             PersonalChecks();
             AlertChecks();
             RefillChecks();
+            foreach (bool landed in new[] { false, true })
+            {
+                var pcm = Chime.Render(landed);
+                Require(pcm.Length == (landed ? 25324 : 11564) && BitConverter.ToInt32(pcm, 40) == pcm.Length - 44
+                    && BitConverter.ToInt16(pcm, 44) == 0 && BitConverter.ToInt16(pcm, pcm.Length - 2) == 0,
+                    "PCM");
+            }
             return 0;
         }
         catch (Exception error)
