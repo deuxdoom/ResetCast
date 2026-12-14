@@ -14,7 +14,7 @@ internal sealed partial class TvWindow
         updates.Tick += delegate
         {
             updates.Interval = 86400000;
-            UpdateWindow.Check(false, Icon);
+            UpdateWindow.Check(false, this);
         };
         if (settings?.Config.Enabled("UpdateCheck") ?? true) updates.Start();
     }

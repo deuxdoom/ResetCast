@@ -130,7 +130,7 @@ internal sealed partial class TvWindow : Form
         return live && Visible && WindowState != FormWindowState.Minimized;
     }
 
-    private void Dispatch(Action apply)
+    internal void Dispatch(Action apply)
     {
         if (!IsHandleCreated || IsDisposed) return;
         try
@@ -245,6 +245,12 @@ internal sealed partial class TvWindow : Form
             Recover(m.Msg == 0x1e);
             Render(true);
         }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (e.CloseReason == CloseReason.UserClosing && Updates.UpdateWindow.DeferExit()) e.Cancel = true;
+        base.OnFormClosing(e);
     }
 
     protected override void Dispose(bool disposing)

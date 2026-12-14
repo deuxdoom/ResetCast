@@ -1,7 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -17,12 +15,13 @@ internal sealed partial class UpdateWindow : Form
 {
     private const int Scan = 0, Offer = 1, Latest = 2, Busy = 3, Failed = 4;
     private static UpdateWindow open;
+    private static bool checking, automatic;
     private Release release;
     private Surface surface;
     private float scale;
     private int phase, step = -1, percent, hover = -1;
-    private bool quiet;
-    private volatile bool cancel;
+    private bool quiet, exit;
+    private CancellationTokenSource cancel;
 
     internal UpdateWindow(Release release, Icon icon)
     {
@@ -35,27 +34,35 @@ internal sealed partial class UpdateWindow : Form
     }
 
     // 자동 확인은 새 버전이 있을 때만, 메뉴에서 연 확인은 결과와 관계없이 창을 보여 줍니다.
-    internal static void Check(bool manual, Icon icon)
+    internal static void Check(bool manual, TvWindow owner)
     {
         if (open != null)
         {
             if (manual) open.Activate();
             return;
         }
-        var context = SynchronizationContext.Current;
-        if (manual) Open(new UpdateWindow(null, icon), false);
+        // 자동 확인 중 메뉴를 열면 진행 중인 요청을 공유합니다. 닫은 창은 다시 열지 않습니다.
+        if (manual)
+        {
+            automatic = false;
+            Open(new UpdateWindow(null, owner.Icon), false);
+        }
+        if (checking) return;
+        checking = true;
+        automatic = !manual;
         ThreadPool.QueueUserWorkItem(_ =>
         {
             var found = Release.Latest(out bool failed);
-            context.Post(__ =>
+            owner.Dispatch(() =>
             {
-                if (open == null && found != null && !manual) Open(new UpdateWindow(found, icon), true);
+                checking = false;
+                if (open == null && found != null && automatic) Open(new UpdateWindow(found, owner.Icon), true);
                 else if (open?.phase == Scan)
                 {
                     open.release = found;
                     open.Set(found != null ? Offer : failed ? Failed : Latest, -1);
                 }
-            }, null);
+            });
         });
     }
 
@@ -120,11 +127,11 @@ internal sealed partial class UpdateWindow : Form
     // 받기와 확인을 마친 뒤에만 실행 파일을 바꾸고, 새 버전이 시작 신호를 보내면 이 위젯을 종료합니다.
     private void Install()
     {
-        cancel = false;
+        cancel = new CancellationTokenSource();
         percent = 0;
         Set(Busy, 0);
         var context = SynchronizationContext.Current;
-        string exe = Application.ExecutablePath, fresh = exe + ".new";
+        string exe = Application.ExecutablePath, fresh = exe + "." + Path.GetRandomFileName();
         ThreadPool.QueueUserWorkItem(_ =>
         {
             int at = 0, last = -1;
@@ -132,23 +139,26 @@ internal sealed partial class UpdateWindow : Form
             try
             {
                 release.Fetch(fresh, p => { if (p != last) context.Post(state => { percent = (int)state; Redraw(); }, last = p); },
-                              () => cancel);
-                Next(1);
+                              cancel.Token);
+                // UI가 마지막 취소·닫기 입력을 처리한 후에만 파일 교체 단계로 진입합니다.
+                context.Send(__ => Set(Busy, 1), null);
+                cancel.Token.ThrowIfCancellationRequested();
+                at = 1;
                 if (!release.Check(fresh)) throw new InvalidDataException();
                 Next(2);
                 Release.Replace(exe, fresh);
                 Next(3);
                 if (Release.Restart(exe)) at = 4;
             }
-            catch (OperationCanceledException) { at = -2; }
             catch (Exception) { } // 업데이트 실패가 위젯까지 종료하지 않도록 어떤 예외든 해당 단계의 실패로 표시합니다.
             if (at != 4)
                 try { File.Delete(fresh); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
             context.Post(state =>
             {
-                if (at == 4) Application.Exit();
-                else if (at == -2) Close();
+                phase = Failed;
+                if (at == 4 || exit) Application.Exit();
+                else if (cancel.IsCancellationRequested) Close();
                 else Set(Failed, at);
             }, null);
         });
@@ -162,7 +172,7 @@ internal sealed partial class UpdateWindow : Form
             catch (System.ComponentModel.Win32Exception) { }
         }
         else if (index == 1 && phase == Offer) Install();
-        else if (phase == Busy) cancel |= index == 0 && step == 0;
+        else if (phase == Busy) { if (index == 0 && step == 0) cancel.Cancel(); }
         else if (index >= 0) Close();
     }
 
@@ -196,10 +206,25 @@ internal sealed partial class UpdateWindow : Form
         base.OnKeyDown(e);
     }
 
-    // 파일을 바꾸는 동안에는 사용자가 창을 닫아 위젯 없이 남지 않게 합니다.
+    // 트레이 종료도 내려받기 취소와 임시 파일 정리가 끝날 때까지 기다립니다.
+    internal static bool DeferExit()
+    {
+        if (open?.phase != Busy) return false;
+        if (open.step == 0)
+        {
+            open.exit = true;
+            open.cancel.Cancel();
+        }
+        return true;
+    }
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        e.Cancel |= phase == Busy && step > 0 && e.CloseReason == CloseReason.UserClosing;
+        if (phase == Busy && e.CloseReason == CloseReason.UserClosing)
+        {
+            if (step == 0) cancel.Cancel();
+            e.Cancel = true;
+        }
         base.OnFormClosing(e);
     }
 
@@ -218,6 +243,7 @@ internal sealed partial class UpdateWindow : Form
     {
         if (disposing)
         {
+            cancel?.Dispose();
             surface?.Dispose();
             font.Dispose();
             small.Dispose();

@@ -79,7 +79,7 @@ internal sealed partial class TvWindow
         menu.MenuItems.Add("-");
         Item(menu, Pick("codex-reset.com 열기", "Open codex-reset.com"), Website);
         Item(menu, Pick("펫 패키지 저장…", "Save pet package…"), ExportPet);
-        Item(menu, Pick("업데이트 확인", "Check for updates"), () => Updates.UpdateWindow.Check(true, Icon));
+        Item(menu, Pick("업데이트 확인", "Check for updates"), () => Updates.UpdateWindow.Check(true, this));
         Item(menu, Pick("정보", "About"), () => MessageBox.Show(this,
             "ResetCast  " + Application.ProductVersion + "\n" + Pick(
                 "클릭으로 채널 전환 · 더블클릭으로 새로고침\n드래그로 이동 · 우클릭으로 설정",

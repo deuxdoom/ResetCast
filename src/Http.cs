@@ -135,7 +135,7 @@ internal sealed class Http : IDisposable
         request?.Abort();
     }
 
-    private static HttpWebResponse Open(HttpWebRequest request)
+    internal static HttpWebResponse Open(HttpWebRequest request)
     {
         try { return (HttpWebResponse)request.GetResponse(); }
         catch (WebException error) when (error.Response is HttpWebResponse response)

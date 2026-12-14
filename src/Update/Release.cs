@@ -95,31 +95,36 @@ internal sealed class Release
     }
 
     // github.com에서 GitHub 파일 서버로 넘어가는 HTTPS 경로만 따라가며 크기와 해시를 확인합니다.
-    internal void Fetch(string path, Action<int> progress, Func<bool> cancelled)
+    internal void Fetch(string path, Action<int> progress, CancellationToken cancel)
     {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        deadline.CancelAfter(30000);
         var uri = new Uri(Url);
         for (int hop = 0; hop < 5; hop++)
         {
+            deadline.Token.ThrowIfCancellationRequested();
             if (uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort || uri.UserInfo.Length > 0 || uri.Host is not
                 ("github.com" or "objects.githubusercontent.com" or "release-assets.githubusercontent.com")) break;
             var request = WebRequest.CreateHttp(uri);
             request.UserAgent = Http.Agent;
             request.AllowAutoRedirect = false;
             request.Timeout = request.ReadWriteTimeout = 30000;
-            using var response = (HttpWebResponse)request.GetResponse();
-            if ((int)response.StatusCode is >= 301 and <= 308)
+            using var abort = deadline.Token.Register(request.Abort);
+            using var response = Http.Open(request);
+            if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308)
             {
                 uri = new Uri(uri, response.Headers[HttpResponseHeader.Location]);
                 continue;
             }
+            if (response.StatusCode != HttpStatusCode.OK) throw new WebException();
             using var input = response.GetResponseStream();
-            using var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             using var sha = SHA256.Create();
             byte[] block = new byte[65536];
             long total = 0;
             for (int count; (count = input.Read(block, 0, block.Length)) > 0;)
             {
-                if (cancelled()) throw new OperationCanceledException();
+                deadline.Token.ThrowIfCancellationRequested();
                 if ((total += count) > Size) throw new InvalidDataException();
                 output.Write(block, 0, count);
                 sha.TransformBlock(block, 0, count, null, 0);

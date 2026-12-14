@@ -58,6 +58,7 @@ internal static partial class FullTest
                 "release highlights");
         var english = found.Highlights(false);
         Require(english.Count == 1 && english[0] == korean[2], "english highlights");
+        UpdateClosing(found);
 
         string exe = typeof(Release).Assembly.Location;
         Require(new Release { Version = Release.Current.ToString(3) }.Check(exe) &&
@@ -75,11 +76,18 @@ internal static partial class FullTest
                 File.Delete(fresh);
                 try
                 {
-                    new Release { Url = url, Size = 1 }.Fetch(fresh, _ => { }, () => false);
+                    new Release { Url = url, Size = 1 }.Fetch(fresh, _ => { }, default);
                     throw new InvalidDataException("download host accepted");
                 }
                 catch (WebException) { Require(!File.Exists(fresh), "no request"); }
             }
+
+            try
+            {
+                found.Fetch(fresh, _ => { }, new System.Threading.CancellationToken(true));
+                throw new InvalidDataException("cancelled download started");
+            }
+            catch (OperationCanceledException) { Require(!File.Exists(fresh), "cancel before request"); }
 
             WriteText(app, "old");
             WriteText(fresh, "new");
@@ -128,6 +136,30 @@ internal static partial class FullTest
         }
         finally { CultureInfo.CurrentUICulture = prior; }
         sheet.Save(preview, ImageFormat.Png);
+    }
+
+    private static void UpdateClosing(Release release)
+    {
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var type = typeof(UpdateWindow);
+        var open = type.GetField("open", BindingFlags.Static | BindingFlags.NonPublic);
+        Require(!UpdateWindow.DeferExit(), "normal exit");
+        using var window = new UpdateWindow(release, null);
+        open.SetValue(null, window);
+        try
+        {
+            foreach (int step in new[] { 0, 1, 2, 3 })
+            {
+                using var cancel = new System.Threading.CancellationTokenSource();
+                type.GetField("cancel", flags).SetValue(window, cancel);
+                window.Set(3, step);
+                var closing = new System.Windows.Forms.FormClosingEventArgs(System.Windows.Forms.CloseReason.UserClosing, false);
+                type.GetMethod("OnFormClosing", flags).Invoke(window, new object[] { closing });
+                Require(closing.Cancel && cancel.IsCancellationRequested == (step == 0), "close during update");
+                Require(UpdateWindow.DeferExit() && cancel.IsCancellationRequested == (step == 0), "tray exit during update");
+            }
+        }
+        finally { open.SetValue(null, null); }
     }
 
     private static string WriteText(string path, string text)
