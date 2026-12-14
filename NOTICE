@@ -5,7 +5,11 @@ Global reset alerts, forecasts and service information
 DATA: CODEX-RESET.COM
 https://codex-reset.com/
 
-Personal rate limits are provided by the locally installed Codex CLI.
+Fallback announcement time provided by OpenTheRank
+https://opentherank.com/codex-reset/
+
+Personal rate limits are provided by the locally installed Codex CLI by default.
+The Extras build offers optional direct account reads and delivery via ntfy.sh.
 OpenAI software and third-party services are distributed separately.
 The MIT license covers the ResetCast code. It does not grant rights to
 third-party service data, service names or trademarks.
@@ -16,5 +20,11 @@ https://opengameart.org/content/win-jingle
 https://creativecommons.org/publicdomain/zero/1.0/
 
 The CastPixel glyphs and TV design are included in this repository.
+The Extras build embeds a modified bitmap subset of Galmuri9 2.40.3
+and the full SIL Open Font License 1.1 as the resource Galmuri.OFL.
+Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
+https://github.com/quiple/galmuri
+See brand/Galmuri-LICENSE.txt and https://openfontlicense.org/
+
 No third-party application code or audio recordings are bundled.
 See docs/fixtures/SOURCE.md for the origins of the test samples.
