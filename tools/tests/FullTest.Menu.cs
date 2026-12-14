@@ -22,7 +22,15 @@ internal static partial class FullTest
         Require(license?.Length > 1000, "menu icon license");
         using var sheet = new Bitmap(typeof(TvWindow), "Menu.png");
         Require(sheet.Height == 32 && sheet.Width == Enum.GetValues(typeof(MenuGlyph)).Length * 32, "menu sprites");
-        using var menu = new ContextMenuStrip();
+        using var menu = new WidgetMenu();
+        foreach (var area in new[] { new Rectangle(-1920, 0, 1920, 1040), new Rectangle(3840, 1520, 960, 640) })
+            foreach (int x in new[] { area.Left - 1, area.Right - 10 })
+                foreach (int y in new[] { area.Top - 50, area.Bottom - 5 })
+                {
+                    var bounds = new Rectangle(x, y, 280, 570);
+                    bounds.Location = WidgetMenu.Fit(bounds, area);
+                    Require(area.Contains(bounds), "menu stays on source monitor");
+                }
         menu.Renderer = new MenuSkin(menu, icon);
         menu.Items.Entry("RESETCAST").Enabled = false;
         foreach (MenuGlyph glyph in Enum.GetValues(typeof(MenuGlyph)))

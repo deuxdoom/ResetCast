@@ -104,6 +104,8 @@ internal sealed class MenuSkin : ToolStripRenderer
     protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
     {
         e.ArrowColor = Ink(Renderer.Cyan);
+        if (e.Item is ToolStripMenuItem item && item.DropDownDirection == ToolStripDropDownDirection.Left)
+            e.Direction = ArrowDirection.Left;
         base.OnRenderArrow(e);
     }
 }

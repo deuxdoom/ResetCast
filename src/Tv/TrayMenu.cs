@@ -1,13 +1,38 @@
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using Monitor = System.Windows.Forms.Screen;
 using static ResetCast.Voice;
 
 namespace ResetCast.Tv;
 
+// 화면에 나타나기 전에 위치를 제한합니다. 옆 모니터로 먼저 넘어가면 DPI 변경으로 메뉴가 닫힐 수 있습니다.
+internal sealed class WidgetMenu : ContextMenuStrip
+{
+    protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+    {
+        var area = (SourceControl is Control owner ? Monitor.FromControl(owner) : Monitor.FromPoint(Cursor.Position)).WorkingArea;
+        var at = Fit(new Rectangle(x, y, width, height), area);
+        base.SetBoundsCore(at.X, at.Y, width, height, specified);
+    }
+
+    internal static Point Fit(Rectangle menu, Rectangle area) => new Point(
+        Math.Max(area.Left, Math.Min(menu.Left, area.Right - menu.Width)),
+        Math.Max(area.Top, Math.Min(menu.Top, area.Bottom - menu.Height)));
+
+    protected override void OnOpened(EventArgs e)
+    {
+        var area = Monitor.FromControl(this).WorkingArea;
+        DefaultDropDownDirection = Left - area.Left > area.Right - Right
+            ? ToolStripDropDownDirection.Left : ToolStripDropDownDirection.Right;
+        base.OnOpened(e);
+    }
+}
+
 internal sealed partial class TvWindow
 {
-    private readonly ContextMenuStrip menu = new ContextMenuStrip();
+    private readonly WidgetMenu menu = new WidgetMenu();
 
     private void ConfigureMenu()
     {
