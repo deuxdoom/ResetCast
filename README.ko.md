@@ -208,7 +208,7 @@ Windows, .NET SDK 8 이상, .NET Framework 4.8 Targeting Pack이 필요합니다
 <details>
 <summary><b>예보가 90%까지 올랐는데 아무 일도 없었어요.</b></summary>
 
-예보는 확률이며 공지가 아닙니다. ResetCast는 24시간 확률이 기준값(기본 70%)을 넘으면 주기마다 한 번 알리고, **LANDED**는 데이터로 확인된 뒤에만 표시합니다.
+예보는 확률이며 공지가 아닙니다. ResetCast는 24시간 확률이 기준값(기본 70%) 이상이면 주기마다 한 번 알리고, **LANDED**는 데이터로 확인된 뒤에만 표시합니다.
 
 </details>
 
@@ -265,7 +265,7 @@ Codex CLI에 로그인하고, 터미널에서 `codex`가 실행되는지 확인�
 
 ## 🤝 문의 및 지원
 
-[버그 제보와 기능 제안](https://github.com/deuxdoom/ResetCast/issues) · [보안 정책](SECURITY.md) · [공식 홈페이지](https://deuxdoom.github.io/ResetCast/?lang=ko)
+[버그 제보와 기능 제안](https://github.com/deuxdoom/ResetCast/issues) · [변경 이력](changelog.md) · [보안 정책](SECURITY.md) · [공식 홈페이지](https://deuxdoom.github.io/ResetCast/?lang=ko)
 
 Windows 버전, ResetCast 버전, TV에 표시된 화면을 함께 알려 주시면 원인을 찾는 데 도움이 됩니다. 토큰, 계정 ID, 개인 경로는 빼고 보내 주세요.
 

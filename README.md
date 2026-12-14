@@ -265,7 +265,7 @@ Turn off **Run at sign-in** from the menu first, then choose **Exit**. Delete `R
 
 ## 🤝 Support
 
-[Bug reports and ideas](https://github.com/deuxdoom/ResetCast/issues) · [Security policy](SECURITY.md) · [Website](https://deuxdoom.github.io/ResetCast/)
+[Bug reports and ideas](https://github.com/deuxdoom/ResetCast/issues) · [Changelog](changelog.md) · [Security policy](SECURITY.md) · [Website](https://deuxdoom.github.io/ResetCast/)
 
 Include your Windows version, the ResetCast version and what the TV showed. Leave out tokens, account IDs and personal paths.
 
