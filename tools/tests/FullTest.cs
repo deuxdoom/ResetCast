@@ -8,7 +8,7 @@ namespace ResetCast;
 
 internal static partial class FullTest
 {
-    internal static void Main()
+    internal static void Main(string[] args)
     {
         if (SelfTest.Run() != 0) throw new InvalidDataException("fixtures");
         Font();
@@ -18,6 +18,7 @@ internal static partial class FullTest
         PersonalChecks();
         AlertChecks();
         RefillChecks();
+        Television(args.Length == 2 && args[0] == "--preview" ? args[1] : null);
         foreach (bool landed in new[] { false, true })
         {
             var pcm = Chime.Render(landed);
