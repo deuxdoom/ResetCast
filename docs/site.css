@@ -35,6 +35,8 @@ h3 { font-weight: 800; }
 .bar nav { display: flex; align-items: center; gap: 22px; }
 .bar nav a { color: var(--navy); text-decoration: none; font-weight: 600; font-size: 15px; }
 .bar nav a:hover { color: var(--blue-lo); }
+.gh { display: inline-flex; align-items: center; vertical-align: middle; }
+.octicon { display: block; }
 .lang { font: 600 14px/1 var(--sans); color: var(--navy); background: #fff; border: 1px solid rgba(19, 35, 59, .2); border-bottom-width: 3px; border-radius: 9px; padding: 7px 12px; cursor: pointer; }
 .lang:active { border-bottom-width: 1px; transform: translateY(2px); }
 

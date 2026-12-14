@@ -1,40 +1,76 @@
+<h1 align="center" id="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme-logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="brand/readme-logo-light.svg">
+  <img src="brand/readme-logo-light.svg" width="560" alt="ResetCast">
+</picture>
+</h1>
+
+<div align="center">
+
+**Codex usage-limit resets, on a tiny retro TV**<br>
+Forecast · Heads-up · Confirmed · Your own refill
+
+<a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/badge/Download-Windows-4C8DDB?style=for-the-badge&labelColor=2f353a" alt="Download for Windows"></a>
+<a href="https://deuxdoom.github.io/ResetCast/"><img src="https://img.shields.io/badge/Website-2f353a?style=for-the-badge&logo=github&logoColor=white" alt="Website"></a>
+<a href="README.ko.md"><img src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-README-F7D9B5?style=for-the-badge&labelColor=2f353a" alt="한국어 README"></a>
+
+<a href="brand/widget.png?raw=true"><img src="brand/widget.png" width="880" alt="Six ResetCast TV screens: loading toward the next reset, 24-hour forecast, reset watch countdown, reset landed, 5-hour refill and no signal"></a><br>
+<sub>Six screens drawn by the real renderer · the numbers are examples</sub>
+
 <p align="center">
-  <img src="brand/hero.png" width="420" alt="ResetCast, a small blue retro TV showing a loading bar">
+  <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="Latest release"></a>
+  <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="Total downloads"></a>
+  <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="Platform: Windows 10 1903+ and 11">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~120%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 120 KiB">
+  <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT license"></a>
 </p>
 
-<h1 align="center">ResetCast</h1>
-
 <p align="center">
-  <b>Reset forecasts, on air.</b><br>
-  A tiny retro TV for your Windows desktop that tells you when Codex usage limits reset,<br>
-  then checks that <i>your</i> limits actually came back.
+  <img src="https://img.shields.io/badge/C%23-.NET%20FRAMEWORK%204.8-512BD4?style=flat&labelColor=2f353a" alt="C# and .NET Framework 4.8">
+  <img src="https://img.shields.io/badge/DEPENDENCIES-0-45F0A2?style=flat&labelColor=2f353a" alt="Zero dependencies">
+  <img src="https://img.shields.io/badge/RENDER-PIXEL%20TV%205%C3%977-5FE3FF?style=flat&labelColor=2f353a" alt="Pixel TV renderer with a 5×7 font">
+  <a href="https://codex-reset.com/"><img src="https://img.shields.io/badge/DATA-CODEX--RESET.COM-FFB23E?style=flat&labelColor=2f353a" alt="Data: codex-reset.com"></a>
+  <a href="https://developers.openai.com/codex/cli/"><img src="https://img.shields.io/badge/PERSONAL-CODEX%20CLI-13233B?style=flat&labelColor=2f353a" alt="Personal limits from the Codex CLI"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/deuxdoom/ResetCast/releases"><b>Download</b></a> ·
-  <a href="https://deuxdoom.github.io/ResetCast/">Website</a> ·
-  <a href="README.ko.md">한국어</a>
-</p>
+<a href="#quick-start"><img src="https://img.shields.io/badge/QUICK%20START-F2642D?style=flat" alt="Quick start"></a>
+<a href="#screens"><img src="https://img.shields.io/badge/SCREENS-2f353a?style=flat" alt="Screens"></a>
+<a href="#how-it-works"><img src="https://img.shields.io/badge/HOW%20IT%20WORKS-2f353a?style=flat" alt="How it works"></a>
+<a href="#controls"><img src="https://img.shields.io/badge/CONTROLS-2f353a?style=flat" alt="Controls"></a>
+<a href="#settings"><img src="https://img.shields.io/badge/SETTINGS-2f353a?style=flat" alt="Settings"></a>
+<a href="#pet"><img src="https://img.shields.io/badge/PET%20MODE-2f353a?style=flat" alt="Pet mode"></a>
+<a href="#faq"><img src="https://img.shields.io/badge/FAQ-2f353a?style=flat" alt="FAQ"></a>
 
-<p align="center">
-  <img alt="Windows 10 1903+ and 11" src="https://img.shields.io/badge/Windows-10%201903%2B%20%7C%2011-4C8DDB">
-  <img alt="Single exe, about 120 KiB" src="https://img.shields.io/badge/single%20exe-~120%20KiB-13233B">
-  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-2E9E6A">
-  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-F2642D">
-</p>
+</div>
 
-## Why ResetCast?
+A global reset announcement does not mean your own account has refilled yet. ResetCast puts public reset signals and your personal 5-hour and weekly limits on one small screen in the corner of your desktop. When a reset lands, it rereads your limits and shows which windows actually came back.
 
-A global reset announcement does not mean your own account has refilled yet. ResetCast follows public reset signals and your personal 5-hour and weekly limits on one small screen. When a reset lands, it rereads your limits and shows which windows actually dropped.
+| I want to | Start here |
+| --- | --- |
+| Know when limits reset | [Quick start](#quick-start) → [Screens](#screens) |
+| Check that *my* limits came back | [How it works](#how-it-works) |
+| Tune alerts and sounds | [Controls](#controls) · [Settings](#settings) |
+| Get alerts on my phone | [Optional connections](#optional) |
+| Keep a pet instead of a TV | [Pet mode](#pet) |
 
-Forecasts, heads-ups and confirmations each get their own screen and sound, so a probability never looks like a promise.
+<a id="quick-start"></a>
 
-![Six TV screens drawn by the real renderer. The numbers are examples.](brand/widget.png)
+## 🚀 Quick start
 
-## Signals at a glance
+**You need**　Windows 10 1903+ or 11 · .NET Framework 4.8 (built in) · [Codex CLI](https://developers.openai.com/codex/cli/) for personal limits
+
+1. Download `ResetCast.exe` from the [latest release](https://github.com/deuxdoom/ResetCast/releases/latest) and put it in a writable folder you control. On first launch it creates `ResetCast.ini` beside the exe. No release yet? [Build it from source](#build).
+2. Compare `Get-FileHash .\ResetCast.exe -Algorithm SHA256` with `SHA256SUMS.txt` of the same version. Builds are not code-signed yet, so SmartScreen may warn on the first launch.
+3. Open it. The TV starts **ON AIR** and loads global reset data right away. Sign in to the Codex CLI to see your own limits. Global signals work without it.
+4. Drag the TV into a corner. Right-click for size, sounds, alerts and **Run at sign-in**.
+
+<a id="screens"></a>
+
+## 📺 Screens
 
 | Screen | Meaning |
-|---|---|
+| --- | --- |
 | **ON AIR** | Time elapsed toward your next personal reset. Hover for actual usage. |
 | **FORECAST** | The chance of a reset within 24 hours. By default, one alert per cycle at 70% or higher. |
 | **WATCH** | Countdown to an announced reset window. Shows `--:--` when no time was announced. |
@@ -42,42 +78,59 @@ Forecasts, heads-ups and confirmations each get their own screen and sound, so a
 | **REFILL** | Your own usage actually dropped. The full bar means the check finished, not that 100% is left. |
 | **NO SIGNAL** | Nothing to report. A `*` marks a value that is stale or follows a failed check. |
 
-The three lights show, from left to right, the global signal, the 5-hour window and the weekly window.
+The three lights show, from left to right, the global signal, the 5-hour window and the weekly window. On Korean Windows the [TV speaks Korean](brand/widget-ko.png), along with menus, tooltips and alerts.
+
+<a id="how-it-works"></a>
+
+## 🔁 How it works
+
+```mermaid
+flowchart LR
+  F["FORECAST<br>24h odds"] --> W["WATCH<br>reset announced"]
+  W --> L["LANDED<br>confirmed by data"]
+  L --> R["REFILL<br>your usage dropped"]
+  classDef forecast fill:#DDF0FF,stroke:#4C8DDB,color:#13233B
+  classDef watch fill:#FFE9C2,stroke:#FFB23E,color:#13233B
+  classDef landed fill:#D9FBE9,stroke:#2E9E6A,color:#13233B
+  class F forecast
+  class W watch
+  class L,R landed
+```
 
 > [!IMPORTANT]
 > A forecast, or a countdown reaching zero, never triggers a confirmed alert. Confirmation always comes from fresh data.
 
 For your personal limits, ResetCast checks again 20 seconds after each window's scheduled reset. If usage has not dropped yet, it retries after 30, 60 and 120 seconds, then every 120 seconds. After 10 minutes without a measured drop, it marks the window unconfirmed instead of alerting.
 
-## Highlights
+<details>
+<summary><b>Highlights</b>　why it stays on all day</summary>
 
 - **About 120 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
-- **Global and personal on one TV.** Hover for exact local times, usage and the last check of each window.
 - **No repeat alarms.** Each alert is recorded once, so restarts and wake-ups never replay old news. A reset that happened before the first launch only becomes a baseline.
 - **Resilient.** It rechecks after sleep, clock changes and network recovery. When a check fails, the last value stays on screen with a `*`.
 - **Private by default.** Personal limits come from the local Codex CLI. ResetCast leaves authentication to the CLI unless you explicitly opt in to direct account reads.
 - **Polite polling.** It requests codex-reset.com at most once a minute, backs off on `429` and `5xx`, honors `Retry-After` and credits the source on screen.
 - **Chiptune alerts.** Two short synthesized chimes and Windows notifications. Each can be turned off.
 
-## Install
+</details>
 
-1. Download `ResetCast.exe` from [Releases](https://github.com/deuxdoom/ResetCast/releases). If no release is published yet, [build from source](#build-from-source).
-2. Compare `Get-FileHash .\ResetCast.exe -Algorithm SHA256` with `SHA256SUMS.txt` of the same version. Builds are not code-signed yet, so SmartScreen may warn on the first launch.
-3. Put the exe in a writable folder you control and open it. Sign in to the [Codex CLI](https://developers.openai.com/codex/cli/) to see your personal limits. Global signals work without it.
+<a id="controls"></a>
 
-## Use
+## 🖱️ Controls
 
 | Action | Result |
-|---|---|
+| --- | --- |
 | **Drag** | Move the TV. It snaps to screen edges and remembers its position on each monitor. |
 | **Click** | Cycle ON AIR, FORECAST and your remaining limits. It returns after 30 seconds. On a global screen, the footer opens the [data source](https://codex-reset.com/). |
-| **Double-click** or **F5** | Refresh now. Global requests still follow the server's pacing. |
-| **Right-click** | Change size, always on top, sound, Windows notifications, forecast threshold and startup, or quit. The tray icon has the same menu. |
-| **Notifications → Preview watch sound / Preview reset sound** | Play the heads-up and landing chimes. No alert is sent and the alert history stays unchanged. |
+| **Double-click** · `F5` | Refresh now. Global requests still follow the server's pacing. |
+| **Right-click** | Size, **Always on top**, **Pet mode**, sound, Windows notifications, forecast threshold, **Run at sign-in** and **Exit**. The tray icon has the same menu. |
+| **Notifications → Preview watch sound · Preview reset sound** | Play both chimes. No alert is sent and the alert history stays unchanged. |
 
-## Settings
+<a id="settings"></a>
 
-On first launch, ResetCast creates `ResetCast.ini` beside the executable. Close the app before editing it. On Korean Windows the [TV screen](brand/widget-ko.png), menus, tooltips and alerts appear in Korean. Other display languages use English.
+## ⚙️ Settings
+
+ResetCast keeps its settings in `ResetCast.ini` beside the exe. Close the app before editing it. Alert history and logs stay in `%LOCALAPPDATA%\ResetCast`.
 
 ```ini
 Size=100
@@ -93,26 +146,39 @@ CodexKeepAlive=false
 - `Size` accepts `75`, `100` or `150`.
 - `CodexPath` can point to a trusted Codex CLI executable by absolute path.
 - By default the CLI child process exits after each read. `CodexKeepAlive=true` keeps one connection open.
-- `PetMode=true` enables the desktop pet. Alert history and logs stay in `%LOCALAPPDATA%\ResetCast`.
 
-## Optional connections
+<a id="optional"></a>
 
-The single executable includes both options. Edit `ResetCast.ini` to enable them.
+<details>
+<summary><b>Optional connections</b>　direct usage read and phone alerts, both off by default</summary>
 
 | Feature | How to use |
-|---|---|
+| --- | --- |
 | Direct usage read | `WhamFallback=true`. Only when the CLI read fails, it reads the token from the local auth file and queries a private API. |
 | Phone alerts | Subscribe to a long random topic in the ntfy app, then set `Ntfy=true` and `NtfyTopic=<topic>` on separate lines. Topics use letters, digits, `_` and `-`, up to 64 characters. |
 
-Both network options are off by default. **Anyone who knows your ntfy.sh topic can read these alerts.** Only public forecasts, heads-ups and confirmations are sent. Read [SECURITY.md](SECURITY.md) before turning them on.
+**Anyone who knows your ntfy.sh topic can read these alerts.** Only public forecasts, heads-ups and confirmations are sent. Read [SECURITY.md](SECURITY.md) before turning them on.
 
-## Desktop pet
+</details>
+
+<a id="pet"></a>
+
+## 🐾 Pet mode
 
 Right-click the TV and choose **Pet mode**. The pet waves when you hover. Click to see the numbers. Alerts and errors bring back the status screen automatically.
 
-Choose **Save pet package** to export the [nine animations](brand/pets/resetcast) as `ResetCast-Pet.zip`. Unzip it and load `pet.json` with its transparent sprite sheet in a compatible client. See the [official pet guide](https://learn.chatgpt.com/docs/pets).
+Choose **Save pet package…** to export the [nine animations](brand/pets/resetcast) as `ResetCast-Pet.zip`. Unzip it and load `pet.json` with its transparent sprite sheet in a compatible client. See the [official pet guide](https://learn.chatgpt.com/docs/pets).
 
-## Build from source
+<details>
+<summary><b>See the sprite sheet</b>　9 animations</summary>
+
+<img src="brand/pets/resetcast/spritesheet.png" width="480" alt="ResetCast pet sprite sheet with nine rows of TV character animations">
+
+</details>
+
+<a id="build"></a>
+
+## 🛠️ Build from source
 
 You need Windows, the .NET SDK 8 or later and the .NET Framework 4.8 Targeting Pack. Run from the repository root in PowerShell.
 
@@ -123,15 +189,97 @@ You need Windows, the .NET SDK 8 or later and the .NET Framework 4.8 Targeting P
 
 The script runs `--selftest` and scenario tests against the samples in [docs/fixtures](docs/fixtures). Only `dist\ResetCast.exe` is needed to run the widget.
 
-## Data sources and credits
+<a id="faq"></a>
 
-- Global reset alerts, forecasts and service status: [codex-reset.com](https://codex-reset.com/). Screens that show its data say `DATA: CODEX-RESET.COM`.
-- After 30 minutes without fresh data, ResetCast checks the last announcement time on [OpenTheRank](https://opentherank.com/codex-reset/) every 15 minutes. `OTR REPORT` is a reference only and never triggers a confirmed alert.
-- Personal limits come from the locally installed Codex CLI.
-- The landing chime adapts the last notes of [“Win Jingle”](https://opengameart.org/content/win-jingle) by Fupi (CC0). ResetCast embeds a subset of [Galmuri](https://github.com/quiple/galmuri) (OFL 1.1).
+## ❓ FAQ
+
+<details>
+<summary><b>The forecast reached 90%, but nothing happened.</b></summary>
+
+A forecast is a probability, not an announcement. ResetCast alerts once per cycle when the 24-hour chance crosses your threshold (70% by default) and waits for data before it shows **LANDED**.
+
+</details>
+
+<details>
+<summary><b>LANDED appeared, but my usage did not change.</b></summary>
+
+A global reset can reach accounts at different times. After **LANDED**, ResetCast rereads your limits and the footer shows the change. **REFILL** appears only for a window whose usage actually dropped. After 10 minutes without a measured drop, the window is marked unconfirmed.
+
+</details>
+
+<details>
+<summary><b>My personal limits do not show.</b></summary>
+
+Sign in to the Codex CLI and make sure `codex` runs in a terminal. If the CLI lives somewhere unusual, set its absolute path in `CodexPath`. Global signals keep working without the CLI.
+
+</details>
+
+<details>
+<summary><b>What does the <code>*</code> next to a number mean?</b></summary>
+
+The latest check failed or the data is stale, so ResetCast keeps showing the last good value. It retries on its own and also right after sleep or network recovery.
+
+</details>
+
+<details>
+<summary><b>Does ResetCast read my Codex token?</b></summary>
+
+Not by default. Authentication stays with the Codex CLI. Only if you set `WhamFallback=true` and a CLI read fails does it read the local token. See [SECURITY.md](SECURITY.md).
+
+</details>
+
+<details>
+<summary><b>How often does it contact codex-reset.com?</b></summary>
+
+Never more than once a minute. It polls faster only around likely reset times and backs off on errors, so a typical hour stays well within the site's limit.
+
+</details>
+
+<details>
+<summary><b>Windows shows a SmartScreen warning.</b></summary>
+
+The executable is not code-signed yet. Make sure it came from the [official releases](https://github.com/deuxdoom/ResetCast/releases) and that its SHA-256 matches `SHA256SUMS.txt`.
+
+</details>
+
+<details>
+<summary><b>How do I remove it?</b></summary>
+
+Turn off **Run at sign-in** from the menu first, then choose **Exit**. Delete `ResetCast.exe` and `ResetCast.ini`, and the `%LOCALAPPDATA%\ResetCast` folder if you no longer need the history.
+
+</details>
+
+<a id="support"></a>
+
+## 🤝 Support
+
+[Bug reports and ideas](https://github.com/deuxdoom/ResetCast/issues) · [Security policy](SECURITY.md) · [Website](https://deuxdoom.github.io/ResetCast/)
+
+Include your Windows version, the ResetCast version and what the TV showed. Leave out tokens, account IDs and personal paths.
+
+<a id="license"></a>
+
+## 📜 License
+
+**Copyright © 2026 deuxdoom and ResetCast contributors.**
+
+| Item | Details |
+| --- | --- |
+| License | Open source · [MIT](LICENSE) |
+| Use | Free to use, copy, modify and distribute, including commercially. |
+| Notice | Keep the copyright notice and license text in copies. |
+| Warranty | Provided as is, without warranty of any kind. |
+
+| Credit | Source |
+| --- | --- |
+| Global reset alerts, forecasts and status | [codex-reset.com](https://codex-reset.com/) (`DATA: CODEX-RESET.COM` on screen) |
+| Fallback announcement time | [OpenTheRank](https://opentherank.com/codex-reset/). `OTR REPORT` is a reference only and never confirms a reset. |
+| Personal limits | The locally installed Codex CLI |
+| Landing chime | Adapts the last notes of [“Win Jingle”](https://opengameart.org/content/win-jingle) by Fupi (CC0) |
+| Korean pixel glyphs | A subset of [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1) |
 
 See [NOTICE](NOTICE) for details and [SECURITY.md](SECURITY.md) for data flow and storage.
 
-## License
+ResetCast is an independent project and is not affiliated with or endorsed by OpenAI. "Codex" is a trademark of OpenAI.
 
-[MIT](LICENSE). ResetCast is an independent project and is not affiliated with or endorsed by OpenAI. "Codex" is a trademark of OpenAI.
+<p align="center"><a href="#top">↑ Back to top</a></p>
