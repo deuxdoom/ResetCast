@@ -34,6 +34,8 @@ internal static class RateLimits
             for (int i = 0; i < rows.Count; i++)
                 state.Credits[i] = new Credit
                 {
+                    Id = J.Get(rows[i], "id") as string,
+                    GrantedAt = Unix(J.Get(rows[i], "grantedAt")),
                     Status = J.Get(rows[i], "status") as string,
                     ExpiresAt = Unix(J.Get(rows[i], "expiresAt"))
                 };

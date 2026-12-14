@@ -1,0 +1,73 @@
+using System;
+using System.Globalization;
+
+namespace ResetCast;
+
+internal static class Voice
+{
+    private static bool Ko => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko";
+    internal static string Pick(string ko, string en) => Ko ? ko : en;
+
+    private static string Time(DateTimeOffset at) => at.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    internal static string Forecast(GlobalState data, DateTimeOffset now)
+    {
+        int? p = data.Probability24;
+        string text = Pick($"오늘 리셋 확률 {p}%입니다.", $"{p}% chance of a reset today.");
+        if (!(data.StartHour is int start && data.EndHour is int end) || start == end) return text;
+        var day = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+        var a = day.AddHours(start);
+        var b = day.AddHours(end > start ? end : end + 24);
+        if (now >= b) { a = a.AddDays(1); b = b.AddDays(1); }
+        string range = Time(a) + "–" + Time(b);
+        return text + Pick($" 유력 시간대는 {range}입니다.", $" Likely {range}.");
+    }
+
+    internal static string Landed(bool away) => away
+        ? Pick("자리를 비운 동안 리셋되었습니다.", "A global reset landed while you were away.")
+        : Pick("글로벌 리셋이 확정되었습니다.", "Global reset landed.");
+
+    internal static string Watch(AlertWindow w, bool update)
+    {
+        var text = update ? Pick("예고 업데이트", "Watch updated") :
+                            Pick("리셋 예고가 떴습니다.", "Reset watch is on.");
+        if ((w?.End ?? w?.Target) is DateTimeOffset at)
+            text += Pick($" {Time(at)}까지 리셋될 가능성이 높습니다.", $" Expected by {Time(at)}.");
+        else if (w?.Start is DateTimeOffset start)
+            text += Pick($" {Time(start)}부터 예고 시간대입니다.", $" Window starts at {Time(start)}.");
+        return text;
+    }
+
+    internal static string Soon(DateTimeOffset start, DateTimeOffset now)
+    {
+        int m = (int)Math.Ceiling((start - now).TotalMinutes);
+        return Pick($"{m}분 뒤 예고 시간대가 시작됩니다.", $"Reset window starts in {m} min.");
+    }
+
+    internal static string Limit(bool week) => week ? Pick("주간", "weekly") : Pick("5시간", "5h");
+
+    internal static string Before(bool week, TimeSpan left, int percent)
+    {
+        int m = (int)Math.Ceiling(left.TotalMinutes);
+        string time = m % 60 == 0 ? Pick($"{m / 60}시간", $"{m / 60}h") : Pick($"{m}분", $"{m} min");
+        if (percent > 0)
+            return Pick($"주간 한도가 {percent}% 남았고 {time} 뒤 리셋됩니다. 지금 쓰는 것이 좋습니다.",
+                        $"{percent}% of your weekly limit left, resets in {time}. Use it.");
+        return Pick($"{Limit(week)} 한도가 {time} 뒤 충전될 예정입니다.",
+                    $"Your {Limit(week)} limit is due to refill in {time}.");
+    }
+
+    internal static string Refill(bool week) => Pick($"{Limit(week)} 한도가 충전되었습니다.",
+                                                       $"Your {Limit(week)} limit is back.");
+
+    internal static string Expire(DateTimeOffset expire, DateTimeOffset now)
+    {
+        int day = (expire.ToLocalTime().Date - now.ToLocalTime().Date).Days;
+        string when = day == 1 ? Pick("내일", "tomorrow") : Pick("오늘", "today");
+        return Pick($"적립 리셋 1개가 {when} {Time(expire)}에 만료됩니다.",
+                    $"A banked reset expires {when} at {Time(expire)}.");
+    }
+
+    internal static string Grant(int n) => Pick($"적립 리셋 {n}개가 지급되었습니다.",
+                                               n == 1 ? "You got a banked reset." : $"You got {n} banked resets.");
+}

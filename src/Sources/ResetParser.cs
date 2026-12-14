@@ -76,7 +76,7 @@ internal static class ResetParser
 
         state.Confirmed = at == null || at != state.ResetAt;
         state.ResetId = id;
-        state.ResetAt = at ?? state.ResetAt;
+        state.ResetAt = at;
         ClearWatch(state);
     }
 
@@ -118,7 +118,7 @@ internal static class ResetParser
             {
                 state.Confirmed = !same;
                 state.ResetAt = at;
-                if (kind == "reset" && id != null) state.ResetId = id;
+                state.ResetId = kind == "reset" ? id : null;
             }
             ClearWatch(state);
             return;

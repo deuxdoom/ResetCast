@@ -18,6 +18,8 @@ internal static partial class SelfTest
             Timing();
             GlobalChecks();
             PersonalChecks();
+            AlertChecks();
+            RefillChecks();
             return 0;
         }
         catch (Exception error)

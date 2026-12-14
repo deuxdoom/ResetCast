@@ -35,10 +35,31 @@ internal sealed class IniFile
     private readonly List<string> lines;
     private bool dirty;
 
-    internal IniFile(string path)
+    internal IniFile(string path = null)
     {
         this.path = path;
         lines = File.Exists(path) ? new List<string>(File.ReadAllLines(path, Utf8)) : new List<string>();
+    }
+
+    internal bool Enabled(string key) =>
+        this[key] != "0" && !string.Equals(this[key], "false", StringComparison.OrdinalIgnoreCase);
+
+    // 설정과 관측 기준선은 남겨 두고 표시 이력만 최근 256건으로 제한합니다.
+    internal void Remember(string key)
+    {
+        lock (lines)
+        {
+            this[key] = "shown";
+            int count = 0;
+            for (int i = lines.Count - 1; i >= 0; i--)
+            {
+                string line = lines[i];
+                int colon = line.IndexOf(':');
+                if (colon > 0 && line.EndsWith("=shown", StringComparison.Ordinal) &&
+                    line.Substring(0, colon) is "reset" or "watch" or "soon" or "forecast" or "personal" or
+                    "before" or "spare" or "credit" or "grant" && ++count > 256) lines.RemoveAt(i);
+            }
+        }
     }
 
     private int Find(string key)
@@ -85,7 +106,7 @@ internal sealed class IniFile
     {
         lock (lines)
         {
-            if (!dirty) return;
+            if (!dirty || path == null) return;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             // 같은 볼륨에서 교체해야 저장 도중 종료돼도 이전 알림 상태가 보존됩니다.
             string temp = path + "." + Path.GetRandomFileName() + ".tmp";

@@ -31,15 +31,16 @@ internal sealed class GlobalState
     });
 
     internal bool Watch(DateTimeOffset now) =>
-        now < ForecastUntil && (Official ||
+        now < ForecastUntil && !(Window?.End <= now) && !(Window?.Start > Window?.End) && (Official ||
             (now < PushUntil && Kind == "watch" && WatchId != null && WatchId == AlertId));
 
     internal bool ServiceBadge(DateTimeOffset now) => now < StatusUntil && Degraded;
 
-    internal bool Hot(DateTimeOffset now)
+    internal bool Hot(DateTimeOffset now) => now < ForecastUntil &&
+        (Watch(now) || Probability24 >= 40 || InWindow(now));
+
+    internal bool InWindow(DateTimeOffset now)
     {
-        if (now >= ForecastUntil) return false;
-        if (Watch(now) || Probability24 >= 40) return true;
         int hour = now.UtcDateTime.Hour;
         return StartHour < EndHour ? hour >= StartHour && hour < EndHour :
                StartHour > EndHour && (hour >= StartHour || hour < EndHour);
@@ -75,6 +76,6 @@ internal sealed class Window
 
 internal sealed class Credit
 {
-    internal string Status;
-    internal DateTimeOffset? ExpiresAt;
+    internal string Id, Status;
+    internal DateTimeOffset? GrantedAt, ExpiresAt;
 }
