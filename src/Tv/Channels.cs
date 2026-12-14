@@ -120,6 +120,7 @@ internal sealed partial class TvWindow
         }
 
         if (Public(mode) && elapsed / 5000 % 2 == 1) f.Foot = Notify.Source;
+        else if (site.Announcement is string report) f.Foot = "OTR REPORT " + report;
         else if (noticeLine != null && mode != Screen.Landed) f.Foot = noticeLine;
         else if (!Public(mode) && (brain.ShortUnknown || brain.WeekUnknown))
             f.Foot = (brain.ShortUnknown ? "5H" : "WEEKLY") + " RESET UNVERIFIED";

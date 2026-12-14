@@ -41,6 +41,11 @@ internal static partial class FullTest
         var expired = ResetParser.Apply(live, fc, J.Parse(active.Replace("active", "expired")), now);
         Require(!expired.Watch(now) && !expired.Confirmed && !ResetParser.Apply(expired, fc,
                 J.Parse(active), now).Watch(now), "watch expired");
+        var html = File.ReadAllText(Path.Combine(FixtureDirectory(), "otr_hero_snippet.html"));
+        Require(Fallbacks.Announcement(html, now) != null &&
+                Fallbacks.Announcement(html, now.AddDays(-3)) == null &&
+                Fallbacks.Announcement(html.Replace("data-last-id", "other"), now) == null &&
+                Fallbacks.Announcement(html.Replace("cx-hero", "other"), now) == null, "fallback report");
         var official = ResetParser.Apply(empty, fc,
             J.Parse("{\"official_signal\":{\"window\":{\"target_at\":\"2026-12-14T02:00:00Z\"}}}"), now);
         Require(official.Watch(now) && official.Window?.Target?.Hour == 2, "official signal");

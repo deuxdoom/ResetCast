@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Net;
+using static ResetCast.Sources.Fallbacks;
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("ResetCast.Tests")]
@@ -68,18 +68,9 @@ internal static class SelfTest
         }
 
         string html = File.ReadAllText(Path.Combine(root, "otr_hero_snippet.html"));
-        string Attribute(string name)
-        {
-            string marker = " " + name + "=\"";
-            int at = html.IndexOf(marker, StringComparison.Ordinal);
-            Require(at >= 0, name);
-            int start = at + marker.Length;
-            int end = html.IndexOf('"', start);
-            Require(end > start, name);
-            return WebUtility.HtmlDecode(html.Substring(start, end - start));
-        }
-        Require(Attribute("data-last") == "2026-12-12T04:09:55.719Z" &&
-                Attribute("data-last-id") == "2131602423676641488" &&
-                Equals(J.Get(J.Parse(Attribute("data-s")), "likely"), "Likely."), "otr_hero_snippet");
+        Require(Attribute(html, "data-last") == "2026-12-12T04:09:55.719Z" &&
+                Attribute(html, "data-last-id") == "2131602423676641488" &&
+                Announcement(html, DateTimeOffset.MaxValue) != null &&
+                Equals(J.Get(J.Parse(Attribute(html, "data-s")), "likely"), "Likely."), "otr_hero_snippet");
     }
 }

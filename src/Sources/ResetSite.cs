@@ -8,6 +8,9 @@ internal sealed class ResetSite : IDisposable
 {
     private static readonly string[] Paths = { "/api/push/latest", "/api/forecast", "/api/status" };
     private readonly Http http = new Http("https://codex-reset.com/");
+    private readonly Http secondary = new Http("https://opentherank.com/");
+    private TimeSpan fallbackAt = TimeSpan.FromMinutes(30);
+    internal volatile string Announcement;
     private readonly ResetSchedule schedule = new ResetSchedule();
     private readonly Stopwatch clock = new Stopwatch();
     private readonly Settings settings;
@@ -65,10 +68,14 @@ internal sealed class ResetSite : IDisposable
         while (!stopped)
         {
             ResetFeed feed;
+            bool alternate;
             lock (gate)
             {
                 if (stopped) return;
                 var wait = Delay(out feed);
+                var fallback = fallbackAt - clock.Elapsed;
+                alternate = fallback < wait;
+                if (alternate) wait = fallback;
                 if (wait > TimeSpan.Zero)
                 {
                     int ms = (int)Math.Min(int.MaxValue, Math.Ceiling(wait.TotalMilliseconds));
@@ -76,7 +83,14 @@ internal sealed class ResetSite : IDisposable
                     continue;
                 }
             }
-            Poll(feed);
+            if (!alternate) Poll(feed);
+            else
+            {
+                var html = secondary.Get("/codex-reset/");
+                Announcement = Fallbacks.Announcement(html, Now);
+                fallbackAt = clock.Elapsed + TimeSpan.FromMinutes(15);
+                if (!stopped) Updated?.Invoke(ResetFeed.Status, current);
+            }
         }
     }
 
@@ -96,6 +110,11 @@ internal sealed class ResetSite : IDisposable
                 var json = J.Parse(body);
                 update = ResetParser.Apply(current, feed, json, Now, http.PublishedCheckedAt);
                 current = update;
+                if (feed != ResetFeed.Status && !update.Stale(feed, Now))
+                {
+                    fallbackAt = clock.Elapsed + TimeSpan.FromMinutes(30);
+                    Announcement = null;
+                }
                 settings?.Log.CaptureWatch(settings.State, feed, json, body);
             }
             catch (FormatException) { settings?.Log.Write(LogEvent.InvalidResponse); }
@@ -113,5 +132,6 @@ internal sealed class ResetSite : IDisposable
             Updated = null;
         }
         http.Dispose();
+        secondary.Dispose();
     }
 }

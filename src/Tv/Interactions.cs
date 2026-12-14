@@ -165,6 +165,7 @@ internal sealed partial class TvWindow
         if (g.Watch(site.Now))
             details += Pick("예고 · ", "Watch · ") + Time(g.Window?.Start) + " – " + Time(g.Window?.End ?? g.Window?.Target) + "\n";
         if (message != null && site.Now < messageUntil) details += message + "\n";
+        if (site.Announcement is string report) details += "opentherank.com · " + report + "\n";
         if (brain.Mode == Screen.Landed) details += Outcome() + "\n";
         return details + "Codex CLI · " + Time(personalAt) + "\n" + Notify.Source + " · " + Time(globalAt);
     }
