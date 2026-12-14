@@ -22,10 +22,10 @@ internal sealed partial class TvWindow
             "fixed" => "fixed", "off" => "off", _ => "rotate"
         };
         city = City.Load(settings?.Config);
-        var clock = menu.MenuItems.Add(Pick("탁상시계", "Desk clock"));
+        var clock = menu.Items.Entry(Pick("탁상시계", "Desk clock"), glyph: MenuGlyph.Clock).DropDownItems;
         void Mode(string value, string label)
         {
-            var entry = clock.MenuItems.Add(label, (_, __) =>
+            var entry = clock.Entry(label, (_, __) =>
             {
                 clockMode = value;
                 if (settings != null)
@@ -38,16 +38,16 @@ internal sealed partial class TvWindow
                 cycle.Reset();
                 Render(true);
             });
-            menu.Popup += delegate { entry.Checked = value == clockMode; };
+            menu.Opening += delegate { entry.Checked = value == clockMode; };
         }
         Mode("fixed", Pick("시계 고정", "Keep clock on"));
         Mode("rotate", Pick("채널에 포함", "Include in rotation"));
         Mode("off", Pick("끄기", "Off"));
-        clock.MenuItems.Add("-");
-        var location = clock.MenuItems.Add("", (_, __) => ChooseCity());
-        var off = clock.MenuItems.Add(Pick("날씨 끄기", "Turn off weather"), (_, __) => SetCity(null));
-        clock.MenuItems.Add(Pick("날씨 출처 · Open-Meteo", "Weather by Open-Meteo"), (_, __) => WeatherLink());
-        menu.Popup += delegate
+        clock.Add("-");
+        var location = clock.Entry("", (_, __) => ChooseCity());
+        var off = clock.Entry(Pick("날씨 끄기", "Turn off weather"), (_, __) => SetCity(null));
+        clock.Entry(Pick("날씨 출처 · Open-Meteo", "Weather by Open-Meteo"), (_, __) => WeatherLink());
+        menu.Opening += delegate
         {
             location.Text = Pick("날씨 지역 선택…", "Choose city…") +
                 (city == null ? "" : "   " + city.Label.Replace("&", "&&"));

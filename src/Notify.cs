@@ -15,7 +15,7 @@ internal sealed class Notify : IDisposable
     private int color;
     internal bool Sound { get; set; }
     internal bool Windows { get; set; }
-    internal ContextMenu Menu { set => tray.ContextMenu = value; }
+    internal ContextMenuStrip Menu { set => tray.ContextMenuStrip = value; }
     private readonly Func<Notice, string, bool> screen;
     private DateTimeOffset soundUntil;
     private bool landed;

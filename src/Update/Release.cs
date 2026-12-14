@@ -9,7 +9,8 @@ namespace ResetCast.Updates;
 // GitHub의 최신 정식 릴리스에서 ResetCast.exe 하나만 받아 같은 폴더에서 교체합니다.
 internal sealed partial class Release
 {
-    internal const string Page = "https://github.com/deuxdoom/ResetCast/releases/latest";
+    internal const string Repository = "https://github.com/deuxdoom/ResetCast";
+    internal const string Page = Repository + "/releases/latest";
     internal static readonly Version Current = typeof(Release).Assembly.GetName().Version;
     internal string Version, Url, Hash, Notes;
     internal long Size;

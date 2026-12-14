@@ -19,7 +19,7 @@ internal struct Frame
 internal sealed partial class Renderer : IDisposable
 {
     internal const int Cyan = 0x5fe3ff, Mint = 0x45f0a2, Amber = 0xffb23e, Gray = 0x8a94a6;
-    private const int Ink = 0x13233b, White = 0xf2f7ff;
+    internal const int Ink = 0x13233b, White = 0xf2f7ff;
     private readonly Bitmap body;
     private readonly Surface display;
     private readonly Graphics g;

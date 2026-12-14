@@ -41,12 +41,15 @@ internal sealed partial class UpdateWindow
     }
 
     // TV 화면과 같은 5×7 글꼴입니다. 발광은 한 칸의 절반만큼 넓힌 반투명 사각형으로 표현합니다.
-    private float Pixel(string text, float x, float y, float cell, int rgb, bool glow)
+    private float Pixel(string text, float x, float y, float cell, int rgb, bool glow) =>
+        Lettering(g, Brush(rgb), text, x, y, cell, glow);
+
+    internal static float Lettering(Graphics g, SolidBrush fill, string text, float x, float y, float cell, bool glow = false)
     {
         float end = x;
         for (int pass = glow ? 1 : 0; pass >= 0; pass--)
         {
-            Brush(rgb, pass == 1 ? 45 : 255);
+            fill.Color = Color.FromArgb(pass == 1 ? 45 : 255, fill.Color);
             float e = pass * cell / 2;
             end = x;
             foreach (char ch in text)
@@ -91,6 +94,23 @@ internal sealed partial class UpdateWindow
         for (int y = 25; y < H - 58; y += 3) g.FillRectangle(Brush(0x5fe3ff, 8), 24, y, W - 48, 1);
         for (int i = 0; i < 6; i++) Box(Brush(0x13233b), 26 + i*6, H - 40, 3, 18, 1.5f);
         Pixel("RESETCAST", 68, H - 31.5f, 1, 0xf2f7ff, false);
+        if (phase == Info)
+        {
+            g.DrawIcon(Icon, new Rectangle(35, 35, 50, 50));
+            Pixel("RESETCAST", 97, 40, 3.5f, 0x5fe3ff, true);
+            Pixel("V" + Release.Current.ToString(3), 98, 73, 1.5f, 0x45f0a2, false);
+            g.DrawString(Pick("Codex 한도 리셋을 예보하는 작은 TV", "Your desktop TV for Codex reset forecasts"),
+                bold, Brush(0xf2f7ff), 35, 95);
+            g.DrawString(Pick("클릭으로 채널 전환 · 더블클릭으로 새로고침\n드래그로 이동 · 우클릭으로 설정",
+                "Click to switch channels · Double-click to refresh\nDrag to move · Right-click for options"),
+                font, Brush(0xb9c6d5), 35, 121);
+            g.FillRectangle(Brush(0x273e59), 36, 167, W - 72, 1);
+            g.DrawString("© 2026 deuxdoom   ·   MIT", small, Brush(0x8fa3bd), 35, 179);
+            Link("GitHub ↗", 178);
+            Button(0, Pick("닫기", "Close"), 0x13233b, W - 250);
+            Button(1, Pick("업데이트 확인", "Check for updates"), 0xf2642d, W - 154);
+            return;
+        }
 
         bool failed = phase == Failed;
         int accent = failed ? 0xffb23e : 0x5fe3ff;
@@ -130,10 +150,7 @@ internal sealed partial class UpdateWindow
             notes ??= release.Highlights(Ko);
             for (int i = 0; i < notes.Count; i++)
                 g.DrawString("•  " + notes[i], small, Brush(0x8fa3bd), new RectangleF(36, 134 + i*16, W - 72, 16), Clip);
-            string more = Pick("전체 변경 사항 보기 ›", "Full release notes ›");
-            var size = g.MeasureString(more, small);
-            hits[2] = new RectangleF(W - 36 - size.Width, H - 78, size.Width, size.Height);
-            g.DrawString(more, small, Brush(hover == 2 ? 0xffffff : 0x5fe3ff), hits[2].Location);
+            Link(Pick("전체 변경 사항 보기 ›", "Full release notes ›"), H - 78);
         }
         else if (phase >= Busy && step >= 0)
         {
@@ -157,5 +174,12 @@ internal sealed partial class UpdateWindow
         {
             Offer => Pick("나중에", "Later"), Latest => null, Busy => step == 0 ? Pick("취소", "Cancel") : null, _ => Pick("닫기", "Close")
         }, 0x13233b, primary == null ? W - 110 : W - 250);
+    }
+
+    private void Link(string label, float y)
+    {
+        var size = g.MeasureString(label, small);
+        hits[2] = new RectangleF(W - 36 - size.Width, y, size.Width, size.Height);
+        g.DrawString(label, small, Brush(hover == 2 ? 0xffffff : 0x5fe3ff), hits[2].Location);
     }
 }

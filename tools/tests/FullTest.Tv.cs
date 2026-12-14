@@ -19,7 +19,9 @@ internal static partial class FullTest
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(locale);
                 Require(Voice.Ko == (locale == "ko-KR"), "OS language");
                 Require(Voice.Landed(false).Contains(Voice.Ko ? "확정" : "landed"), "alert language");
-                if (locale != "fr-FR") DrawSamples(korean == Voice.Ko ? preview : null);
+                if (locale == "fr-FR") continue;
+                MenuChecks();
+                DrawSamples(korean == Voice.Ko ? preview : null);
             }
         }
         finally { CultureInfo.CurrentUICulture = prior; }

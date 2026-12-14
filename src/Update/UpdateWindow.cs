@@ -13,15 +13,25 @@ namespace ResetCast.Updates;
 // TV 본체 모양의 창 하나에서 새 버전 안내, 진행 단계, 결과를 픽셀 화면으로 보여 줍니다.
 internal sealed partial class UpdateWindow : Form
 {
-    private const int Scan = 0, Offer = 1, Latest = 2, Busy = 3, Failed = 4;
+    private const int Scan = 0, Offer = 1, Latest = 2, Busy = 3, Failed = 4, Info = 5;
     private static UpdateWindow open;
     private static bool checking, automatic;
     private Release release;
     private Surface surface;
     private float scale;
-    private int phase, step = -1, percent, hover = -1;
+    private int phase, step = -1, percent, hover = -1, pressed = -1;
     private bool quiet, exit;
     private CancellationTokenSource cancel;
+    private TvWindow widget;
+
+    internal static void About(TvWindow owner)
+    {
+        if (open != null) { open.Activate(); return; }
+        Open(new UpdateWindow(null, owner.Icon)
+        {
+            widget = owner, phase = Info, Text = Pick("ResetCast 정보", "About ResetCast")
+        }, false);
+    }
 
     internal UpdateWindow(Release release, Icon icon)
     {
@@ -36,16 +46,13 @@ internal sealed partial class UpdateWindow : Form
     // 자동 확인은 새 버전이 있을 때만, 메뉴에서 연 확인은 결과와 관계없이 창을 보여 줍니다.
     internal static void Check(bool manual, TvWindow owner)
     {
-        if (open != null)
-        {
-            if (manual) open.Activate();
-            return;
-        }
+        if (manual ? open?.phase != Info : open != null) return;
         // 자동 확인 중 메뉴를 열면 진행 중인 요청을 공유합니다. 닫은 창은 다시 열지 않습니다.
         if (manual)
         {
             automatic = false;
-            Open(new UpdateWindow(null, owner.Icon), false);
+            open.Text = "ResetCast " + Pick("업데이트", "Update");
+            open.Set(Scan, -1);
         }
         if (checking) return;
         checking = true;
@@ -108,6 +115,11 @@ internal sealed partial class UpdateWindow : Form
 
     internal void Set(int phase, int step)
     {
+        if (phase != this.phase)
+        {
+            pressed = hover = -1;
+            Cursor = Cursors.Default;
+        }
         this.phase = phase;
         this.step = step;
         Redraw();
@@ -166,9 +178,10 @@ internal sealed partial class UpdateWindow : Form
     {
         if (index == 2 || index == 1 && phase == Failed)
         {
-            try { System.Diagnostics.Process.Start(Release.Page)?.Dispose(); }
+            try { System.Diagnostics.Process.Start(phase == Info ? Release.Repository : Release.Page)?.Dispose(); }
             catch (System.ComponentModel.Win32Exception) { }
         }
+        else if (index == 1 && phase == Info) Check(true, widget);
         else if (index == 1 && phase == Offer) Install();
         else if (phase == Busy) { if (index == 0 && step == 0) cancel.Cancel(); }
         else if (index >= 0) Close();
@@ -192,16 +205,35 @@ internal sealed partial class UpdateWindow : Form
     protected override void OnMouseMove(MouseEventArgs e) { Hover(Hit(e.Location)); base.OnMouseMove(e); }
     protected override void OnMouseLeave(EventArgs e) { Hover(-1); base.OnMouseLeave(e); }
 
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left) pressed = Hit(e.Location);
+        base.OnMouseDown(e);
+    }
+
     protected override void OnMouseUp(MouseEventArgs e)
     {
-        if (e.Button == MouseButtons.Left) Act(Hit(e.Location));
+        if (e.Button == MouseButtons.Left && pressed == Hit(e.Location)) Act(pressed);
+        pressed = -1;
         base.OnMouseUp(e);
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (e.KeyCode is Keys.Escape or Keys.Enter) Act(e.KeyCode == Keys.Enter ? 1 : 0);
-        base.OnKeyDown(e);
+        if (keyData == Keys.Tab || keyData == (Keys.Shift | Keys.Tab))
+        {
+            int next = hover < 0 ? 1 : hover;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                next = (next + (keyData == Keys.Tab ? 1 : 2)) % 3;
+                if (!hits[next].IsEmpty) { Hover(next); break; }
+            }
+            return true;
+        }
+        if (keyData is not (Keys.Enter or Keys.Space or Keys.Escape)) return base.ProcessCmdKey(ref msg, keyData);
+        // 계속 누른 Enter가 '업데이트 확인'에서 '지금 업데이트'로 이어지지 않게 합니다.
+        if (((long)msg.LParam & (1 << 30)) == 0) Act(keyData == Keys.Escape ? 0 : hover < 0 ? 1 : hover);
+        return true;
     }
 
     // 트레이 종료도 내려받기 취소와 임시 파일 정리가 끝날 때까지 기다립니다.
