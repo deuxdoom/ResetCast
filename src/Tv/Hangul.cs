@@ -35,11 +35,11 @@ internal sealed partial class Renderer
             {
                 int index = ScreenGlyphs.Characters.IndexOf(c);
                 bool ko = index >= 0;
-                var latin = ko ? null : PixelFont.Get(c);
+                var latin = ko ? 0 : PixelFont.Offset(c);
                 int width = ko ? 9 : 5;
                 for (int row = 0; row < (ko ? 9 : 7); row++)
                 {
-                    int bits = ko ? ScreenGlyphs.Rows[index * 9 + row] : latin[row];
+                    int bits = ko ? ScreenGlyphs.Rows[index * 9 + row] : PixelFont.Rows[latin + row];
                     for (int col = 0; col < width; col++)
                         if ((bits & (1 << (width - 1 - col))) != 0)
                             g.FillRectangle(fill, x + col*cell, y + (ko ? 0 : cell) + row*cell + offset, cell, cell);

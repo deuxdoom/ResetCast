@@ -52,10 +52,10 @@ internal sealed partial class UpdateWindow
             {
                 // 9×9 한글은 5×7 영문과 세로 중심이 맞도록 한 칸 위에서 시작합니다.
                 int k = ScreenGlyphs.Characters.IndexOf(ch), width = k < 0 ? 5 : 9;
-                byte[] latin = k < 0 ? PixelFont.Get(ch) : null;
+                int latin = k < 0 ? PixelFont.Offset(ch) : 0;
                 for (int row = 0; row < (k < 0 ? 7 : 9); row++)
                     for (int col = 0; col < width; col++)
-                        if (((k < 0 ? latin[row] : ScreenGlyphs.Rows[k*9 + row]) & 1 << width - 1 - col) != 0)
+                        if (((k < 0 ? PixelFont.Rows[latin + row] : ScreenGlyphs.Rows[k*9 + row]) & 1 << width - 1 - col) != 0)
                             g.FillRectangle(fill, end + col*cell - e, y + (k < 0 ? row : row - 1)*cell - e,
                                             cell + 2*e, cell + 2*e);
                 end += (width + 1) * cell;
@@ -95,7 +95,8 @@ internal sealed partial class UpdateWindow
         int accent = failed ? 0xffb23e : 0x5fe3ff;
         Pixel(Captions.Title(phase), 36, 36, 2, phase == Latest ? 0x45f0a2 : accent, true);
         string badge = Captions.Badge;
-        float span = Pixel(badge, 0, -99, 1, 0, false) - 1; // 화면 밖에 그려 너비만 잽니다.
+        float span = -1;
+        foreach (char ch in badge) span += ScreenGlyphs.Characters.IndexOf(ch) < 0 ? 6 : 10;
         Box(Brush(failed ? 0xffb23e : 0xf2642d), W - 50 - span, 34, span + 14, 17, 4);
         Pixel(badge, W - 43 - span, 39, 1, failed ? 0x13233b : 0xffffff, false);
 

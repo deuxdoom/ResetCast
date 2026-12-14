@@ -96,25 +96,21 @@ def write_font(root):
         "{",
         f'    private const string Keys = "{keys}";',
         "",
-        "    // 글자별 초기화 데이터가 exe에 별도 필드로 들어가지 않게 생성 코드를 공유합니다.",
-        "    private static byte[] Glyph(byte a, byte b, byte c, byte d, byte e, byte f, byte g)",
-        "        => new byte[7] { a, b, c, d, e, f, g };",
-        "",
         "    // 위에서 아래로 7행. 각 행의 왼쪽 픽셀은 비트 4입니다.",
-        "    private static readonly byte[][] Glyphs =",
+        "    internal static readonly byte[] Rows =",
         "    {",
     ]
     for ch, rows in FONT.items():
         masks = [int(row.replace("X", "1").replace(".", "0"), 2) for row in rows]
         values = ", ".join(f"{mask:2}" for mask in masks)
-        lines.append(f"        Glyph({values}), // {ch if ch != ' ' else 'space'}")
+        lines.append(f"        {values}, // {ch if ch != ' ' else 'space'}")
     lines += [
         "    };",
         "",
-        "    internal static byte[] Get(char ch)",
+        "    internal static int Offset(char ch)",
         "    {",
         "        int index = Keys.IndexOf(char.ToUpperInvariant(ch));",
-        f"        return Glyphs[index < 0 ? {keys.index('?')} : index];",
+        f"        return (index < 0 ? {keys.index('?')} : index) * 7;",
         "    }",
         "}",
     ]

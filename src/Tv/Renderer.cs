@@ -129,10 +129,10 @@ internal sealed partial class Renderer : IDisposable
             float x = start + offset - 2*extra;
             foreach (char ch in value)
             {
-                var glyph = PixelFont.Get(ch);
+                var glyph = PixelFont.Offset(ch);
                 for (int row = 0; row < 7; row++)
                     for (int col = 0; col < 5; col++)
-                        if ((glyph[row] & (16 >> col)) != 0)
+                        if ((PixelFont.Rows[glyph + row] & (16 >> col)) != 0)
                             g.FillRectangle(fill, x + col * cell, y + row * cell + offset - 2*extra,
                                             cell + 2*extra, cell + 2*extra);
                 x += cell * 6;

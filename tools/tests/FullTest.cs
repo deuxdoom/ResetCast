@@ -57,11 +57,11 @@ internal static partial class FullTest
     {
         // 비대칭 글자로 좌우 비트 순서와 위아래 행 순서를 함께 검사합니다.
         byte[] expected = { 31, 16, 16, 30, 16, 16, 16 };
-        byte[] glyph = PixelFont.Get('F');
-        Require(glyph.Length == expected.Length, "font");
+        int glyph = PixelFont.Offset('F');
+        Require(PixelFont.Rows.Length % expected.Length == 0, "font");
         for (int row = 0; row < expected.Length; row++)
-            Require(glyph[row] == expected[row], "font");
-        Require(PixelFont.Get('f') == glyph && PixelFont.Get('~') == PixelFont.Get('?'), "font fallback");
+            Require(PixelFont.Rows[glyph + row] == expected[row], "font");
+        Require(PixelFont.Offset('f') == glyph && PixelFont.Offset('~') == PixelFont.Offset('?'), "font fallback");
     }
 
     private static void Json()
