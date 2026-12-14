@@ -31,7 +31,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Scenario checks failed' }
 
     $size = (Get-Item -LiteralPath $exe).Length
-    if ($size -gt 150KB) { throw "ResetCast.exe exceeds 150 KiB ($size bytes)" }
+    if ($size -gt 160KB) { throw "ResetCast.exe exceeds 160 KiB ($size bytes)" }
     New-Item -ItemType Directory -Path $Output -Force | Out-Null
     $destination = Join-Path $Output 'ResetCast.exe'
     Copy-Item -LiteralPath $exe -Destination $destination -Force

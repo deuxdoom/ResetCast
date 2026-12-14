@@ -15,7 +15,7 @@ internal sealed class Http : IDisposable
     private const int TimeoutMs = 10000;
     private static readonly RequestCachePolicy NoCache = new RequestCachePolicy(RequestCacheLevel.NoCacheNoStore);
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
-    private static readonly string Agent = "ResetCast/" + typeof(Http).Assembly.GetName().Version.ToString(3)
+    internal static readonly string Agent = "ResetCast/" + typeof(Http).Assembly.GetName().Version.ToString(3)
                                          + " (+https://github.com/deuxdoom/ResetCast)";
     private readonly Uri origin;
     private readonly HttpTiming timing = new HttpTiming();

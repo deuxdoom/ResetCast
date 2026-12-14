@@ -22,6 +22,7 @@ internal static partial class FullTest
         IdleChecks();
         ClockChecks();
         RefillChecks();
+        UpdateChecks(args.Length == 2 && args[0] == "--update-preview" ? args[1] : null);
         Television(args.Length == 2 && args[0] is "--preview" or "--preview-ko" ? args[1] : null,
                    args.Length > 0 && args[0] == "--preview-ko");
         PetChecks(args.Length == 2 && args[0] == "--pet" ? args[1] : null);

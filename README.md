@@ -23,7 +23,7 @@ Forecast · Heads-up · Confirmed · Your own refill
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="Latest release"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="Total downloads"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="Platform: Windows 10 1903+ and 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~141%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 141 KiB">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~159%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 159 KiB">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT license"></a>
 </p>
 
@@ -108,12 +108,13 @@ For your personal limits, ResetCast checks again 20 seconds after each window's 
 <details>
 <summary><b>Highlights</b>　why it stays on all day</summary>
 
-- **About 141 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
+- **About 159 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
 - **No repeat alarms.** Each alert is recorded once, so restarts and wake-ups never replay old news. A reset that happened before the first launch only becomes a baseline.
 - **Resilient.** It rechecks after sleep, clock changes and network recovery. When a check fails, the last value stays on screen with a `*`.
 - **Private by default.** Personal limits come from the local Codex CLI. ResetCast leaves authentication to the CLI unless you explicitly opt in to direct account reads.
 - **Polite polling.** It requests codex-reset.com at most once a minute, backs off on `429` and `5xx`, honors `Retry-After` and credits the source on screen.
 - **Chiptune alerts.** Two short synthesized chimes and Windows notifications. Each can be turned off.
+- **Updates itself.** A TV-style window offers each new release. ResetCast checks the download's SHA-256 and version, swaps the file and restarts. If the new version does not start, the old one comes back.
 
 </details>
 
@@ -128,7 +129,7 @@ Every 15 seconds the TV cycles through **elapsed time → 24-hour forecast → r
 | **Drag** | Move the TV. It snaps to screen edges and remembers its position on each monitor. |
 | **Click** | Hold the next channel for 30 seconds before returning to automatic display. On a global screen, the footer opens the [data source](https://codex-reset.com/). |
 | **Double-click** · `F5` | Refresh now. Global requests still follow the server's pacing. |
-| **Right-click** | Size, **Always on top**, **Pet mode**, sound, Windows notifications, forecast threshold, **Run at sign-in** and **Exit**. The tray icon has the same menu. |
+| **Right-click** | Size, **Always on top**, **Pet mode**, sound, Windows notifications, forecast threshold, **Run at sign-in**, **Check for updates** and **Exit**. The tray icon has the same menu. |
 | **Channel rotation** | Choose Off, 10, 15, 30 or 60 seconds. Toggle **Idle antics** independently. |
 | **Desk clock** | Choose **Keep clock on** to show your PC’s time, date and weekday or **Include in rotation** to cycle through it. Use **Choose city…** to add temperature and weather. |
 | **Notifications → Preview watch sound · Preview reset sound** | Play both chimes. No alert is sent and the alert history stays unchanged. |
@@ -151,12 +152,14 @@ WindowsNotifications=true
 ForecastAlerts=true
 ForecastThreshold=70
 CodexKeepAlive=false
+UpdateCheck=true
 ```
 
 - `ClockMode` accepts `rotate`, `fixed` or `off`. Set `ChannelSeconds=0` to stop rotation or `IdlePlay=false` to disable idle animations.
 - `Size` accepts `75`, `100` or `150`.
 - `CodexPath` can point to a trusted Codex CLI executable by absolute path.
 - By default the CLI child process exits after each read. `CodexKeepAlive=true` keeps one connection open.
+- `UpdateCheck=false` stops the automatic release check. **Check for updates** in the menu still works.
 
 <a id="optional"></a>
 
@@ -244,6 +247,13 @@ Not by default. Authentication stays with the Codex CLI. Only if you set `WhamFa
 <summary><b>How often does it contact codex-reset.com?</b></summary>
 
 Never more than once a minute. It polls faster only around likely reset times and backs off on errors, so a typical hour stays well within the site's limit.
+
+</details>
+
+<details>
+<summary><b>How does updating work?</b></summary>
+
+One minute after launch and once a day after that, ResetCast asks GitHub for the latest release. When a newer version is out, a TV-style window lists what changed. **Update now** downloads the new `ResetCast.exe` beside the current one, checks its size, SHA-256 and version, swaps the files and restarts. Your settings stay where they are. If the new version does not start within 30 seconds, the previous file is restored. **Later** asks again the next day. If the app folder is not writable, use **Download page**.
 
 </details>
 

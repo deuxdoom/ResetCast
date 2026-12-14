@@ -51,6 +51,7 @@ internal sealed partial class TvWindow : Form
         notify = new Notify(icon, settings?.Config, Display, Open);
         brain = new Brain(settings, site.Now, notify.Show) { RequestRead = source.Refresh };
         ConfigureMenu();
+        WatchUpdates();
         source.Updated += Personal;
         site.Updated += Global;
         timer.Tick += delegate { Render(false); };
@@ -255,6 +256,7 @@ internal sealed partial class TvWindow : Form
             source.Updated -= Personal;
             site.Updated -= Global;
             timer.Dispose();
+            updates.Dispose();
             StopWeather();
             notify.Dispose();
             tip.Dispose();

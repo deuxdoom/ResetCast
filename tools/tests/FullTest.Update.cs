@@ -1,0 +1,133 @@
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Reflection;
+using ResetCast.Updates;
+using static ResetCast.SelfTest;
+
+namespace ResetCast;
+
+internal static partial class FullTest
+{
+    private const string Digest = "sha256:ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef0123456789";
+    private const string Notes = "**요약**\\n### ✨ 새 기능\\n\\n- **한도 위젯**\\u3000작은 TV에서 [남은 한도](https://x.test)를 봅니다.\\n" +
+        "- **[웹 체험](https://y.test)**\\u3000설치 없이 TV를 조작합니다.\\n- 형식이 다른 줄\\n- **Pet mode**\\u3000The TV turns into a pet.\\n" +
+        "- **리셋 예고**\\u3000남은 시간을 표시합니다.\\n\\n| 파일 | SHA-256 |";
+
+    private static string ReleaseJson(string tag, string flags = "false,\"prerelease\":false", string name = "ResetCast.exe",
+                                      string digest = Digest,
+                                      string repo = "deuxdoom/ResetCast") =>
+        "{\"tag_name\":\"" + tag + "\",\"draft\":" + flags + ",\"body\":\"" + Notes + "\"," +
+        "\"assets\":[{\"name\":\"SHA256SUMS.txt\",\"state\":\"uploaded\",\"size\":80}," +
+        "{\"name\":\"" + name + "\",\"state\":\"uploaded\",\"size\":161280,\"digest\":\"" + digest + "\"," +
+        "\"browser_download_url\":\"https://github.com/" + repo + "/releases/download/" + tag + "/ResetCast.exe\"}]}";
+
+    private static void UpdateChecks(string preview)
+    {
+        var found = Release.Parse(ReleaseJson("v9.9.9"));
+        Require(found?.Version == "9.9.9" && found.Size == 161280 && found.Hash == Digest.Substring(7).ToLowerInvariant() &&
+                found.Url == "https://github.com/deuxdoom/ResetCast/releases/download/v9.9.9/ResetCast.exe", "newer release");
+        string current = "v" + Release.Current.ToString(3);
+        foreach (string json in new[]
+                 {
+                     ReleaseJson(current), ReleaseJson("v0.9.9"), ReleaseJson("v9.9"), ReleaseJson("v09.9.9"),
+                     ReleaseJson("v9.9.9-beta"), ReleaseJson("9.9.9"), ReleaseJson("v9.9.9.1"),
+                     ReleaseJson("v9.9.9", "true,\"prerelease\":false"), ReleaseJson("v9.9.9", "false,\"prerelease\":true"),
+                     ReleaseJson("v9.9.9", name: "ResetCast.zip"), ReleaseJson("v9.9.9", digest: "sha512:00"),
+                     ReleaseJson("v9.9.9", repo: "someone/ResetCast")
+                 })
+            Require(Release.Parse(json) == null, "release filter");
+        try
+        {
+            Release.Parse("{");
+            throw new InvalidDataException("broken release JSON accepted");
+        }
+        catch (FormatException) { }
+
+        var korean = found.Highlights(true);
+        Require(korean.Count == 4 && korean[0] == "한도 위젯  작은 TV에서 남은 한도를 봅니다." &&
+                korean[1] == "웹 체험  설치 없이 TV를 조작합니다." && korean[2] == "Pet mode  The TV turns into a pet.",
+                "release highlights");
+        var english = found.Highlights(false);
+        Require(english.Count == 1 && english[0] == korean[2], "english highlights");
+
+        string exe = typeof(Release).Assembly.Location;
+        Require(new Release { Version = Release.Current.ToString(3) }.Check(exe) &&
+                !new Release { Version = "9.9.9" }.Check(exe), "downloaded version");
+
+        string dir = Path.Combine(Path.GetTempPath(), "ResetCast-" + Guid.NewGuid().ToString("N"));
+        string app = Path.Combine(dir, "ResetCast.exe"), fresh = app + ".new";
+        Directory.CreateDirectory(dir);
+        try
+        {
+            Require(!new Release { Version = "9.9.9" }.Check(WriteText(fresh, "not an exe")), "non executable");
+            foreach (string url in new[] { "http://github.com/x", "https://example.com/x", "https://github.com:444/x",
+                                           "https://user@github.com/x" })
+            {
+                File.Delete(fresh);
+                try
+                {
+                    new Release { Url = url, Size = 1 }.Fetch(fresh, _ => { }, () => false);
+                    throw new InvalidDataException("download host accepted");
+                }
+                catch (WebException) { Require(!File.Exists(fresh), "no request"); }
+            }
+
+            WriteText(app, "old");
+            WriteText(fresh, "new");
+            Release.Replace(app, fresh);
+            Require(File.ReadAllText(app) == "new" && File.ReadAllText(app + ".old") == "old" && !File.Exists(fresh),
+                    "swap files");
+            WriteText(fresh, "partial");
+            Release.Clean(app, true);
+            Require(!File.Exists(app + ".old") && !File.Exists(fresh) && File.ReadAllText(app) == "new", "clean leftovers");
+            try
+            {
+                Release.Replace(app, fresh);
+                throw new InvalidDataException("missing download swapped");
+            }
+            catch (FileNotFoundException) { }
+            Require(File.ReadAllText(app) == "new" && !File.Exists(app + ".old"), "swap rollback");
+        }
+        finally { Directory.Delete(dir, true); }
+
+        if (preview == null) return;
+        var prior = CultureInfo.CurrentUICulture;
+        var percent = typeof(UpdateWindow).GetField("percent", BindingFlags.NonPublic | BindingFlags.Instance);
+        int[][] states = { new[] { 0, -1 }, new[] { 1, -1 }, new[] { 2, -1 }, new[] { 3, 0 }, new[] { 3, 3 },
+                           new[] { 4, 2 }, new[] { 4, -1 } };
+        using var sheet = new Bitmap(760 + 30, states.Length * 278 + 10, PixelFormat.Format32bppPArgb);
+        using var page = Graphics.FromImage(sheet);
+        page.Clear(Color.FromArgb(0xee, 0xf2, 0xf7));
+        try
+        {
+            for (int column = 0; column < 2; column++)
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(column == 0 ? "ko-KR" : "en-US");
+                for (int row = 0; row < states.Length; row++)
+                {
+                    using var window = new UpdateWindow(states[row][0] is 0 or 2 || states[row][1] < 0 && states[row][0] == 4 ? null : found, null);
+                    using var tile = new Bitmap(380, 268, PixelFormat.Format32bppPArgb);
+                    using (var g = Graphics.FromImage(tile))
+                    {
+                        window.Set(states[row][0], states[row][1]);
+                        percent.SetValue(window, 60);
+                        window.Draw(g);
+                    }
+                    page.DrawImage(tile, 10 + column * 390, 10 + row * 278);
+                }
+            }
+        }
+        finally { CultureInfo.CurrentUICulture = prior; }
+        sheet.Save(preview, ImageFormat.Png);
+    }
+
+    private static string WriteText(string path, string text)
+    {
+        File.WriteAllText(path, text);
+        return path;
+    }
+}

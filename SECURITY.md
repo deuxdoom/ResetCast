@@ -5,6 +5,7 @@
 - 글로벌 데이터는 HTTPS로 `codex-reset.com`에 요청합니다. 30분간 최신 공지·예보를 받지 못하면 `opentherank.com/codex-reset/`에서 발표 시각을 조회합니다. 앱 이름과 버전을 보내며, 개인 한도나 계정 정보를 이 사이트들에 보내지 않습니다.
 - 개인 한도는 로컬 `codex app-server`에 표준 입출력으로 요청합니다. 인증은 Codex CLI가 담당합니다. 기본 동작에서 ResetCast는 `~/.codex/auth.json`을 읽지 않습니다. 크레딧을 소비하는 요청을 보내지 않습니다.
 - `CodexPath` 설정, npm 네이티브 실행 파일, PATH의 `codex.exe`와 `codex.cmd` 순으로 탐색합니다. 실행 폴더와 PATH를 다른 사람이 바꿀 수 있는 위치에서 실행하지 마세요.
+- 업데이트 확인은 실행 1분 뒤와 하루마다 `api.github.com`에 이 저장소의 최신 정식 릴리스를 요청합니다. 앱 이름과 버전만 보냅니다. `UpdateCheck=false`이면 메뉴에서 직접 확인할 때만 요청합니다. 사용자가 **지금 업데이트**를 누르면 `github.com`과 GitHub 파일 서버에서만 `ResetCast.exe`를 받습니다. GitHub가 공개한 크기와 SHA-256, 실행 파일의 제품명과 버전이 모두 맞을 때만 같은 폴더에서 교체합니다.
 
 ## 선택형 네트워크 기능
 
@@ -32,6 +33,8 @@
 ## English
 
 By default, ResetCast uses HTTPS for public data from codex-reset.com and for the OpenTheRank fallback after a 30-minute outage. The local Codex CLI handles account authentication. ResetCast does not read credentials in this mode and never requests credit consumption.
+
+Update checks ask `api.github.com` for this repository's latest stable release one minute after launch and once a day, sending only the app name and version. `UpdateCheck=false` limits them to **Check for updates** in the menu. **Update now** downloads `ResetCast.exe` only from `github.com` and GitHub's file servers and swaps it in the same folder only after its size, the SHA-256 GitHub publishes, and the product name and version all match.
 
 Optional network features are off by default. With `WhamFallback=true`, a failed CLI read permits the app to read `tokens.access_token` from `auth.json` under `CODEX_HOME` (default `~/.codex`). The token goes only to the HTTPS usage and reset-credit endpoints under `chatgpt.com/backend-api/wham/`. The app neither follows redirects nor refreshes tokens. Never put tokens in INI files or issues. With `Ntfy=true` and a valid `NtfyTopic`, public reset signals go to ntfy.sh over HTTPS. Anyone who knows the public topic can subscribe or publish. The topic is stored in plain text. Keep it random and private.
 

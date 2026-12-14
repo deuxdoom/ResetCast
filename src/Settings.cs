@@ -38,6 +38,7 @@ internal sealed class Settings
             Config["WhamFallback"] = "false";
             Config["Ntfy"] = "false";
             Config["NtfyTopic"] = "";
+            Config["UpdateCheck"] = "true";
             Config.Save();
         }
 

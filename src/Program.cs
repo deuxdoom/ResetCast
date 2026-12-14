@@ -26,6 +26,8 @@ internal static class Program
         if (args.Length == 1 && args[0] == "--selftest")
             return SelfTest.Run();
 
+        // 업데이트로 시작한 새 버전은 이전 프로세스가 끝날 때까지 기다린 뒤 단일 실행 검사를 합니다.
+        bool updated = args.Length == 2 && args[0] == "--updated" && Updates.Release.Arrive(args[1]);
         using var instance = new Mutex(false, @"Local\ResetCast", out bool first);
         if (!first)
         {
@@ -45,6 +47,7 @@ internal static class Program
             return 0;
         }
 
+        Updates.Release.Clean(Application.ExecutablePath, updated);
         Settings settings = null;
         try { settings = new Settings(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException
@@ -60,7 +63,12 @@ internal static class Program
         using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         using var window = new Tv.TvWindow(personal, site, settings, icon);
         window.HandleCreated += delegate { SetProp(window.Handle, Tag, (IntPtr)1); };
-        window.Shown += delegate { personal.Start(); site.Start(); };
+        window.Shown += delegate
+        {
+            personal.Start();
+            site.Start();
+            if (updated) window.Updated();
+        };
         Application.Run(window);
         return 0;
     }
