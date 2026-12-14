@@ -15,6 +15,7 @@ internal static class SelfTest
             Font();
             Json();
             Fixtures();
+            Timing();
             return 0;
         }
         catch (Exception error)
@@ -22,6 +23,22 @@ internal static class SelfTest
             Console.Error.WriteLine(error is InvalidDataException ? error.Message : error.GetType().Name);
             return 1;
         }
+    }
+
+    private static void Timing()
+    {
+        var timing = new HttpTiming();
+        var t = new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+        TimeSpan Observe(int code, string retry = null) =>
+            timing.Observe(code, t, t.AddSeconds(2), t.AddSeconds(11).ToString("r"), retry);
+
+        Require(Observe(429, "75").TotalSeconds == 75 && timing.ClockOffset == TimeSpan.FromSeconds(10),
+                "Retry-After seconds");
+        Require(Observe(429, t.AddSeconds(101).ToString("r")).TotalSeconds == 90, "Retry-After date");
+        Require(Observe(429, "invalid").TotalSeconds == 60, "Retry-After fallback");
+        foreach (int wait in new[] { 60, 120, 240, 480, 600, 600 })
+            Require(Observe(503).TotalSeconds == wait, "5xx");
+        Require(Observe(200) == TimeSpan.Zero && Observe(500).TotalSeconds == 60, "backoff reset");
     }
 
     private static void Require(bool valid, string test)
