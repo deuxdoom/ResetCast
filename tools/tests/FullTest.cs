@@ -32,6 +32,7 @@ internal static partial class FullTest
                 && BitConverter.ToInt16(pcm, 44) == 0 && BitConverter.ToInt16(pcm, pcm.Length - 2) == 0,
                 "PCM");
         }
+        if (args.Length == 2 && args[0] == "--web-assets") WebAssets(args[1]);
         Console.WriteLine("ResetCast scenarios passed");
     }
 
