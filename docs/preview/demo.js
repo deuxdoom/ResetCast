@@ -9,6 +9,7 @@
     <svg class="dial" viewBox="0 0 240 200" aria-hidden="true">
       <text id="dial-head" x="120" y="46"></text>
       <path id="dial-digits"/>
+      <path id="dial-colon"/>
       <rect class="track" x="40" y="97" width="160" height="11" rx="2"/>
       <path id="dial-meter"/>
       <text id="dial-foot" x="120" y="124"></text>
@@ -34,19 +35,23 @@
     get("#dial-head").textContent = head;
     get("#dial-foot").textContent = foot;
     const scale = channel === "clock" ? 5.5 : 5;
-    let d = "", bar = "";
+    let d = "", colon = "", bar = "";
     let left = 120 - (value.length * 6 - 1) * scale / 2;
     for (const ch of value) {
+      let glyph = "";
       digits[ch].forEach((bits, row) => {
         for (let i = 0; i < 5; i++)
-          if (bits & (16 >> i)) d += `M${left + i*scale} ${54 + row*scale}h${scale}v${scale}h-${scale}Z`;
+          if (bits & (16 >> i)) glyph += `M${left + i*scale} ${54 + row*scale}h${scale}v${scale}h-${scale}Z`;
       });
+      if (channel === "clock" && ch === ":") colon = glyph;
+      else d += glyph;
       left += 6 * scale;
     }
     if (channel !== "clock") {
       for (let i = 0; i < Math.round(percent * .26); i++) bar += `M${42 + i*6} 99h5v7h-5Z`;
     }
     get("#dial-digits").setAttribute("d", d);
+    get("#dial-colon").setAttribute("d", colon);
     get("#dial-meter").setAttribute("d", bar);
     get("#dial-foot").setAttribute("x", channel === "clock" ? 138 : 120);
     widget.setAttribute("aria-label", head + " " + value + " · " + foot + tr(" · 다음 채널", " · Next channel"));

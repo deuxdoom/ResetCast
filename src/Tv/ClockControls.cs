@@ -85,7 +85,7 @@ internal sealed partial class TvWindow
         {
             if (clockMode == "off") clockMode = "rotate";
             page = IdleCycle.Clock;
-            automatic = uptime.ElapsedMilliseconds + 30000;
+            automatic = uptime.ElapsedMilliseconds + IdleCycle.ClockPreviewMs;
         }
         if (settings != null)
         {
@@ -109,10 +109,8 @@ internal sealed partial class TvWindow
     }
 
     // 시계가 보일 때만 갱신합니다. 중복 요청과 지역 변경 전의 응답은 버립니다.
-    private void UpdateClock(long ms, ref double delay)
+    private void UpdateClock(DateTimeOffset now, long ms, ref double delay)
     {
-        var now = DateTimeOffset.Now;
-        delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
         if (city == null || clockMode == "off") return;
         if (weather != null && !weather.Fresh(now)) { weather = null; weatherDue = 0; }
         if (waiting) return;

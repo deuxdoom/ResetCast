@@ -38,6 +38,19 @@ internal static partial class FullTest
         Require(City.Load(config) == null && City.Load(null) == null && City.Results(null).Count == 0, "opt in");
         var cycle = new IdleCycle(null);
         double delay = double.MaxValue;
+        foreach (int ms in new[] { 0, 1599, 1600, 1999, 2000, 3600, 59999, 60000 })
+        {
+            var local = t.AddMilliseconds(ms);
+            delay = double.MaxValue;
+            bool hidden = TvWindow.ClockBlink(local, ref delay);
+            int phase = ms % 2000;
+            Require(hidden == (phase >= 1600) && delay == (hidden ? 2000 : 1600) - phase, "two-second clock pulse");
+            var face = TvWindow.ClockFace(new Frame { Blink = hidden }, local, night, true, false);
+            Require(face.Big.Length == 5 && face.Big[2] == (hidden ? ' ' : ':'), "fixed clock spacing");
+        }
+        delay = 25;
+        TvWindow.ClockBlink(t, ref delay);
+        Require(delay == 25, "clock does not delay an incoming alert");
         int mask = IdleCycle.Mask(true, true, true, false, true);
         foreach (int channel in new[] { 1, 2, 3, 5, 1 })
         {

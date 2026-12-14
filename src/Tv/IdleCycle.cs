@@ -7,6 +7,7 @@ internal sealed class IdleCycle
 {
     internal const int Elapsed = 1, Forecast = 2, Remaining = 3, Pet = 4, Clock = 5;
     internal const int TurnMs = 330, ActMs = 2600;
+    internal const int ClockPreviewMs = 5000;
     internal int Seconds;
     internal bool Play;
     internal int Channel { get; private set; }
@@ -17,6 +18,7 @@ internal sealed class IdleCycle
     private readonly Random random = new Random();
     private long turnAt, playAt, started;
     private int lastAct;
+    private bool firstClock;
 
     internal IdleCycle(IniFile config)
     {
@@ -49,6 +51,8 @@ internal sealed class IdleCycle
         if (mask == 0) { Reset(); return 0; }
         int next = Channel;
         bool rotate = Seconds > 0 && (mask & (mask-1)) != 0;
+        // 첫 데이터가 늦게 도착해도 시계를 처음 표시한 시각부터 계산합니다.
+        if (Channel == Clock && firstClock) turnAt = Since + ClockPreviewMs;
         if (Seconds == 0 && (mask & (1 << home)) == 0) { Reset(); return 0; }
         if (Seconds == 0 || (mask & (1 << Channel)) == 0)
             next = (mask & (1 << home)) != 0 ? home : Next(0, mask);
@@ -57,6 +61,7 @@ internal sealed class IdleCycle
 
         if (next != Channel)
         {
+            firstClock = next == Clock && Channel == 0;
             Channel = next;
             Since = ms;
             turnAt = Act = 0;

@@ -38,6 +38,19 @@ internal static partial class FullTest
                 Step(245000) == Remaining && Step(260000) == 4 && cycle.Act == 0, "pet slot");
         cycle.Seconds = 0;
         Require(Step(300000) == Elapsed && delay == double.MaxValue, "rotation off");
+        cycle = new IdleCycle(null);
+        pages = Mask(false, false, false, false, true);
+        Require(Step(100) == Clock, "initial clock while waiting for limits");
+        pages |= 1 << Elapsed;
+        Require(Step(1800) == Clock && delay == 3300 && Step(5099) == Clock && Step(5100) == Elapsed,
+            "first clock lasts five seconds including initial read");
+        Require(Step(20100) == Clock && delay == 15000, "regular clock keeps user interval");
+        cycle.Reset();
+        pages = 1 << Clock;
+        Require(Step(0) == Clock && Step(12000) == Clock, "keep clock if there is no next channel");
+        pages |= 1 << Forecast;
+        Require(Step(12001, true) == Clock && Step(12200) == Forecast, "late data and hover");
+        pages = Mask(true, true, true, true);
         cycle = new IdleCycle(new IniFile { ["ChannelSeconds"] = "10", ["IdlePlay"] = "false" });
         Require(Step(0) == Elapsed && delay == 10000 && Step(10000) == Forecast, "config");
         Require(Step(999999) == Remaining && delay == 10000, "no burst after sleep");

@@ -20,13 +20,22 @@ internal sealed partial class TvWindow
         _ => Pick("뇌우", "STORM")
     };
 
+    // 시계가 표시되는 동안에만 기존 타이머를 콜론이 바뀌는 시각에 맞춥니다.
+    internal static bool ClockBlink(DateTimeOffset local, ref double delay)
+    {
+        int phase = local.Second % 2 * 1000 + local.Millisecond;
+        bool hidden = phase >= 1600;
+        delay = Math.Min(delay, (hidden ? 2000 : 1600) - phase);
+        return hidden;
+    }
+
     internal static Frame ClockFace(Frame frame, DateTimeOffset local, Weather weather, bool city, bool waiting)
     {
         frame.Mode = Screen.Clock;
         frame.Badge = null;
         frame.Head = Ko ? local.ToString("MM월 dd일 ", CultureInfo.InvariantCulture) + Days[(int)local.DayOfWeek] + "요일"
                         : local.ToString("MMM dd  ddd", CultureInfo.InvariantCulture).ToUpperInvariant();
-        frame.Big = local.ToString("HH:mm", CultureInfo.InvariantCulture);
+        frame.Big = local.ToString(frame.Blink ? "HH mm" : "HH:mm", CultureInfo.InvariantCulture);
         frame.Sky = weather?.Icon;
         frame.Foot = weather != null ? weather.Temperature.ToString(CultureInfo.InvariantCulture) + "°C  " + Condition(weather.Icon) :
             !city ? Pick("날씨 지역 선택", "SET WEATHER CITY") :

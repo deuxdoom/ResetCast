@@ -39,7 +39,7 @@ internal sealed partial class TvWindow
         return Pick("내 사용량 변화 없음", "YOUR USAGE UNCHANGED");
     }
 
-    private Frame Compose(DateTimeOffset now, long elapsed, int page)
+    private Frame Compose(DateTimeOffset now, long elapsed, int page, ref double delay)
     {
         var data = brain.GlobalData;
         var mode = page switch { 1 or 3 or 4 => Screen.OnAir, 2 => Screen.Forecast, _ => brain.Mode };
@@ -54,7 +54,13 @@ internal sealed partial class TvWindow
             Week = Led(current?.Weekly, before?.Weekly, brain.WeekUnknown),
             Badge = data.ServiceBadge(now) ? "SVC" : null
         };
-        if (page == IdleCycle.Clock) return ClockFace(f, DateTimeOffset.Now, weather, city != null, waiting);
+        if (page == IdleCycle.Clock)
+        {
+            var local = DateTimeOffset.Now;
+            UpdateClock(local, elapsed, ref delay);
+            f.Blink = ClockBlink(local, ref delay);
+            return ClockFace(f, local, weather, city != null, waiting);
+        }
         if (page == 3)
         {
             var w = current?.FiveHour ?? current?.Weekly;

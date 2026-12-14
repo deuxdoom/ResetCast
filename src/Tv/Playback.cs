@@ -41,7 +41,6 @@ internal sealed partial class TvWindow
     {
         int previous = channel;
         channel = SelectChannel(now, ms, ref delay);
-        if (channel == IdleCycle.Clock) UpdateClock(ms, ref delay);
         bool switched = channel != previous;
         if (switched)
         {
@@ -55,7 +54,7 @@ internal sealed partial class TvWindow
             }
             dots = ms;
         }
-        frame = Compose(now, ms, channel);
+        frame = Compose(now, ms, channel, ref delay);
         if (frame.Badge != null || message != null || channel == 0) turn = -IdleCycle.TurnMs;
         double progress = Math.Min(1, (ms - turn) / (double)IdleCycle.TurnMs);
         showingPet = channel == IdleCycle.Pet;

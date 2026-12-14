@@ -57,7 +57,7 @@
 .dial { fill: var(--accent); }
 .dial text { font: bold 12px var(--pixel); text-anchor: middle; }
 #dial-foot { font-size: 9px; }
-#dial-digits { fill: #f4fcff; filter: drop-shadow(0 0 1.6px #c9ecff80); }
+#dial-digits, #dial-colon { fill: #f4fcff; filter: drop-shadow(0 0 1.6px #c9ecff80); }
 .track { stroke: var(--accent); fill: #133445; }
 .dial circle:last-child { fill: var(--amber); }
 .studio[data-channel="clock"] .track { display: none; }
@@ -70,6 +70,8 @@
 .studio[data-channel="pet"] .sprite { background-image: url(pet.png); }
 @keyframes tune { from { opacity: .35; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes clock-blink { 0%, 100% { opacity: 1; } 80% { opacity: 0; } }
+  .studio[data-channel="clock"] #dial-colon { animation: clock-blink 2s step-end infinite; }
   .dial.tune { animation: tune .23s ease-out; }
 }
 .broadcast {

@@ -128,6 +128,8 @@ For your personal limits, ResetCast checks again 20 seconds after each window's 
 
 Every 15 seconds the TV cycles through **elapsed time → 24-hour forecast → remaining limits → desk clock**. It skips unavailable channels. Hover or open a menu to pause. Reset alerts take priority.
 
+If the clock appears first or you choose a weather location, it switches to the next available channel after five seconds. **Keep clock on** leaves it on screen. The colon between hours and minutes blinks once every two seconds.
+
 | Action | Result |
 | --- | --- |
 | **Drag** | Move the TV. It snaps to screen edges and remembers its position on each monitor. |
