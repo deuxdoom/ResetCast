@@ -8,7 +8,7 @@ namespace ResetCast;
 
 internal enum LogEvent
 {
-    NetworkError, HttpError, InvalidResponse, SettingsError, StateError
+    NetworkError, HttpError, InvalidResponse, SettingsError, StateError, CodexError
 }
 
 internal sealed class Log

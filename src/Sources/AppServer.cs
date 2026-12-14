@@ -43,7 +43,7 @@ internal sealed class AppServer : IDisposable
                     _ = Drain(child.StandardError);
                     _ = Receive(child.StandardOutput);
                     string version = typeof(AppServer).Assembly.GetName().Version.ToString(3);
-                    Request(clock, "initialize", ",\"params\":{\"clientInfo\":{\"name\":\"resetcast\",\"version\":\""
+                    Request(clock, "initialize", "{\"clientInfo\":{\"name\":\"resetcast\",\"version\":\""
                             + version + "\"}}");
                     Send("{\"jsonrpc\":\"2.0\",\"method\":\"initialized\"}");
                 }
@@ -65,12 +65,13 @@ internal sealed class AppServer : IDisposable
         stream.Flush();
     }
 
-    private object Request(Stopwatch clock, string method, string parameters = "")
+    private object Request(Stopwatch clock, string method, string parameters = null)
     {
         if (closed) throw new EndOfStreamException();
         replied = false;
+        result = null;
         Send("{\"jsonrpc\":\"2.0\",\"id\":" + (++id).ToString(CultureInfo.InvariantCulture) +
-             ",\"method\":\"" + method + "\"" + parameters + "}");
+             ",\"method\":\"" + method + "\"" + (parameters == null ? "" : ",\"params\":" + parameters) + "}");
         while (!replied && !closed)
         {
             long remaining = TimeoutMs - clock.ElapsedMilliseconds;

@@ -34,5 +34,14 @@ internal static partial class SelfTest
         Require(partial.Weekly == null && partial.FiveHour?.UsedPercent == 80 &&
                 partial.FiveHour.Remaining(now) == null && partial.AvailableCount == 2 &&
                 partial.Credits == null, "unknown window and omitted details");
+        Require(PersonalSource.Next(weekly, now) == now.AddMinutes(15) &&
+                PersonalSource.Next(partial, now) == now.AddMinutes(5), "personal cadence");
+        var boundary = weekly.Weekly.ResetsAt.Value;
+        Require(PersonalSource.Next(weekly, boundary.AddSeconds(-10)) == boundary.AddSeconds(20) &&
+                PersonalSource.Next(weekly, boundary.AddSeconds(20)) == boundary.AddMinutes(15).AddSeconds(20),
+                "weekly boundary");
+        var shortReset = both.FiveHour.ResetsAt.Value;
+        Require(PersonalSource.Next(both, shortReset.AddSeconds(4)) == shortReset.AddSeconds(20),
+                "5h boundary");
     }
 }
