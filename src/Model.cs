@@ -2,7 +2,7 @@ using System;
 
 namespace ResetCast;
 
-internal enum ResetFeed { Push, Forecast, Status }
+internal enum ResetFeed { Push, Forecast, Status, Report }
 
 // 수신 시마다 복사한 뒤 게시합니다. 화면에서 읽는 동안에는 변경되지 않습니다.
 internal sealed class GlobalState

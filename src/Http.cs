@@ -86,14 +86,15 @@ internal sealed class Http : IDisposable
 #if EXTRAS
             if (bearer != null)
             {
-                if (uri.Host != "chatgpt.com" || uri.Port != 443 || message != null ||
+                if (uri.Scheme != Uri.UriSchemeHttps || uri.Host != "chatgpt.com" || uri.Port != 443 || message != null ||
                     path is not ("/backend-api/wham/usage" or "/backend-api/wham/rate-limit-reset-credits"))
                     throw new ArgumentException(nameof(path));
                 request.Headers[HttpRequestHeader.Authorization] = "Bearer " + bearer;
             }
             if (message != null)
             {
-                if (uri.Host != "ntfy.sh" || uri.Port != 443) throw new ArgumentException(nameof(path));
+                if (uri.Scheme != Uri.UriSchemeHttps || uri.Host != "ntfy.sh" || uri.Port != 443)
+                    throw new ArgumentException(nameof(path));
                 request.Method = "POST";
                 request.ContentType = "text/plain; charset=utf-8";
                 request.ContentLength = message.Length;
@@ -118,7 +119,7 @@ internal sealed class Http : IDisposable
             return Read(stream);
         }
         catch (Exception error) when (error is WebException or IOException or InvalidDataException
-                                     or DecoderFallbackException or ObjectDisposedException)
+                                     or DecoderFallbackException or InvalidOperationException)
         {
             return null;
         }

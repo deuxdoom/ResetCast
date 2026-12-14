@@ -89,7 +89,7 @@ internal sealed class ResetSite : IDisposable
                 var html = secondary.Get("/codex-reset/");
                 Announcement = Fallbacks.Announcement(html, Now);
                 fallbackAt = clock.Elapsed + TimeSpan.FromMinutes(15);
-                if (!stopped) Updated?.Invoke(ResetFeed.Status, current);
+                if (!stopped) Updated?.Invoke(ResetFeed.Report, current);
             }
         }
     }

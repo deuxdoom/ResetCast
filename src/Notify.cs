@@ -54,13 +54,15 @@ internal sealed class Notify : IDisposable
     {
         bool visible = screen(type, message);
 #if EXTRAS
-        phone?.Publish(type, message);
+        bool forwarded = phone?.Publish(type, message) == true;
+#else
+        const bool forwarded = false;
 #endif
         bool chime = Sound && type is Notice.Landed or Notice.Away or Notice.Watch or Notice.Change;
         if (!Windows)
         {
             if (visible && chime && Allowed()) Chime.Play(type is Notice.Landed or Notice.Away);
-            return visible;
+            return visible || forwarded;
         }
 
         if (type <= Notice.Forecast) message += "\n" + Source;
@@ -77,7 +79,7 @@ internal sealed class Notify : IDisposable
         catch (Win32Exception)
         {
             soundUntil = default;
-            return visible;
+            return visible || forwarded;
         }
     }
 

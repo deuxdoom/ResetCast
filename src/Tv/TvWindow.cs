@@ -147,6 +147,7 @@ internal sealed partial class TvWindow : Form
 
     private void Global(ResetFeed feed, GlobalState data) => Dispatch(() =>
     {
+        if (feed == ResetFeed.Report) return; // 보조 사이트는 화면만 갱신합니다.
         Receive(feed, data, site.StatusCode);
         brain.Global(feed, data, site.Now);
     });

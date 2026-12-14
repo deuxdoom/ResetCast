@@ -24,16 +24,23 @@ internal sealed class Phone : IDisposable
 
     internal Phone(string topic) => path = "/" + topic;
 
-    internal void Publish(Notice type, string message)
+    internal static string PublicText(Notice type, string message) => type switch
     {
-        if (type > Notice.Forecast) return;
+        Notice.Landed or Notice.Away => Voice.Landed(false),
+        Notice.Watch or Notice.Change or Notice.Soon or Notice.Forecast => message,
+        _ => null
+    };
+
+    internal bool Publish(Notice type, string message)
+    {
+        string text = PublicText(type, message);
+        if (text == null) return false;
         lock (gate)
         {
-            if (stopped) return;
-            pending = "ResetCast\n" + message + "\n" + Notify.Source;
-            if (running) return;
-            running = true;
-            ThreadPool.QueueUserWorkItem(Send);
+            if (stopped) return false;
+            pending = "ResetCast\n" + text + "\n" + Notify.Source;
+            if (!running) running = ThreadPool.QueueUserWorkItem(Send);
+            return running;
         }
     }
 

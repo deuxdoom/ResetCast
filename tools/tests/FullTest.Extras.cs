@@ -21,11 +21,20 @@ internal static partial class FullTest
                 Wham.Parse(J.Parse("{}")) == null, "wham credits");
         Require(Phone.Valid("sample_AB-93") && !Phone.Valid(null) && !Phone.Valid("one/two") &&
                 !Phone.Valid("foo?topic=x") && !Phone.Valid("a\r\nX"), "ntfy topic");
+        foreach (var n in new[] { Notice.Before, Notice.Refill, Notice.Grant, Notice.Expire, Notice.Spare, (Notice)99 })
+            Require(Phone.PublicText(n, "private") == null, "private notification");
+        Require(Phone.PublicText(Notice.Away, "away") == Voice.Landed(false) &&
+                Phone.PublicText(Notice.Watch, "watch") == "watch", "public notification");
         using var h = new Http("https://example.invalid/");
-        bool denied = false;
-        try { h.Get("/backend-api/wham/usage", "invalid"); }
-        catch (ArgumentException) { denied = true; }
-        Require(denied, "fixed destination");
+        void Denied(Action send)
+        {
+            try { send(); }
+            catch (ArgumentException) { return; }
+            Require(false, "fixed destination");
+        }
+        Denied(() => h.Get("/backend-api/wham/usage", "invalid"));
+        Denied(() => h.Get("/topic", message: new byte[1]));
+        Denied(() => h.Get("https://other.invalid/", "invalid"));
     }
 }
 #endif

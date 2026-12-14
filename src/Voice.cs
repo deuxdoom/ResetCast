@@ -13,7 +13,7 @@ internal static class Voice
     internal static string Forecast(GlobalState data, DateTimeOffset now)
     {
         int? p = data.Probability24;
-        string text = Pick($"오늘 리셋 확률 {p}%입니다.", $"{p}% chance of a reset today.");
+        string text = Pick($"앞으로 24시간 내 리셋 확률은 {p}%입니다.", $"{p}% chance of a reset in the next 24 hours.");
         if (!(data.StartHour is int start && data.EndHour is int end) || start == end) return text;
         var day = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
         var a = day.AddHours(start);
