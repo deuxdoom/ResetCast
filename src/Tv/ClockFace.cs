@@ -50,15 +50,19 @@ internal sealed partial class Renderer
         g.TranslateTransform(offset, 0);
         Text(f.Foot, 103, f.Foot.Length >= (Ko ? 11 : 13) ? 1.55f : 1.75f, Mint);
         g.TranslateTransform(-offset, 0);
-        WeatherIcon(f.Sky.Value);
+        WeatherIcon(g, fill, f.Sky.Value, 40, 98, 2);
         Text("OPEN-METEO", 121, 1, Cyan, false);
     }
 
-    private void WeatherIcon(Sky sky)
+    internal static void WeatherIcon(System.Drawing.Graphics canvas, System.Drawing.SolidBrush ink,
+        Sky sky, int left, int top, int cell, int cloud = White)
     {
         // 13×11 픽셀. 온도와 하늘 상태는 같은 관측값에서 그립니다.
-        void Pixel(int x, int y, int w, int h, int color) =>
-            g.FillRectangle(Brush(color), 40 + x*2, 98 + y*2, w*2, h*2);
+        void Pixel(int x, int y, int w, int h, int color)
+        {
+            ink.Color = Tint(color);
+            canvas.FillRectangle(ink, left + x*cell, top + y*cell, w*cell, h*cell);
+        }
         void Sun(int x, int y)
         {
             Pixel(x-2,y-1,5,3,Amber);
@@ -80,8 +84,8 @@ internal sealed partial class Renderer
         }
         if (sky == Sky.Partly) Sun(8,4);
         int y = sky is Sky.Partly or Sky.PartlyNight ? 4 : sky == Sky.Cloud ? 3 : 1;
-        Pixel(4,y,4,2,White); Pixel(3,y+1,6,3,White);
-        Pixel(1,y+2,10,3,White); Pixel(0,y+3,12,2,White); Pixel(1,y+5,10,1,0x9dc8f0);
+        Pixel(4,y,4,2,cloud); Pixel(3,y+1,6,3,cloud);
+        Pixel(1,y+2,10,3,cloud); Pixel(0,y+3,12,2,cloud); Pixel(1,y+5,10,1,0x9dc8f0);
         if (sky == Sky.Fog) { Pixel(1,8,8,1,Cyan); Pixel(4,10,8,1,Cyan); }
         if (sky == Sky.Storm)
         {

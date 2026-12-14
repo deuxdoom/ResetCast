@@ -23,7 +23,7 @@
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="최신 릴리스"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="전체 다운로드 수"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="지원 플랫폼: Windows 10 1903 이상과 Windows 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~174%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 174KiB 단일 실행 파일">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~181%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 181KiB 단일 실행 파일">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT 라이선스"></a>
 </p>
 
@@ -112,7 +112,7 @@ flowchart LR
 <details>
 <summary><b>특징</b>　하루 종일 켜 두어도 되는 이유</summary>
 
-- **약 174KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 181KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
 - **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켜지 않는 한, 인증은 Codex CLI가 담당합니다.

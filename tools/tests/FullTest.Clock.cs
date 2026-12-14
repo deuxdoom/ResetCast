@@ -52,6 +52,7 @@ internal static partial class FullTest
             foreach (string lang in new[] { "ko-KR", "en-US" })
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(lang);
+                CityDialog(city[0]);
                 Frame a = TvWindow.ClockFace(default, t, night, true, false);
                 Frame b = TvWindow.ClockFace(default, t.AddMinutes(1), null, false, false);
                 Require(a.Big == "23:59" && b.Big == "00:00" && a.Foot.Contains("-4°C") &&
