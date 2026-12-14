@@ -119,6 +119,7 @@ internal sealed partial class UpdateWindow
                 1 => Pick("받은 파일이 릴리스 정보와 달라 설치하지 않았습니다.", "The file did not match the release, so nothing changed."),
                 2 => Pick("실행 파일을 바꾸지 못했습니다.\n폴더 쓰기 권한을 확인하세요.", "Could not replace the app. Check write access to its folder."),
                 3 => Pick("새 버전이 시작되지 않아\n이전 버전으로 되돌렸습니다.", "The new version did not start, so the old one is back."),
+                4 => Pick("자동 복구 실패. 이전 파일은 실행 폴더에\n.old로 남아 있습니다.", "Restore failed. The old file is beside the app with an .old suffix."),
                 _ => Pick("릴리스 정보를 가져오지 못했습니다.\n잠시 후 다시 시도하세요.", "Could not reach GitHub. Try again later.")
             }
         }, font, Brush(0xc5d2e2), new RectangleF(36, 94, W - 72, 36));
@@ -136,12 +137,12 @@ internal sealed partial class UpdateWindow
         }
         else if (phase >= Busy && step >= 0)
         {
-            int lit = step == 0 ? percent * 14 / 100 : 14 + step * 2;
+            int lit = step == 0 ? percent * 14 / 100 : 14 + Math.Min(3, step) * 2;
             for (int i = 0; i < 20; i++) Box(Brush(i < lit ? accent : 0x1b2433), 36 + i*15.45f, 140, 13, 10, 2);
             string[] names = Captions.Steps;
             for (int i = 0; i < names.Length; i++)
             {
-                int color = i < step ? 0x45f0a2 : i == step ? accent : 0x3d4c63;
+                int color = i < Math.Min(3, step) ? 0x45f0a2 : i <= step ? accent : 0x3d4c63;
                 Box(Brush(color), 36 + i*80, 164, 6, 6, 3);
                 Pixel(names[i], 46 + i*80, 163.5f, 1, color, i == step);
             }

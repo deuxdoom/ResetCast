@@ -31,6 +31,7 @@ internal sealed partial class TvWindow : Form
     private int percent, dpi;
     private float scale;
     private bool hover, live;
+    internal bool Presented { get; private set; }
 
     internal TvWindow(PersonalSource source, ResetSite site, Settings settings, Icon icon)
     {
@@ -183,7 +184,7 @@ internal sealed partial class TvWindow : Form
         if (Visible && WindowState != FormWindowState.Minimized)
         {
             PaintChannel(now, elapsed, ref delay);
-            renderer.Present(Handle);
+            Presented = renderer.Present(Handle);
             notify.Dot(brain.Mode switch
             {
                 Screen.Watch => Renderer.Amber, Screen.Landed or Screen.Refill => Renderer.Mint,

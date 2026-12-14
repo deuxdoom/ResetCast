@@ -26,10 +26,14 @@ internal static class Program
         if (args.Length == 1 && args[0] == "--selftest")
             return SelfTest.Run();
 
-        // 업데이트로 시작한 새 버전은 이전 프로세스가 끝날 때까지 기다린 뒤 단일 실행 검사를 합니다.
-        bool updated = args.Length == 2 && args[0] == "--updated" && Updates.Release.Arrive(args[1]);
+        // 인계 중인 두 프로세스가 같은 뮤텍스를 유지해 일반 실행이 끼어들지 않게 합니다.
+        EventWaitHandle ready = null;
+        int pid = 0;
+        if (args.Length == 2 && args[0] == "--updated" &&
+            (!int.TryParse(args[1], out pid) || pid <= 0 ||
+             !EventWaitHandle.TryOpenExisting(Updates.Release.Signal + pid, out ready))) return 1;
         using var instance = new Mutex(false, @"Local\ResetCast", out bool first);
-        if (!first)
+        if (!first && ready == null)
         {
             for (int i = 0; i < 20; i++)
             {
@@ -47,7 +51,6 @@ internal static class Program
             return 0;
         }
 
-        Updates.Release.Clean(Application.ExecutablePath, updated);
         Settings settings = null;
         try { settings = new Settings(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException
@@ -65,9 +68,14 @@ internal static class Program
         window.HandleCreated += delegate { SetProp(window.Handle, Tag, (IntPtr)1); };
         window.Shown += delegate
         {
+            // OnShown에서 실제 위젯의 첫 렌더링을 마친 뒤에만 교체를 확정합니다.
+            if (ready != null)
+            {
+                if (!window.Presented || !Updates.Release.Arrive(pid, ready)) { window.Close(); return; }
+                window.Updated();
+            }
             personal.Start();
             site.Start();
-            if (updated) window.Updated();
         };
         Application.Run(window);
         return 0;

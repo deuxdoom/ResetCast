@@ -146,18 +146,16 @@ internal sealed partial class UpdateWindow : Form
                 at = 1;
                 if (!release.Check(fresh)) throw new InvalidDataException();
                 Next(2);
-                Release.Replace(exe, fresh);
-                Next(3);
-                if (Release.Restart(exe)) at = 4;
+                if (release.Restart(exe, fresh, Next)) at = 5;
             }
             catch (Exception) { } // 업데이트 실패가 위젯까지 종료하지 않도록 어떤 예외든 해당 단계의 실패로 표시합니다.
-            if (at != 4)
+            if (at != 5)
                 try { File.Delete(fresh); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
             context.Post(state =>
             {
                 phase = Failed;
-                if (at == 4 || exit) Application.Exit();
+                if (at == 5 || exit) Application.Exit();
                 else if (cancel.IsCancellationRequested) Close();
                 else Set(Failed, at);
             }, null);

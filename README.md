@@ -253,7 +253,7 @@ Never more than once a minute. It polls faster only around likely reset times an
 <details>
 <summary><b>How does updating work?</b></summary>
 
-One minute after launch and once a day after that, ResetCast asks GitHub for the latest release. When a newer version is out, a TV-style window lists what changed. **Update now** downloads the new `ResetCast.exe` beside the current one, checks its size, SHA-256 and version, swaps the files and restarts. Your settings stay where they are. If the new version does not start within 30 seconds, the previous file is restored. **Later** asks again the next day. If the app folder is not writable, use **Download page**.
+One minute after launch and once a day after that, ResetCast asks GitHub for the latest release. When a newer version is out, a TV-style window lists what changed. **Update now** downloads the new `ResetCast.exe` beside the current one, checks its size, SHA-256 and version, swaps the files and restarts. Your settings stay where they are. Closing the window during the download cancels it. If the new widget does not appear within 30 seconds, ResetCast restores the previous file. If recovery fails, exit the app, copy `ResetCast.exe.old` to a separate folder, rename the copy to `ResetCast.exe` and run it. **Later** asks again the next day. If the app folder is not writable, use **Download page**.
 
 </details>
 

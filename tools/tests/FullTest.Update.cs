@@ -61,15 +61,32 @@ internal static partial class FullTest
         UpdateClosing(found);
 
         string exe = typeof(Release).Assembly.Location;
-        Require(new Release { Version = Release.Current.ToString(3) }.Check(exe) &&
-                !new Release { Version = "9.9.9" }.Check(exe), "downloaded version");
+        Release ForFile(string path)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return new Release
+            {
+                Hash = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant(),
+                Size = new FileInfo(path).Length, Version = Release.Current.ToString(3)
+            };
+        }
+        var local = ForFile(exe);
+        Require(local.Check(exe), "downloaded version");
+        local.Version = "9.9.9";
+        Require(!local.Check(exe), "version mismatch");
+        local.Version = Release.Current.ToString(3);
+        local.Size++;
+        Require(!local.Check(exe), "wrong length");
+        local.Size--;
+        local.Hash = new string('0', 64);
+        Require(!local.Check(exe), "wrong SHA-256");
 
         string dir = Path.Combine(Path.GetTempPath(), "ResetCast-" + Guid.NewGuid().ToString("N"));
         string app = Path.Combine(dir, "ResetCast.exe"), fresh = app + ".new";
         Directory.CreateDirectory(dir);
         try
         {
-            Require(!new Release { Version = "9.9.9" }.Check(WriteText(fresh, "not an exe")), "non executable");
+            Require(!ForFile(WriteText(fresh, "not an exe")).Check(fresh), "non executable");
             foreach (string url in new[] { "http://github.com/x", "https://example.com/x", "https://github.com:444/x",
                                            "https://user@github.com/x" })
             {
@@ -95,15 +112,24 @@ internal static partial class FullTest
             Require(File.ReadAllText(app) == "new" && File.ReadAllText(app + ".old") == "old" && !File.Exists(fresh),
                     "swap files");
             WriteText(fresh, "partial");
-            Release.Clean(app, true);
-            Require(!File.Exists(app + ".old") && !File.Exists(fresh) && File.ReadAllText(app) == "new", "clean leftovers");
+            try { Release.Replace(app, fresh); throw new Exception("overwrote backup"); }
+            catch (IOException) { }
+            Require(Release.Restore(app) && !File.Exists(app + ".old") && File.ReadAllText(app) == "old", "restore");
+            File.Delete(fresh);
             try
             {
                 Release.Replace(app, fresh);
                 throw new InvalidDataException("missing download swapped");
             }
             catch (FileNotFoundException) { }
-            Require(File.ReadAllText(app) == "new" && !File.Exists(app + ".old"), "swap rollback");
+            Require(File.ReadAllText(app) == "old" && !File.Exists(app + ".old"), "swap rollback");
+            File.Copy(exe, fresh);
+            local = ForFile(fresh);
+            Require(!local.Restart(app, fresh, stage =>
+            {
+                Require(stage == 3, "pre-launch");
+                File.WriteAllText(app, "replaced");
+            }) && File.ReadAllText(app) == "old", "recheck after swap");
         }
         finally { Directory.Delete(dir, true); }
 
