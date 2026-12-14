@@ -6,7 +6,7 @@ using ResetCast.Tv;
 
 namespace ResetCast;
 
-internal static class SelfTest
+internal static partial class SelfTest
 {
     internal static int Run()
     {
@@ -16,6 +16,7 @@ internal static class SelfTest
             Json();
             Fixtures();
             Timing();
+            GlobalChecks();
             return 0;
         }
         catch (Exception error)
