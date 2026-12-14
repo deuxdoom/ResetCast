@@ -4,7 +4,7 @@ using System.IO;
 
 namespace ResetCast.Sources;
 
-// 확장판에서 명시적으로 켠 경우에만 사용합니다. 읽기 실패 시 로그인이나 토큰 갱신을 시도하지 않습니다.
+// WhamFallback=true를 설정하고 CLI 조회에 실패한 경우에만 사용합니다. 토큰을 갱신하지 않습니다.
 internal sealed class Wham : IDisposable
 {
     private readonly Http http = new Http("https://chatgpt.com/");
