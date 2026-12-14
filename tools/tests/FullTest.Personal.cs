@@ -1,10 +1,11 @@
 using System;
 using System.IO;
 using ResetCast.Sources;
+using static ResetCast.SelfTest;
 
 namespace ResetCast;
 
-internal static partial class SelfTest
+internal static partial class FullTest
 {
     private static void PersonalChecks()
     {

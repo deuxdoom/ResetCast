@@ -1,0 +1,50 @@
+{
+  "cr_forecast": {
+    "probabilities.rounded_24h": 12,
+    "probabilities.rounded_48h": 23,
+    "official_signal": null,
+    "latest_alert.state": "confirmed",
+    "age_days": 1.9
+  },
+  "cr_push_latest": {
+    "alert.kind": "reset",
+    "alert.event_id": "reset:2131494304573215049",
+    "alert.at": "2026-12-12T04:00:02.000Z"
+  },
+  "cr_push_latest_watch.synthetic": {
+    "alert.kind": "watch",
+    "alert.event_id": "watch:9999999999999999999"
+  },
+  "cr_reset_poll": {
+    "open": true,
+    "windows.0.id": "within_24h",
+    "tally.total_votes": 47
+  },
+  "cr_status": {
+    "degraded": true,
+    "codex": "degraded_performance",
+    "active_incident.impact": "minor"
+  },
+  "cr_timeline_head": {
+    "events.0.id": "2131602423676641488",
+    "events.1.announcement_state": "announced",
+    "events.5.group": "credits"
+  },
+  "as_rate_limits_weekly_only": {
+    "result.rateLimits.primary.windowDurationMins": 10080,
+    "result.rateLimits.primary.usedPercent": 45,
+    "result.rateLimits.secondary": null
+  },
+  "as_rate_limits_5h_weekly.synthetic": {
+    "result.rateLimits.primary.windowDurationMins": 300,
+    "result.rateLimits.primary.usedPercent": 100,
+    "result.rateLimits.secondary.windowDurationMins": 10080,
+    "result.rateLimitResetCredits.availableCount": 1,
+    "result.rateLimitResetCredits.credits.0.status": "available"
+  },
+  "as_rate_limits_updated.synthetic": {
+    "method": "account/rateLimits/updated",
+    "params.rateLimits.primary.usedPercent": 0,
+    "params.rateLimits.primary.resetsAt": 1797238000
+  }
+}
