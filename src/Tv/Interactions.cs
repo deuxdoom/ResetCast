@@ -15,6 +15,7 @@ internal sealed partial class TvWindow
     private bool pressed, dragging;
     private long clickAt, automatic;
     private int page;
+    private bool Holding => hover || pressed || dragging || clickAt != 0 || menuOpen;
     private DateTimeOffset? personalAt, globalAt;
 
     private void Save(IniFile file)
@@ -126,11 +127,12 @@ internal sealed partial class TvWindow
         {
             clickAt = 0;
             if (brain.Mode == Screen.Landed) { brain.Acknowledge(); page = 0; decision = default; }
-            else if (page == 0) page = showingPet ? 1 : frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
+            else if (page == 0) page = channel == 3 || showingPet ? 1 :
+                frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
             else page = page % 3 + 1;
             automatic = ms + 30000;
         }
-        if (ms >= automatic) page = 0;
+        if (!Holding && ms >= automatic) page = 0;
     }
 
     private void RefreshData()

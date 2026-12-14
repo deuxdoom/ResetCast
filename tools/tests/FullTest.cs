@@ -19,6 +19,7 @@ internal static partial class FullTest
         AlertChecks();
         Extras();
         SettingsChecks();
+        IdleChecks();
         RefillChecks();
         Television(args.Length == 2 && args[0] is "--preview" or "--preview-ko" ? args[1] : null,
                    args.Length > 0 && args[0] == "--preview-ko");

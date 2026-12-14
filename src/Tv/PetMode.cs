@@ -13,25 +13,28 @@ internal sealed partial class TvWindow
     private bool petMode, showingPet;
     private long petAt, waveAt = -1000;
 
-    // 알림이나 오류가 있거나 사용자가 채널을 선택했다면 정보 화면을 우선합니다.
-    private bool PetFrame(long ms, ref double delay)
+    private void PetFrame(long ms, ref double delay)
     {
-        if (!petMode || page != 0 || frame.Mode != Screen.OnAir || frame.Badge != null ||
-            message != null || noticeLine != null || brain.ShortUnknown || brain.WeekUnknown)
+        bool wave = ms - waveAt < 640;
+        if (!wave && cycle.Act != 0)
         {
-            showingPet = false;
-            return false;
+            int age = cycle.Age;
+            int pose = cycle.Act switch
+            {
+                1 => age < 650 || age >= 1950 ? 1 : 2,
+                2 => 8, 3 => 4, _ => 3
+            };
+            int index = (age / (pose == 4 ? 130 : pose == 8 ? 200 : 100)) % Pet.Counts[pose];
+            float step = cycle.Act == 1 ? (float)Math.Sin(age * Math.PI / 1300) * 20 : 0;
+            renderer.DrawPet(frame, pose, index, step);
+            return;
         }
-        if (!showingPet) petAt = ms;
-        showingPet = true;
 
-        // 1분마다 한 번 눈을 깜박이고, 마우스가 들어올 때만 인사합니다.
-        int row = ms - waveAt < 640 ? 3 : 0;
-        long age = row == 3 ? ms - waveAt : (ms - petAt) % 60000;
-        bool moving = age < Pet.Counts[row] * 160;
-        delay = Math.Min(delay, moving ? 160 - age % 160 : 60000 - age);
-        renderer.DrawPet(frame, row, moving ? (int)(age / 160) : 0);
-        return true;
+        long tick = wave ? ms - waveAt : (ms - petAt) % 60000;
+        bool moving = wave || cycle.Play && tick < 960;
+        if (moving) delay = Math.Min(delay, 160 - tick % 160);
+        else if (cycle.Play) delay = Math.Min(delay, 60000 - tick);
+        renderer.DrawPet(frame, wave ? 3 : 0, moving ? (int)(tick / 160) : 0);
     }
 
     private void ExportPet()
@@ -63,7 +66,7 @@ internal sealed partial class Renderer
 {
     private Renderer petBody;
 
-    internal void DrawPet(Frame frame, int row, int index)
+    internal void DrawPet(Frame frame, int row, int index, float step = 0, float reveal = 1)
     {
         petBody ??= new Renderer(1);
         var state = g.Save();
@@ -71,12 +74,12 @@ internal sealed partial class Renderer
         g.Clear(Color.Transparent);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-        g.TranslateTransform(28 * scale, 0);
+        g.TranslateTransform((28 + step) * scale, 0);
         g.ScaleTransform(.96f * scale, .96f * scale);
         // 실제 경과율과 세 LED는 그대로 두고 문자 영역만 표정으로 바꿉니다.
-        frame.Head = frame.Big = frame.Foot = null;
+        if (reveal >= Pet.FaceAt) frame.Head = frame.Big = frame.Foot = null;
         frame.Hover = false;
-        Pet.Draw(g, petBody, row, index, frame);
+        Pet.Draw(g, petBody, row, index, frame, reveal);
         g.Restore(state);
         g.Flush();
     }

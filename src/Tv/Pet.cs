@@ -8,6 +8,7 @@ namespace ResetCast.Tv;
 // TV와 내보낸 시트가 동일한 동작을 그립니다. 전체 시트는 저장 요청 때만 만듭니다.
 internal static class Pet
 {
+    internal const float FaceAt = .7f;
     internal static readonly int[] Counts = { 6, 8, 8, 4, 5, 8, 6, 6, 6 };
 
     internal static Bitmap Sheet()
@@ -34,7 +35,7 @@ internal static class Pet
         catch { sheet.Dispose(); throw; }
     }
 
-    internal static void Draw(Graphics g, Renderer tv, int row, int k, Frame? live = null)
+    internal static void Draw(Graphics g, Renderer tv, int row, int k, Frame? live = null, float reveal = 1)
     {
         int count = Counts[row];
         float phase = (float)Math.Sin(k * Math.PI * 2 / count);
@@ -52,28 +53,33 @@ internal static class Pet
         using var outline = new Pen(ink, 10) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         using var white = new Pen(light, 6) { StartCap = LineCap.Square, EndCap = LineCap.Square };
         using var shadow = new SolidBrush(Color.FromArgb(45, 12, 24, 40));
-        g.FillEllipse(shadow, 37 + bounce/2, 187, 118 - bounce, 9);
-        g.TranslateTransform(96 + (row == 5 ? 4 * phase : 0), 123 - bounce);
+        // 데스크톱 TV와 같은 중심·배율에서 출발해 몸집이 작아지면 팔다리를 폅니다.
+        float fold = 1 - reveal;
+        if (reveal > .3f) g.FillEllipse(shadow, 37 + bounce/2, 187, 118 - bounce, 9);
+        g.TranslateTransform(96 + (row == 5 ? 4 * phase : 0), 123 - bounce - 19.875f * fold);
         g.RotateTransform(running ? 8 * direction : row == 8 ? 5 * phase : row == 3 ? -4 : 0);
-        g.ScaleTransform(.575f, .575f);
+        float zoom = .575f + (1 / .96f - .575f) * fold;
+        g.ScaleTransform(zoom, zoom);
         g.TranslateTransform(-120, -99);
         float look = direction * 14 + (row == 8 ? phase*10 : 0);
         for (int side = -1; side <= 1; side += 2)
         {
             float foot = 120 + side * 60;
             float step = running ? phase * side * direction : 0;
-            g.DrawLine(outline, foot, 161, foot+38*step, 199 - Math.Max(0, step*28));
-            g.FillEllipse(ink, foot-18+38*step, 189-Math.Max(0, step*28), 37, 15);
+            float sole = 199 - Math.Max(0, step*28) - 40 * fold;
+            g.DrawLine(outline, foot, 161, foot+38*step, sole);
+            g.FillEllipse(ink, foot-18+38*step, sole-10, 37, 15);
             bool wave = row == 3 && side == 1;
-            float handX = 120 + side * (wave ? 136 + 10 * phase : 132);
+            float handX = 120 + side * (wave ? 136 + 10 * phase : 132 - 42 * fold);
             float handY = wave ? 51 - 10*phase : 133 + (running ? 19*step : 5*phase);
             g.DrawLine(outline, 120 + side * 102, 100, handX, handY);
             g.FillEllipse(ink, handX-11, handY-11, 22, 22);
             g.FillEllipse(light, handX-7, handY-7, 14, 14);
             float tip = 120 + side * 45 + 7 * phase;
-            g.DrawLine(outline, 120, 17, tip, -32);
-            g.FillEllipse(ink, tip-10, -42, 20, 20);
-            g.FillEllipse(light, tip-6, -38, 12, 12);
+            float top = -32 + 60 * fold;
+            g.DrawLine(outline, 120, 17, tip, top);
+            g.FillEllipse(ink, tip-10, top-10, 20, 20);
+            g.FillEllipse(light, tip-6, top-6, 12, 12);
         }
         tv.Draw(live ?? new Frame
         {
@@ -81,6 +87,7 @@ internal static class Pet
             Fraction = row == 7 ? (k+1.0)/count : row == 5 ? .08 : row == 4 ? 1 : .56 + .06 * phase
         });
         g.DrawImage(tv.Image, new Rectangle(0, 0, 240, 185), 0, 0, 240, 185, GraphicsUnit.Pixel);
+        if (reveal < FaceAt) return;
         foreach (int x in new[] { 77, 163 })
         {
             float eye = x + look;
@@ -91,7 +98,7 @@ internal static class Pet
             }
             else if (row == 4 || row == 3 && x == 163)
                 g.DrawLines(white,new[] { new PointF(eye-10,58),new PointF(eye,47),new PointF(eye+10,58) });
-            else if (row == 0 && k == 2 || row == 6 && k == 4)
+            else if (reveal < .85f || row == 0 && k == 2 || row == 6 && k == 4)
                 g.FillRectangle(light,eye-11,53,22,5);
             else
             {

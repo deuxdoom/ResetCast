@@ -44,6 +44,7 @@ internal sealed partial class TvWindow : Form
         StartPosition = FormStartPosition.Manual;
         TopMost = settings?.Config.Enabled("TopMost") ?? true;
         petMode = string.Equals(settings?.Config["PetMode"], "true", StringComparison.OrdinalIgnoreCase);
+        cycle = new IdleCycle(settings?.Config);
         percent = settings?.Config["Size"] switch { "75" => 75, "150" => 150, _ => 100 };
         var area = Monitor.PrimaryScreen.WorkingArea;
         Location = new Point(area.Right - 260, area.Bottom - 220);
@@ -103,6 +104,8 @@ internal sealed partial class TvWindow : Form
     {
         var now = site.Now;
         page = 0;
+        clickAt = 0;
+        cycle.Reset();
         if (type is Notice.Landed or Notice.Away)
         {
             before = current;
@@ -174,16 +177,11 @@ internal sealed partial class TvWindow : Form
         if (brain.Mode != Screen.Landed) before = null;
         double delay = (decision - now).TotalMilliseconds;
         if (clickAt > elapsed) delay = Math.Min(delay, clickAt - elapsed);
-        if (page != 0) delay = Math.Min(delay, automatic - elapsed);
+        if (page != 0 && !Holding) delay = Math.Min(delay, automatic - elapsed);
         if (message != null) delay = Math.Min(delay, (messageUntil - now).TotalMilliseconds);
         if (Visible && WindowState != FormWindowState.Minimized)
         {
-            if (frame.Mode != brain.Mode) dots = elapsed;
-            frame = Compose(now, elapsed);
-            double boot = Math.Min(1, elapsed / 400.0);
-            double burst = frame.Mode == Screen.Landed ? Math.Min(1, (elapsed - celebration) / 1200.0) : 1;
-            bool pet = PetFrame(elapsed, ref delay);
-            if (!pet) renderer.Draw(frame, boot, burst);
+            PaintChannel(now, elapsed, ref delay);
             renderer.Present(Handle);
             notify.Dot(brain.Mode switch
             {
@@ -191,13 +189,9 @@ internal sealed partial class TvWindow : Form
                 Screen.NoSignal => Renderer.Gray, _ => Renderer.Cyan
             });
             if (changed) tip.SetToolTip(this, Details());
-            void Cycle(int ms) => delay = Math.Min(delay, ms - elapsed % ms);
             delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
-            if (!pet && (boot < 1 || burst < 1)) Cycle(33);
-            else if (frame.Mode == Screen.Watch) Cycle(500);
-            else if (!pet && elapsed - dots < 3000 && frame.Head.StartsWith("LOADING", StringComparison.Ordinal)) Cycle(1000);
-            else if (Public(frame.Mode)) Cycle(5000);
         }
+        else cycle.Reset();
         // 최초 CLR·셸·HTTPS 초기화 페이지를 한 번만 반환합니다. 반복 정리는 페이지 폴트를 유발합니다.
         if (!warmed)
         {

@@ -46,6 +46,15 @@ internal static partial class FullTest
         {
             using var tv = new Renderer(scale);
             var frame = new Frame { Mode = Screen.OnAir, Head = "ON AIR", Fraction = .42 };
+            for (int i = 0; i <= 10; i++)
+            {
+                tv.DrawPet(frame, 0, 0, reveal: i / 10f);
+                var image = tv.Image;
+                Require(image.GetPixel(image.Width / 2, image.Height / 2).A == 255, "pet transition continuity");
+                if (i == 0 || i == 10)
+                    Require(image.GetPixel(image.Width / 10, image.Height / 2).A == (i == 0 ? 255 : 0),
+                            "pet transition width");
+            }
             for (int row = 0; row < Pet.Counts.Length; row++)
                 for (int i = 0; i < Pet.Counts[row]; i++)
                 {

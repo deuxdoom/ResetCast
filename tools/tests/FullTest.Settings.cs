@@ -18,7 +18,8 @@ internal static partial class FullTest
             var config = settings.Config;
             Require(config.Enabled("ForecastAlerts") && config["ForecastThreshold"] == "70" &&
                     !config.Enabled("WhamFallback") && !config.Enabled("Ntfy") &&
-                    !config.Enabled("CodexKeepAlive") && !config.Enabled("PetMode"), "local defaults");
+                    !config.Enabled("CodexKeepAlive") && !config.Enabled("PetMode") &&
+                    config["ChannelSeconds"] == "15" && config.Enabled("IdlePlay"), "local defaults");
             File.WriteAllText(ini, "# local\nSound=false\nSize=75\nExample=한글\n");
             config = new Settings(dir, dir).Config;
             Require(!config.Enabled("Sound") && config["Size"] == "75", "read local file");

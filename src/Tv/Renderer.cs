@@ -11,6 +11,7 @@ internal struct Frame
     internal string Head, Big, Foot, Badge;
     internal double Fraction;
     internal int Global, Five, Week;
+    internal int Act, Age;
     internal bool Blink, Hover;
 }
 
@@ -138,7 +139,7 @@ internal sealed partial class Renderer : IDisposable
         }
     }
 
-    internal void Draw(Frame f, double boot = 1, double landed = 1)
+    internal void Draw(Frame f, double boot = 1, double landed = 1, Frame from = default, double turn = 1)
     {
         int lift = (int)Math.Round(scale * ((f.Hover ? 1 : 0) + Math.Sin(Math.PI * landed) * 3));
         g.ResetTransform();
@@ -166,16 +167,22 @@ internal sealed partial class Renderer : IDisposable
         {
             Screen.Landed or Screen.Refill => Mint, Screen.Watch => Amber, Screen.NoSignal => Gray, _ => Cyan
         };
-        if (f.Mode == Screen.NoSignal) Static(f);
+        if (turn < 1)
+        {
+            float distance = (float)Math.Round(104 * turn * turn * (3 - 2 * turn));
+            Roll(from, -distance, 28, 104 - distance);
+            Roll(f, 104 - distance, 132 - distance, distance);
+            if (distance > 2 && distance < 102)
+                g.FillRectangle(Brush(Cyan, 76), 34, 131 - distance, 172, 1);
+        }
+        else if (f.Mode == Screen.NoSignal)
+        {
+            Static(f);
+            Text(f.Foot, 116, 1, accent);
+        }
         else
         {
-            Text(f.Head, 34, 2, accent);
-            Text(f.Big, 54, f.Big?.Length > 5 ? 4 : 5, accent == Amber ? 0xffe3b0 : accent == Mint ? 0xf0fff8 : White);
-            Box(Brush(accent, 36), 40, 97, 160, 11, 2, 5);
-            Box(Brush(accent), 40, 97, 160, 11, 2, 1.2f);
-            int on = (int)Math.Round(f.Fraction * Math.Min(1, landed * 1.5) * 26);
-            for (int i = 0; i < 26; i++)
-                g.FillRectangle(Brush(i < on ? accent : 0x0f2a3a), 42 + 6*i, 99, 5, 7);
+            Content(f, accent, landed);
             if (f.Mode == Screen.Watch) Box(Brush(Amber, f.Blink ? 70 : 230), 30, 26, 180, 108, 11, 2);
             if (f.Mode == Screen.Landed)
             {
@@ -189,7 +196,6 @@ internal sealed partial class Renderer : IDisposable
                     Box(Brush(White, (int)(96 * Math.Pow(Math.Sin(3*Math.PI*landed), 6))), 28, 24, 184, 112, 13);
             }
         }
-        Text(f.Foot, 116, 1, accent);
         if (!string.IsNullOrEmpty(f.Badge))
         {
             Box(Brush(0xff5a5f), 182, 25, 23, 10, 4);
@@ -206,6 +212,32 @@ internal sealed partial class Renderer : IDisposable
         g.FillPolygon(Brush(White, 11), new[] { new Point(38,28), new Point(139,28), new Point(93,67), new Point(34,67) });
         g.ResetClip();
         g.Flush();
+    }
+
+    private void Roll(Frame f, float offset, float top, float height)
+    {
+        if (height <= 0) return;
+        var state = g.Save();
+        g.SetClip(new RectangleF(30, top, 180, height), CombineMode.Intersect);
+        g.TranslateTransform(0, offset);
+        Content(f, Cyan, 1);
+        g.Restore(state);
+    }
+
+    private void Content(Frame f, int accent, double landed)
+    {
+        if (f.Act != 0) Expression(f.Act, f.Age);
+        else
+        {
+            Text(f.Head, 34, 2, accent);
+            Text(f.Big, 54, f.Big?.Length > 5 ? 4 : 5, accent == Amber ? 0xffe3b0 : accent == Mint ? 0xf0fff8 : White);
+        }
+        Box(Brush(accent, 36), 40, 97, 160, 11, 2, 5);
+        Box(Brush(accent), 40, 97, 160, 11, 2, 1.2f);
+        int on = (int)Math.Round(f.Fraction * Math.Min(1, landed * 1.5) * 26);
+        for (int i = 0; i < 26; i++)
+            g.FillRectangle(Brush(i < on ? accent : 0x0f2a3a), 42 + 6*i, 99, 5, 7);
+        Text(f.Foot, 116, 1, accent);
     }
 
     private void Static(Frame f)

@@ -39,10 +39,10 @@ internal sealed partial class TvWindow
         return Pick("내 사용량 변화 없음", "YOUR USAGE UNCHANGED");
     }
 
-    private Frame Compose(DateTimeOffset now, long elapsed)
+    private Frame Compose(DateTimeOffset now, long elapsed, int page)
     {
         var data = brain.GlobalData;
-        var mode = page switch { 1 or 3 => Screen.OnAir, 2 => Screen.Forecast, _ => brain.Mode };
+        var mode = page switch { 1 or 3 or 4 => Screen.OnAir, 2 => Screen.Forecast, _ => brain.Mode };
         if (mode == Screen.NoSignal && current != null) mode = Screen.OnAir;
         if (mode == Screen.NoSignal && data.Probability24 != null) mode = Screen.Forecast;
         var f = new Frame

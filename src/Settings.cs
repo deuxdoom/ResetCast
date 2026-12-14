@@ -23,6 +23,8 @@ internal sealed class Settings
             Config["Size"] = "100";
             Config["TopMost"] = "true";
             Config["PetMode"] = "false";
+            Config["ChannelSeconds"] = "15";
+            Config["IdlePlay"] = "true";
             Config["Sound"] = "true";
             Config["WindowsNotifications"] = "true";
             Config["ForecastAlerts"] = "true";

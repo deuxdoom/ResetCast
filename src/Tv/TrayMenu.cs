@@ -41,6 +41,7 @@ internal sealed partial class TvWindow
         Item(menu, Pick("펫 모드", "Pet mode"), () =>
         {
             page = 0;
+            cycle.Reset();
             petMode = !petMode;
             if (!petMode) renderer?.ReleasePet();
             Store("PetMode", petMode);
@@ -59,6 +60,19 @@ internal sealed partial class TvWindow
         alerts.MenuItems.Add("-");
         Item(alerts, Pick("예고음 듣기", "Preview watch sound"), () => Chime.Play(false));
         Item(alerts, Pick("확정음 듣기", "Preview reset sound"), () => Chime.Play(true));
+
+        var channels = menu.MenuItems.Add(Pick("자동 채널 전환", "Channel rotation"));
+        foreach (int seconds in new[] { 0, 10, 15, 30, 60 })
+            Item(channels, seconds == 0 ? Pick("끄기", "Off") : seconds + Pick("초", " seconds"), () =>
+            {
+                cycle.Reset();
+                page = 0;
+                Store("ChannelSeconds", cycle.Seconds = seconds);
+            }, () => cycle.Seconds == seconds);
+        Item(menu, Pick("가끔 딴짓하기", "Idle antics"),
+            () => Store("IdlePlay", cycle.Play = !cycle.Play), () => cycle.Play);
+        menu.Popup += delegate { menuOpen = true; Render(false); };
+        menu.Collapse += delegate { menuOpen = false; Render(false); };
 
         Item(menu, Pick("Windows 시작 시 실행", "Run at sign-in"), () => Startup(true), () => Startup(false));
         menu.MenuItems.Add("-");
