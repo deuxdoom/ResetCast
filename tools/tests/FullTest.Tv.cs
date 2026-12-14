@@ -11,6 +11,7 @@ internal static partial class FullTest
     // 실제 위젯 코드로 같은 표본을 렌더링합니다. 네트워크·개인 계정·Windows 알림은 사용하지 않습니다.
     private static void Television(string preview, bool korean)
     {
+        InitialPlacement();
         var prior = CultureInfo.CurrentUICulture;
         try
         {
@@ -25,6 +26,29 @@ internal static partial class FullTest
             }
         }
         finally { CultureInfo.CurrentUICulture = prior; }
+    }
+
+    private static void InitialPlacement()
+    {
+        Require(TvWindow.InitialLocation(new Rectangle(0, 0, 3832, 2145), new Size(360, 300))
+            == new Point(3280, 1695), "first launch matches screenshot");
+        foreach (var area in new[] {
+            new Rectangle(0, 0, 3840, 2160), new Rectangle(0, 0, 3840, 2088),
+            new Rectangle(0, 0, 1920, 1032), new Rectangle(0, 0, 1872, 1080),
+            new Rectangle(48, 0, 1872, 1080), new Rectangle(0, 48, 1920, 1032),
+            new Rectangle(-1920, -160, 1920, 1080), new Rectangle(3840, 1520, 960, 640),
+            new Rectangle(0, 0, 800, 560), new Rectangle(0, 0, 1080, 1920) })
+        foreach (int dpi in new[] { 96, 120, 144, 168, 192, 240, 288, 384 })
+        foreach (int percent in new[] { 75, 100, 150 })
+        {
+            float ratio = TvWindow.FitScale(dpi, percent, area.Size);
+            var size = new Size((int)System.Math.Round(240 * ratio), (int)System.Math.Round(200 * ratio));
+            var bounds = new Rectangle(TvWindow.InitialLocation(area, size), size);
+            Require(area.Contains(bounds), "first launch outside work area");
+            Require(area.Right - bounds.Right == System.Math.Min(area.Width - size.Width, System.Math.Round(area.Width * .05))
+                && area.Bottom - bounds.Bottom == System.Math.Min(area.Height - size.Height, System.Math.Round(area.Height * .07)),
+                "taskbar and DPI margins");
+        }
     }
 
     private static void DrawSamples(string preview)

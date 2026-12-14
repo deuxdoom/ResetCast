@@ -66,7 +66,7 @@
 1. [최신 릴리스](https://github.com/deuxdoom/ResetCast/releases/latest)에서 `ResetCast.exe`를 내려받아, 본인이 쓰기 권한을 가진 개인 폴더에 둡니다. 처음 실행하면 실행 파일 옆에 `ResetCast.ini`가 생깁니다. 아직 릴리스가 없다면 [소스에서 빌드](#build)합니다.
 2. `Get-FileHash .\ResetCast.exe -Algorithm SHA256`의 결과를 같은 버전의 `SHA256SUMS.txt`와 비교합니다. 아직 코드 서명이 없어서 처음 실행할 때 SmartScreen 경고가 나올 수 있습니다.
 3. 실행하면 TV가 **ON AIR** 화면으로 시작하고 곧바로 전체 리셋 정보를 가져옵니다. 내 한도를 보려면 Codex CLI에 로그인해 둡니다. CLI가 없어도 전체 리셋 신호는 받을 수 있습니다.
-4. TV를 화면 구석으로 끌어다 놓습니다. 우클릭하면 크기, 효과음, 알림, **Windows 시작 시 실행**을 설정할 수 있습니다.
+4. TV는 처음에 주 화면 오른쪽 아래에 나타납니다. 원하는 곳으로 끌면 다음 실행에도 위치를 기억합니다. 우클릭하면 크기, 효과음, 알림, **Windows 시작 시 실행**을 설정할 수 있습니다.
 
 .NET 안내창이 뜨면 **다운로드 페이지 열기**를 선택하세요. [Microsoft 공식 페이지](https://dotnet.microsoft.com/ko-kr/download/dotnet-framework/net48)에서 **런타임**을 설치한 뒤 ResetCast를 다시 실행합니다. 이미 4.8 이상이 설치돼 있으면 Windows 업데이트와 복구 옵션을 확인하세요.
 

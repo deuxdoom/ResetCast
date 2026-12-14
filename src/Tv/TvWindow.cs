@@ -47,8 +47,8 @@ internal sealed partial class TvWindow : Form
         petMode = string.Equals(settings?.Config["PetMode"], "true", StringComparison.OrdinalIgnoreCase);
         cycle = new IdleCycle(settings?.Config);
         percent = settings?.Config["Size"] switch { "75" => 75, "150" => 150, _ => 100 };
-        var area = Monitor.PrimaryScreen.WorkingArea;
-        Location = new Point(area.Right - 260, area.Bottom - 220);
+        Size = new Size(240, 200);
+        Location = InitialLocation(Monitor.PrimaryScreen.WorkingArea, Size);
         notify = new Notify(icon, settings?.Config, Display, Open);
         brain = new Brain(settings, site.Now, notify.Show) { RequestRead = source.Refresh };
         ConfigureMenu();
@@ -81,10 +81,13 @@ internal sealed partial class TvWindow : Form
         base.OnShown(e);
     }
 
+    internal static float FitScale(int dpi, int percent, Size area) =>
+        Math.Min(dpi * percent / 9600f, Math.Min(area.Width / 240f, area.Height / 200f));
+
     private void SetScale(int dots)
     {
         dpi = dots > 0 ? dots : 96;
-        float ratio = dpi * percent / 9600f;
+        float ratio = FitScale(dpi, percent, Monitor.FromHandle(Handle).WorkingArea.Size);
         if (scale == ratio) return;
         var updated = new Renderer(ratio);
         renderer?.Dispose();
@@ -228,9 +231,11 @@ internal sealed partial class TvWindow : Form
     {
         base.WndProc(ref m);
         if (!live) return;
-        if (m.Msg == 0x2e0) // WM_DPICHANGED
+        // 배율, 해상도, 작업 표시줄 변경 시에만 위치를 다시 계산합니다.
+        if (m.Msg == 0x2e0 || m.Msg == 0x7e || m.Msg == 0x1a && m.WParam == (IntPtr)0x2f)
         {
-            SetScale((int)((long)m.WParam & 65535));
+            SetScale(m.Msg == 0x2e0 ? (int)((long)m.WParam & 65535) : Surface.GetDpiForWindow(Handle));
+            if (!dragging) Reposition(Monitor.FromHandle(Handle));
             Render(false);
         }
         if (m.Msg == 0x1e || m.Msg == 0x218 && m.WParam == (IntPtr)0x12)

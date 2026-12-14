@@ -66,7 +66,7 @@ A global reset announcement does not mean your own account has refilled yet. Res
 1. Download `ResetCast.exe` from the [latest release](https://github.com/deuxdoom/ResetCast/releases/latest) and put it in a writable folder you control. On first launch it creates `ResetCast.ini` beside the exe. No release yet? [Build it from source](#build).
 2. Compare `Get-FileHash .\ResetCast.exe -Algorithm SHA256` with `SHA256SUMS.txt` of the same version. Builds are not code-signed yet, so SmartScreen may warn on the first launch.
 3. Open it. The TV starts **ON AIR** and loads global reset data right away. Sign in to the Codex CLI to see your own limits. Global signals work without it.
-4. Drag the TV into a corner. Right-click for size, sounds, alerts and **Run at sign-in**.
+4. The TV first appears near the bottom right of your main screen. Drag it anywhere and it remembers the position next time. Right-click for size, sounds, alerts and **Run at sign-in**.
 
 If you see the .NET prompt, choose **Open download page**, install the **Runtime** from [Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) and reopen ResetCast. If you already have 4.8 or later, check Windows Update and repair options.
 

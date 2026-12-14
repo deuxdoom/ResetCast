@@ -12,7 +12,7 @@ internal sealed partial class TvWindow
 {
     private readonly ToolTip tip = new ToolTip { AutoPopDelay = 20000, InitialDelay = 350, ShowAlways = true };
     private Point anchor, origin;
-    private bool pressed, dragging;
+    private bool pressed, dragging, defaultCorner;
     private long clickAt, automatic;
     private int page;
     private bool Holding => hover || pressed || dragging || clickAt != 0 || menuOpen || choosing;
@@ -27,6 +27,11 @@ internal sealed partial class TvWindow
         }
     }
 
+    // 스크린샷의 가로 5%, 세로 7% 여백을 작업 영역에 적용합니다. 좌표는 이미 장치 픽셀입니다.
+    internal static Point InitialLocation(Rectangle area, Size widget) => new Point(
+        Math.Max(area.Left, area.Right - widget.Width - (int)Math.Round(area.Width * .05)),
+        Math.Max(area.Top, area.Bottom - widget.Height - (int)Math.Round(area.Height * .07)));
+
     private void Restore()
     {
         var state = settings?.State;
@@ -34,11 +39,20 @@ internal sealed partial class TvWindow
         foreach (var screen in Monitor.AllScreens)
             if (screen.DeviceName == state?["Display"]) monitor = screen;
         var area = monitor.WorkingArea;
-        var pos = new Point(area.Right - Width - 20, area.Bottom - Height - 20);
         if (int.TryParse(state?[monitor.DeviceName + ".X"], out int x) &&
             int.TryParse(state?[monitor.DeviceName + ".Y"], out int y))
-            pos = new Point(area.Left+x, area.Top+y);
-        MoveTo(pos, monitor);
+            MoveTo(new Point(area.Left + x, area.Top + y), monitor);
+        else
+        {
+            defaultCorner = true;
+            Location = InitialLocation(area, Size);
+        }
+    }
+
+    private void Reposition(Monitor monitor)
+    {
+        if (defaultCorner) Location = InitialLocation(monitor.WorkingArea, Size);
+        else MoveTo(Location, monitor);
     }
 
     private void MoveTo(Point target, Monitor monitor)
@@ -89,6 +103,7 @@ internal sealed partial class TvWindow
         if (!dragging)
         {
             dragging = true;
+            defaultCorner = false;
             tip.Active = false;
             clickAt = 0;
         }

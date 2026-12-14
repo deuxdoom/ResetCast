@@ -64,8 +64,8 @@ internal sealed partial class TvWindow
             {
                 percent = n;
                 SetScale(dpi);
-                MoveTo(Location, System.Windows.Forms.Screen.FromHandle(Handle));
-                Remember();
+                Reposition(Monitor.FromHandle(Handle));
+                if (!defaultCorner) Remember();
                 Store("Size", n);
             }, () => percent == n);
         Item(root, Pick("항상 위", "Always on top"),
