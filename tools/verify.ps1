@@ -23,7 +23,9 @@ try {
     if ($hash -ne (Get-FileHash -LiteralPath (Join-Path $tests 'ResetCast.exe')).Hash) {
         throw 'Scenario tests must use the same binary'
     }
-    & (Join-Path $tests 'ResetCast.Tests.exe')
+    $runner = Join-Path $tests 'ResetCast.Tests.exe'
+    if ($Extras) { & $runner }
+    else { & $runner --demo (Join-Path $Output 'ResetCast-Preview.html') }
     if ($LASTEXITCODE -ne 0) { throw 'Scenario checks failed' }
 
     $size = (Get-Item -LiteralPath $exe).Length

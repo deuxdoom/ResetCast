@@ -83,6 +83,8 @@ Windows, .NET SDK 8 이상, .NET Framework 4.8 Targeting Pack이 필요합니다
 
 검증 스크립트는 저장소의 샘플로 `--selftest`와 시나리오 검사를 실행합니다. 배포에는 exe 하나만 필요합니다. [보안과 저장 위치](SECURITY.md) · [출처](NOTICE) · [MIT 라이선스](LICENSE)
 
+기본판 검증 후 `bin\verified\ResetCast-Preview.html`을 열면 펫의 9가지 동작과 실제 알림음 두 종류를 오프라인으로 확인할 수 있습니다. 반복을 끄면 버튼을 누를 때 선택한 동작을 한 번 보여 줍니다.
+
 ## English
 
 ResetCast is a small Windows desktop TV for Codex usage limits. When a global reset lands, it rechecks your personal limits and shows which usage percentages actually dropped. A forecast or a countdown reaching zero never triggers a confirmed refill.
