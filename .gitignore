@@ -8,3 +8,6 @@ __pycache__/
 ResetCast.ini
 settings.ini
 state.ini
+*.ini.*.tmp
+log.txt
+log.old.txt

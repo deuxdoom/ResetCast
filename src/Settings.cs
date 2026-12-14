@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace ResetCast;
+
+internal sealed class Settings
+{
+    internal readonly bool Portable;
+    internal readonly IniFile Config;
+    internal readonly IniFile State;
+    internal readonly Log Log;
+
+    internal Settings() : this(AppDomain.CurrentDomain.BaseDirectory,
+                                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) { }
+
+    internal Settings(string exeDir, string roaming, string local)
+    {
+        string portableFile = Path.Combine(exeDir, "ResetCast.ini");
+        Portable = File.Exists(portableFile);
+        string dir = Portable ? exeDir : Path.Combine(local, "ResetCast");
+        Config = new IniFile(Portable ? portableFile : Path.Combine(roaming, "ResetCast", "settings.ini"));
+        State = new IniFile(Path.Combine(dir, "state.ini"));
+        Log = new Log(dir);
+    }
+}
+
+// 한 줄에 키 하나를 저장합니다. 기존 주석과 알 수 없는 키를 그대로 둡니다.
+internal sealed class IniFile
+{
+    private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
+    private readonly string path;
+    private readonly List<string> lines;
+    private bool dirty;
+
+    internal IniFile(string path)
+    {
+        this.path = path;
+        lines = File.Exists(path) ? new List<string>(File.ReadAllLines(path, Utf8)) : new List<string>();
+    }
+
+    private int Find(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key) || key != key.Trim() || key[0] is ';' or '#' ||
+            key.Contains("=") || key.Contains("\n") || key.Contains("\r"))
+            throw new ArgumentException(nameof(key));
+        for (int i = lines.Count - 1; i >= 0; i--)
+        {
+            int split = lines[i].IndexOf('=');
+            if (split > 0 && string.Equals(lines[i].Substring(0, split).Trim(), key, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+        return -1;
+    }
+
+    internal string this[string key]
+    {
+        get
+        {
+            lock (lines)
+            {
+                int i = Find(key);
+                return i < 0 ? null : lines[i].Substring(lines[i].IndexOf('=') + 1).Trim();
+            }
+        }
+        set
+        {
+            if (value == null || value.Contains("\r") || value.Contains("\n"))
+                throw new ArgumentException(nameof(value));
+            lock (lines)
+            {
+                int i = Find(key);
+                string line = key + "=" + value.Trim();
+                if (i < 0) lines.Add(line);
+                else if (lines[i] == line) return;
+                else lines[i] = line;
+                dirty = true;
+            }
+        }
+    }
+
+    internal void Save()
+    {
+        lock (lines)
+        {
+            if (!dirty) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            // 같은 볼륨에서 교체해야 저장 도중 종료돼도 이전 알림 상태가 보존됩니다.
+            string temp = path + "." + Path.GetRandomFileName() + ".tmp";
+            try
+            {
+                File.WriteAllLines(temp, lines, Utf8);
+                if (File.Exists(path)) File.Replace(temp, path, null);
+                else File.Move(temp, path);
+                dirty = false;
+            }
+            finally
+            {
+                if (File.Exists(temp)) File.Delete(temp);
+            }
+        }
+    }
+}
