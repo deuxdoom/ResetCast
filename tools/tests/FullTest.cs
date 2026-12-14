@@ -17,6 +17,9 @@ internal static partial class FullTest
         GlobalChecks();
         PersonalChecks();
         AlertChecks();
+#if EXTRAS
+        Extras();
+#endif
         RefillChecks();
         Television(args.Length == 2 && args[0] == "--preview" ? args[1] : null);
         if (args.Length == 2 && args[0] == "--pet") Pet(args[1]);

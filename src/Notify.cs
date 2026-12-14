@@ -19,6 +19,9 @@ internal sealed class Notify : IDisposable
     private readonly Func<Notice, string, bool> screen;
     private DateTimeOffset soundUntil;
     private bool landed;
+#if EXTRAS
+    private readonly Phone phone;
+#endif
 
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
@@ -26,6 +29,10 @@ internal sealed class Notify : IDisposable
     internal Notify(Icon icon, IniFile config, Func<Notice, string, bool> screen, Action open)
     {
         this.screen = screen;
+#if EXTRAS
+        if (string.Equals(config?["Ntfy"], "true", StringComparison.OrdinalIgnoreCase) &&
+            Phone.Valid(config["NtfyTopic"])) phone = new Phone(config["NtfyTopic"]);
+#endif
         Sound = config?.Enabled("Sound") ?? true;
         Windows = config?.Enabled("WindowsNotifications") ?? true;
         original = icon;
@@ -46,6 +53,9 @@ internal sealed class Notify : IDisposable
     internal bool Show(Notice type, string message)
     {
         bool visible = screen(type, message);
+#if EXTRAS
+        phone?.Publish(type, message);
+#endif
         bool chime = Sound && type is Notice.Landed or Notice.Away or Notice.Watch or Notice.Change;
         if (!Windows)
         {
@@ -100,6 +110,9 @@ internal sealed class Notify : IDisposable
 
     public void Dispose()
     {
+#if EXTRAS
+        phone?.Dispose();
+#endif
         tray.Dispose();
         dotted?.Dispose();
     }

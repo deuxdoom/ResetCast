@@ -20,7 +20,9 @@ jobs:
           persist-credentials: false
       - name: Build, test and hash
         shell: pwsh
-        run: ./tools/verify.ps1
+        run: |
+          ./tools/verify.ps1
+          ./tools/verify.ps1 -Extras
       - uses: actions/upload-artifact@v4
         with:
           name: ResetCast-Windows
@@ -44,8 +46,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          foreach ($line in Get-Content release/SHA256SUMS.txt) {
+          foreach ($line in Get-Content release/SHA256SUMS*.txt) {
             $expected, $file = $line -split '  ', 2
             if ((Get-FileHash -LiteralPath (Join-Path release $file)).Hash -ne $expected) { throw 'Checksum mismatch' }
           }
-          gh release create "$env:GITHUB_REF_NAME" --repo "$env:GITHUB_REPOSITORY" --verify-tag --draft --generate-notes release/ResetCast.exe release/ResetCast-Pet.zip release/SHA256SUMS.txt
+          $assets = (Get-ChildItem release -File).FullName
+          gh release create "$env:GITHUB_REF_NAME" --repo "$env:GITHUB_REPOSITORY" --verify-tag --draft --generate-notes $assets

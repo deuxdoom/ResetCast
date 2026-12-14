@@ -12,6 +12,9 @@ internal sealed class PersonalSource : IDisposable
     private readonly object gate = new object();
     private readonly Settings settings;
     private readonly bool keepAlive;
+#if EXTRAS
+    private readonly Wham fallback;
+#endif
     private readonly Func<DateTimeOffset> clock;
     private bool running, refresh = true;
     private volatile bool stopped;
@@ -26,6 +29,10 @@ internal sealed class PersonalSource : IDisposable
     {
         this.settings = settings;
         this.clock = clock;
+#if EXTRAS
+        if (string.Equals(settings?.Config["WhamFallback"], "true", StringComparison.OrdinalIgnoreCase))
+            fallback = new Wham();
+#endif
         string option = settings?.Config["CodexKeepAlive"];
         keepAlive = option == "1" || string.Equals(option, "true", StringComparison.OrdinalIgnoreCase);
     }
@@ -83,6 +90,13 @@ internal sealed class PersonalSource : IDisposable
             {
                 requested = clock();
                 Read();
+#if EXTRAS
+                if (!stopped && Status != PersonalStatus.Ready && fallback?.Read() is PersonalState recovered)
+                {
+                    Current = recovered;
+                    Status = PersonalStatus.Ready;
+                }
+#endif
             }
             else
             {
@@ -155,6 +169,9 @@ internal sealed class PersonalSource : IDisposable
 
     public void Dispose()
     {
+#if EXTRAS
+        fallback?.Dispose();
+#endif
         lock (gate)
         {
             stopped = true;

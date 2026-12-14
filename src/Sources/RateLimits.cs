@@ -5,13 +5,13 @@ namespace ResetCast.Sources;
 
 internal static class RateLimits
 {
-    private static int Integer(object value, int max)
+    internal static int Integer(object value, int max)
     {
         if (value is double n && n >= 0 && n <= max && Math.Truncate(n) == n) return (int)n;
         throw new FormatException();
     }
 
-    private static DateTimeOffset? Unix(object value)
+    internal static DateTimeOffset? Unix(object value)
     {
         if (value == null) return null;
         if (value is double n && n >= -62135596800 && n <= 253402300799 && Math.Truncate(n) == n)
