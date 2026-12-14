@@ -10,7 +10,7 @@ using System.Threading;
 namespace ResetCast;
 
 // 같은 사이트의 모든 경로가 이 인스턴스의 대기 시간을 공유합니다.
-internal sealed class Http
+internal sealed class Http : IDisposable
 {
     private const int TimeoutMs = 10000;
     private static readonly RequestCachePolicy NoCache = new RequestCachePolicy(RequestCacheLevel.NoCacheNoStore);
@@ -21,7 +21,8 @@ internal sealed class Http
     private readonly HttpTiming timing = new HttpTiming();
     private readonly Stopwatch elapsed = new Stopwatch();
     private readonly TimeSpan minimum;
-    private bool busy;
+    private HttpWebRequest active;
+    private bool stopped;
     private TimeSpan delay;
 
     static Http()
@@ -57,10 +58,17 @@ internal sealed class Http
         var uri = new Uri(origin, path);
         if (uri.Scheme != origin.Scheme || uri.Host != origin.Host || uri.Port != origin.Port)
             throw new ArgumentException(nameof(path));
+        HttpWebRequest request;
         lock (timing)
         {
-            if (busy || elapsed.Elapsed < delay) return null;
-            busy = true;
+            if (stopped || active != null || elapsed.Elapsed < delay) return null;
+            request = WebRequest.CreateHttp(uri);
+            request.UserAgent = Agent;
+            request.CachePolicy = NoCache;
+            request.AllowAutoRedirect = false;
+            request.AutomaticDecompression = DecompressionMethods.GZip;
+            request.Timeout = request.ReadWriteTimeout = TimeoutMs;
+            active = request;
             StatusCode = 0;
             PublishedCheckedAt = null;
             delay = minimum;
@@ -68,12 +76,6 @@ internal sealed class Http
         }
         try
         {
-            var request = WebRequest.CreateHttp(uri);
-            request.UserAgent = Agent;
-            request.CachePolicy = NoCache;
-            request.AllowAutoRedirect = false;
-            request.AutomaticDecompression = DecompressionMethods.GZip;
-            request.Timeout = request.ReadWriteTimeout = TimeoutMs;
             // 느린 응답이 조금씩 도착해도 읽기 전체에 제한 시간을 적용합니다.
             using var timeout = new Timer(r => ((HttpWebRequest)r).Abort(), request, TimeoutMs, Timeout.Infinite);
             DateTimeOffset start = DateTimeOffset.UtcNow;
@@ -99,8 +101,20 @@ internal sealed class Http
         }
         finally
         {
-            lock (timing) busy = false;
+            lock (timing) active = null;
         }
+    }
+
+    public void Dispose()
+    {
+        HttpWebRequest request;
+        lock (timing)
+        {
+            if (stopped) return;
+            stopped = true;
+            request = active;
+        }
+        request?.Abort();
     }
 
     private static HttpWebResponse Open(HttpWebRequest request)

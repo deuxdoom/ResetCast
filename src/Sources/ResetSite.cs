@@ -11,9 +11,8 @@ internal sealed class ResetSite : IDisposable
     private readonly ResetSchedule schedule = new ResetSchedule();
     private readonly Stopwatch clock = new Stopwatch();
     private readonly Settings settings;
-    private readonly Timer timer;
     private readonly object gate = new object();
-    private bool stopped;
+    private volatile bool stopped;
     private volatile GlobalState current = new GlobalState();
 
     internal GlobalState Current => current;
@@ -22,11 +21,7 @@ internal sealed class ResetSite : IDisposable
     // 작업 스레드에서 전달합니다. 실패하면 이전 Current는 유지하고 null을 보냅니다.
     internal event Action<ResetFeed, GlobalState> Updated;
 
-    internal ResetSite(Settings settings)
-    {
-        this.settings = settings;
-        timer = new Timer(Tick, null, Timeout.Infinite, Timeout.Infinite);
-    }
+    internal ResetSite(Settings settings) => this.settings = settings;
 
     internal void Start()
     {
@@ -34,7 +29,7 @@ internal sealed class ResetSite : IDisposable
         {
             if (stopped || clock.IsRunning) return;
             clock.Start();
-            timer.Change(0, Timeout.Infinite);
+            new Thread(Run) { IsBackground = true, Name = "ResetCast" }.Start();
         }
     }
 
@@ -45,38 +40,45 @@ internal sealed class ResetSite : IDisposable
         return wait > retry ? wait : retry;
     }
 
-    private void Tick(object unused)
+    // 긴 유휴 간격마다 스레드 풀 작업자를 새로 만들지 않고 다음 기한까지 잠듭니다.
+    private void Run()
     {
-        lock (gate) if (stopped) return;
-        if (Delay(out var feed) == TimeSpan.Zero)
+        while (!stopped)
         {
-            var start = clock.Elapsed;
-            string id = current.AlertId;
-            string body = http.Get(Paths[(int)feed]);
-            GlobalState update = null;
-            if (body == null)
-                settings?.Log.Write(StatusCode == 0 ? LogEvent.NetworkError : LogEvent.HttpError, StatusCode);
-            else
+            var wait = Delay(out var feed);
+            if (wait > TimeSpan.Zero)
             {
-                try
-                {
-                    var json = J.Parse(body);
-                    update = ResetParser.Apply(current, feed, json, Now, http.PublishedCheckedAt);
-                    current = update;
-                    settings?.Log.CaptureWatch(settings.State, feed, json, body);
-                }
-                catch (FormatException) { settings?.Log.Write(LogEvent.InvalidResponse); }
+                int ms = (int)Math.Min(int.MaxValue, Math.Ceiling(wait.TotalMilliseconds));
+                lock (gate)
+                    if (!stopped) Monitor.Wait(gate, ms);
+                continue;
             }
-            schedule.Sent(feed, start, id != current.AlertId);
-            Updated?.Invoke(feed, update);
+            Poll(feed);
         }
-        // 완료 후에만 다음 작업을 예약해 느린 네트워크에서도 요청이 겹치지 않습니다.
-        lock (gate)
+    }
+
+    private void Poll(ResetFeed feed)
+    {
+        var start = clock.Elapsed;
+        string id = current.AlertId;
+        string body = http.Get(Paths[(int)feed]);
+        if (stopped) return;
+        GlobalState update = null;
+        if (body == null)
+            settings?.Log.Write(StatusCode == 0 ? LogEvent.NetworkError : LogEvent.HttpError, StatusCode);
+        else
         {
-            if (stopped) return;
-            double ms = Math.Ceiling(Delay(out _).TotalMilliseconds);
-            timer.Change((int)Math.Min(int.MaxValue, ms), Timeout.Infinite);
+            try
+            {
+                var json = J.Parse(body);
+                update = ResetParser.Apply(current, feed, json, Now, http.PublishedCheckedAt);
+                current = update;
+                settings?.Log.CaptureWatch(settings.State, feed, json, body);
+            }
+            catch (FormatException) { settings?.Log.Write(LogEvent.InvalidResponse); }
         }
+        schedule.Sent(feed, start, id != current.AlertId);
+        Updated?.Invoke(feed, update);
     }
 
     public void Dispose()
@@ -84,8 +86,9 @@ internal sealed class ResetSite : IDisposable
         lock (gate)
         {
             stopped = true;
-            timer.Dispose();
+            Monitor.Pulse(gate);
             Updated = null;
         }
+        http.Dispose();
     }
 }
