@@ -38,6 +38,10 @@ internal sealed partial class TvWindow
             }, () => percent == n);
         Item(menu, Pick("항상 위", "Always on top"),
             () => Store("TopMost", TopMost = !TopMost), () => TopMost);
+#if EXTRAS
+        Item(menu, Pick("한글 화면 제목", "Korean TV titles"),
+            () => Store("KoreanScreen", renderer.Korean = !renderer.Korean), () => renderer.Korean);
+#endif
         Item(menu, Pick("효과음", "Sound"),
             () => Store("Sound", notify.Sound = !notify.Sound), () => notify.Sound);
         var alerts = menu.MenuItems.Add(Pick("알림 설정", "Notifications"));
@@ -49,6 +53,9 @@ internal sealed partial class TvWindow
         foreach (int n in new[] { 50, 70, 90 })
             Item(alerts, n + Pick("% 이상", "% or higher"),
                 () => Store("ForecastThreshold", brain.Threshold = n), () => brain.Threshold == n);
+        alerts.MenuItems.Add("-");
+        Item(alerts, Pick("예고음 듣기", "Preview watch sound"), () => Chime.Play(false));
+        Item(alerts, Pick("확정음 듣기", "Preview reset sound"), () => Chime.Play(true));
 
         Item(menu, Pick("Windows 시작 시 실행", "Run at sign-in"), () => Startup(true), () => Startup(false));
         menu.MenuItems.Add("-");
