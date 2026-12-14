@@ -51,3 +51,30 @@ internal sealed class AlertWindow
     internal string Label, TimeZone, TargetKind;
     internal DateTimeOffset? Start, End, Target;
 }
+
+internal sealed class PersonalState
+{
+    internal Window FiveHour, Weekly;
+    internal string ReachedType;
+    internal bool? OrdinaryUsageAllowed;
+    internal int? AvailableCount;
+    internal Credit[] Credits;
+}
+
+internal sealed class Window
+{
+    internal int UsedPercent;
+    internal DateTimeOffset? ResetsAt;
+
+    internal TimeSpan? Remaining(DateTimeOffset now)
+    {
+        if (ResetsAt == null) return null;
+        return ResetsAt > now ? ResetsAt.Value - now : TimeSpan.Zero;
+    }
+}
+
+internal sealed class Credit
+{
+    internal string Status;
+    internal DateTimeOffset? ExpiresAt;
+}

@@ -17,6 +17,7 @@ internal static partial class SelfTest
             Fixtures();
             Timing();
             GlobalChecks();
+            PersonalChecks();
             return 0;
         }
         catch (Exception error)
