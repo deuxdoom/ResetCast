@@ -51,19 +51,26 @@ internal static partial class FullTest
         }
     }
 
+    private static Frame[] Samples()
+    {
+        Frame Sample(Screen mode, string head, string big, string foot, double value, int global = Renderer.Cyan) =>
+            new Frame { Mode = mode, Head = head, Big = big, Foot = foot, Fraction = value, Global = global,
+                Five = mode == Screen.Refill ? Renderer.Mint : mode == Screen.OnAir ? 0 : Renderer.Cyan,
+                Week = mode == Screen.Landed ? Renderer.Mint : Renderer.Cyan };
+        return new[]
+        {
+            Sample(Screen.OnAir, "LOADING...", "27%", Voice.Pick("주간 리셋까지 5일 2시간", "WEEKLY RESET IN 5D 2H"), .27),
+            Sample(Screen.Forecast, "FORECAST 24H", "72%", Notify.Source, .72),
+            Sample(Screen.Watch, "! RESET WATCH", "02:14", Voice.Pick("예고 13:00-15:00", "WINDOW 13:00-15:00"), 0, Renderer.Amber),
+            Sample(Screen.Landed, "RESET LANDED!", "100%", Voice.Pick("주간 사용량 감소", "WEEKLY USAGE DOWN"), 1, Renderer.Mint),
+            Sample(Screen.Refill, "5H REFILLED", "100%", Voice.Pick("다음 리셋 18:42", "NEXT RESET 18:42"), 1),
+            new Frame { Mode = Screen.NoSignal, Head = "NO SIGNAL", Foot = Voice.Pick("데이터 대기 중", "WAITING FOR DATA") }
+        };
+    }
+
     private static void DrawSamples(string preview)
     {
-        Frame Sample(Screen mode, string head, string big, string foot, double value) =>
-            new Frame { Mode = mode, Head = head, Big = big, Foot = foot, Fraction = value };
-        Frame[] frames =
-        {
-            Sample(Screen.OnAir, "LOADING...", "27%", Voice.Pick("주간 리셋까지 5일 2시간", "WEEKLY RESET IN 5D 02H"), .27),
-            Sample(Screen.Forecast, "FORECAST 24H", "72%", Notify.Source, .72),
-            Sample(Screen.Watch, "! RESET WATCH", "02:14", Voice.Pick("예고 13:00-15:00", "WINDOW 13:00-15:00"), .55),
-            Sample(Screen.Landed, "RESET LANDED!", "100%", Voice.Pick("주간 사용량 감소", "WEEKLY USAGE DOWN"), 1),
-            Sample(Screen.Refill, "5H REFILLED", "100%", Voice.Pick("다음 리셋 18:42", "NEXT RESET 18:42"), 1),
-            Sample(Screen.NoSignal, "NO SIGNAL", null, Voice.Pick("데이터 대기 중", "WAITING FOR DATA"), 0)
-        };
+        var frames = Samples();
         foreach (float scale in new[] { .75f, 1, 1.5f, 2.25f })
         {
             using var tv = new Renderer(scale);

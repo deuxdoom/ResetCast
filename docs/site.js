@@ -7,8 +7,8 @@
       "24시간 안에 리셋될 확률입니다. 기본 설정에서는 70% 이상이 되면 리셋 주기마다 한 번 알립니다."],
     watch: ["! RESET WATCH", "A reset has been announced. The TV counts down to the announced window.",
       "리셋 예고가 나왔습니다. 예고된 시간대까지 남은 시간을 카운트다운합니다."],
-    landed: ["RESET LANDED!", "A global reset is confirmed by data. The footer then shows how much your usage dropped.",
-      "전체 리셋이 데이터로 확인됐습니다. 이어서 화면 아래쪽에 내 사용률이 얼마나 내려갔는지 표시합니다."],
+    landed: ["RESET LANDED!", "A global reset is confirmed by data. The footer shows which of your limits refilled.",
+      "전체 리셋이 데이터로 확인됐습니다. 이어서 화면 아래쪽에 어떤 한도가 충전됐는지 표시합니다."],
     refill: ["5H REFILLED", "Your own 5-hour or weekly usage has actually dropped.",
       "내 5시간 또는 주간 사용률이 실제로 내려간 것을 확인했습니다."],
     nosignal: ["NO SIGNAL", "Nothing to report yet. After a failed check, older values are marked with *.",
@@ -62,6 +62,7 @@
     "f5.p": "codex-reset.com에는 1분에 한 번을 넘지 않게 요청하고, 오류가 나면 간격을 늘리며, 화면에 출처를 표시합니다. 30분 동안 새 데이터를 받지 못했을 때만 OpenTheRank를 확인합니다.",
     "f6.t": "칩튠 알림과 조용한 대기",
     "f6.p": "예고와 확정에 각각 짧은 합성 효과음을 재생하고 Windows 알림도 보냅니다. TV는 가끔 꾸벅 졸거나 별을 따라 눈을 움직입니다. 대기 동작과 효과음, 알림을 따로 끌 수 있습니다.",
+    "c.strip": "잔여 한도 · 펫 모드 · 날씨가 표시된 탁상시계",
     "c.title": "화면 구석에서 방해하지 않습니다",
     "c.drag": "드래그", "c.click": "클릭", "c.dbl": "더블클릭", "c.right": "우클릭", "c.hover": "마우스 올리기",
     "c.drag.p": "원하는 위치로 옮깁니다. 화면 가장자리에 붙고, 모니터마다 위치를 기억합니다.",
@@ -71,7 +72,8 @@
     "c.hover.p": "마우스를 올려 두면 채널 전환이 잠시 멈춥니다. 펫 모드에서는 TV가 손을 흔듭니다.",
     "c.ini": "처음 실행하면 실행 파일 옆에 <code>ResetCast.ini</code>가 생깁니다. Windows 표시 언어에 따라 TV와 메뉴, 알림이 한국어 또는 영어로 표시됩니다.",
     "u.title": "새 버전도 TV로 알려 드립니다",
-    "u.lead": "실행 1분 뒤와 그 뒤 하루마다 GitHub에서 새 릴리스를 확인합니다. 새 버전이 있으면 TV 모양 창에 변경 사항을 보여 주며, 작업 중인 앱의 포커스는 가져가지 않습니다.",
+    "u.lead": "실행 1분 뒤부터 하루에 한 번 GitHub에서 새 버전을 확인합니다. 바로 확인하려면 TV를 우클릭하고 <b>ResetCast 정보 → 업데이트 확인</b>을 선택하세요.",
+    "u.example": "1.0.0에서 1.0.1로 업데이트하는 예시 화면입니다.",
     "u1.t": "받기",
     "u1.p": "지금 업데이트를 누르면 현재 파일 옆에 새 <code>ResetCast.exe</code>를 받습니다. 이 단계에서 창을 닫으면 업데이트가 취소됩니다.",
     "u2.t": "확인",
@@ -83,9 +85,9 @@
     "u.rule": "<b>내 선택:</b> 지금 업데이트를 누르기 전에는 아무것도 바뀌지 않습니다. 나중에를 누르면 다음 날 다시 알려 주고, <code>UpdateCheck=false</code>로 자동 확인을 끌 수 있습니다. GitHub에는 앱 이름과 버전만 보냅니다.",
     "i.title": "1분이면 시작할 수 있습니다",
     "i1.t": "내려받기",
-    "i1.p": "<a href=\"https://github.com/deuxdoom/ResetCast/releases\">릴리스</a>에서 <code>ResetCast.exe</code>를 내려받습니다. 아직 릴리스가 없다면 아래 방법으로 직접 빌드합니다.",
+    "i1.p": "<a href=\"https://github.com/deuxdoom/ResetCast/releases/latest\">최신 릴리스</a>에서 <code>ResetCast.exe</code>와 <code>SHA256SUMS.txt</code>를 내려받습니다.",
     "i2.t": "확인",
-    "i2.p": "<code>Get-FileHash .\\ResetCast.exe</code>의 결과를 <code>SHA256SUMS.txt</code>와 비교합니다. 아직 코드 서명이 없어서 처음 실행할 때 SmartScreen 경고가 나올 수 있습니다.",
+    "i2.p": "<code>Get-FileHash .\\ResetCast.exe -Algorithm SHA256</code>의 결과를 <code>SHA256SUMS.txt</code>와 비교합니다. 아직 코드 서명이 없어서 처음 실행할 때 SmartScreen 경고가 나올 수 있습니다.",
     "i3.t": "실행",
     "i3.p": "쓰기 가능한 폴더에서 실행합니다. 안내가 뜨면 <a href=\"https://dotnet.microsoft.com/ko-kr/download/dotnet-framework/net48\">.NET Framework 4.8 런타임</a>을 설치하고 다시 실행하세요. 내 한도는 <a href=\"https://developers.openai.com/codex/cli/\">Codex CLI</a>에 로그인하면 보입니다.",
     "b.t": "소스에서 빌드",
@@ -155,6 +157,8 @@
     lang = next;
     const ko = next === "ko";
     document.documentElement.lang = next;
+    for (const image of document.querySelectorAll("[data-shot]"))
+      image.src = "img/" + image.dataset.shot + (ko ? "-ko.png" : ".png");
     document.title = ko ? KO.title : englishTitle;
     nodes.forEach(n => { n.innerHTML = ko && KO[n.dataset.i18n] ? KO[n.dataset.i18n] : english.get(n); });
     labels.forEach(n => n.setAttribute("aria-label", ko ? KO[n.dataset.i18nLabel] : englishLabels.get(n)));

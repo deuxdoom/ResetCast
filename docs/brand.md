@@ -2,11 +2,17 @@
 
 ![brand sheet](../brand/brand-sheet.png)
 
-모든 에셋은 `tools/brand/gen_brand.py` 한 파일에서 생성합니다. 색상, 픽셀 폰트, 화살표 비트맵, TV 치수를 바꿀 때는 이 스크립트만 수정하고 다시 실행합니다.
+로고와 아이콘 원본은 `tools/brand/gen_brand.py`로 생성합니다. README와 웹사이트의 TV 화면은 Windows 앱과 같은 렌더러로 그립니다.
 
 ```bash
-python tools/brand/gen_brand.py          # SVG만 생성
-python tools/brand/gen_brand.py --png    # PNG 미리보기와 app.ico까지 생성 (Edge와 Pillow 필요)
+python -I -B tools/brand/gen_brand.py          # SVG만 생성
+python -I -B tools/brand/gen_brand.py --png    # PNG 미리보기와 app.ico까지 생성 (Edge와 Pillow 필요)
+```
+
+Windows에서 저장소 루트를 열고 다음 명령으로 한영 화면, 메뉴, 날씨 선택창, 업데이트 예시와 웹 체험용 파일을 갱신합니다. 실제 계정이나 서버 연결 없이 예시 데이터를 사용합니다.
+
+```powershell
+dotnet run --project tools/tests/ResetCast.Tests.csproj -c Release -- --screenshots .
 ```
 
 ## 1. 이름
@@ -15,8 +21,6 @@ python tools/brand/gen_brand.py --png    # PNG 미리보기와 app.ico까지 생
 
 - 의미: **Reset**에 **Broadcast**(방송)와 **Forecast**(예보)를 합친 이름입니다. "리셋 소식을 방송하고 예보하는 TV"라는 콘셉트를 이름만으로 전달합니다.
 - 표기 규칙: 문장에서는 `ResetCast`, 저장소와 패키지 ID는 `resetcast`, exe는 `ResetCast.exe`, 픽셀 워드마크는 `RESETCAST`로 표기합니다.
-- 중복 확인 (2026-12-14, GitHub 저장소 이름 검색): `ResetCast` 0건입니다.
-- 검토했던 다른 후보와 검색 결과: `RefillTV` 0건, `QuotaTV` 0건, `ResetChannel` 0건, `LimitTV` 0건, `QuotaCast` 2건(용도가 비슷한 저장소가 있어 제외), `TokenTV` 2건.
 - 이름에 "Codex", "OpenAI", "Tibo"를 넣지 않습니다. 상표 문제와 공식 앱으로 오인될 위험을 피하기 위해서입니다. 설명문에서는 "for Codex"처럼 대상을 밝히는 용도로만 사용합니다.
 
 ## 2. 콘셉트와 톤
@@ -63,7 +67,7 @@ python tools/brand/gen_brand.py --png    # PNG 미리보기와 app.ico까지 생
 - **CastPixel 5×7**: 화면 텍스트 전용 비트맵 폰트입니다. `gen_brand.py`의 `FONT` 테이블이 원본이며, 앱은 이 테이블을 C# 배열로 옮겨 그대로 그립니다. 그래서 폰트 파일을 포함하지 않아도 되고 exe 크기가 늘지 않습니다. 대문자 A~Z, 숫자, `% . : - ! ? / + < > ( ) ' *`를 지원합니다.
 - 글자 폭은 5칸, 자간은 1칸입니다. 배율은 머리글 2배, 큰 숫자 5배, 바닥글 1배입니다.
 - 메뉴와 토스트 알림에는 시스템 폰트(Segoe UI, 맑은 고딕)를 사용합니다.
-- 선택 사항: 화면에 한글을 표시해야 하면 OFL 라이선스의 [Galmuri](https://github.com/quiple/galmuri)에서 사용하는 글자만 빌드 시점에 비트맵으로 추출합니다.
+- TV와 업데이트 창의 한글은 [Galmuri](https://github.com/quiple/galmuri)에서 추출한 픽셀 글자를 사용합니다. 우클릭 메뉴에는 [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)를 사용합니다.
 
 ## 6. TV 위젯 규격
 
@@ -87,7 +91,9 @@ python tools/brand/gen_brand.py --png    # PNG 미리보기와 app.ico까지 생
 | 상태 | 머리글 예시 | 큰 숫자 | 진행 바 | 색 |
 |---|---|---|---|---|
 | ON AIR (기본) | `LOADING...` | 현재 창의 경과율 `27%` | 경과율 | Cyan |
-| FORECAST | `FORECAST 24H` | 24시간 확률 `62%` | 확률 | Cyan |
+| FORECAST | `FORECAST 24H` | 24시간 확률 `72%` | 확률 | Cyan |
+| 잔여 한도 | `5H LEFT` / `WEEKLY LEFT` | 잔여 한도 `68%` | 잔여율 | Cyan |
+| 탁상시계 | 날짜와 요일 | 현지 시각 `14:25` | 날씨와 기온 | Cyan, Mint |
 | WATCH | `! RESET WATCH` | 남은 시간 `02:14` | 예고 창의 경과율 | Amber, 테두리 깜빡임 |
 | LANDED | `RESET LANDED!` | `100%` | 가득 참 | Mint, 반짝임 |
 | REFILL | `5H REFILLED` / `WEEKLY REFILL` | `100%` | 가득 참 | Mint |
@@ -102,7 +108,8 @@ python tools/brand/gen_brand.py --png    # PNG 미리보기와 app.ico까지 생
 - `LOADING...`의 점은 1초 주기로 순환합니다.
 - LANDED: 화면을 3번 번쩍이고, 진행 바를 쓸어 채우고, TV가 살짝 튀어 오릅니다.
 - WATCH: 앰버색 테두리를 1Hz로 깜빡입니다.
-- 마우스를 올리면 1px 들썩입니다. 드래그하면 화면 가장자리에 달라붙습니다.
+- 마우스를 올리면 자동 전환이 멈추고 펫은 손을 흔듭니다. 드래그하면 화면 가장자리에 달라붙습니다.
+- 기본 채널 전환 간격은 15초입니다. 처음 시계가 표시되거나 날씨 지역을 고르면 5초 뒤 준비된 채널로 전환합니다. 시계의 콜론은 2초마다 한 번 깜빡입니다.
 - 애니메이션이 없을 때는 렌더링을 멈춥니다. 카운트다운은 분 단위로만 다시 그립니다.
 
 ## 7. 문구 (Voice)

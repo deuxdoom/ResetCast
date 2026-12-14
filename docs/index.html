@@ -48,7 +48,7 @@
       <h1 data-i18n="hero.title">Reset forecasts,<br>on air.</h1>
       <p class="lead" data-i18n="hero.lead">A tiny retro TV for your Windows desktop. It tells you when Codex usage limits reset, then checks that <em>your</em> limits actually came back.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/deuxdoom/ResetCast/releases" data-i18n="hero.download">Download for Windows</a>
+        <a class="btn primary" href="https://github.com/deuxdoom/ResetCast/releases/latest" data-i18n="hero.download">Download for Windows</a>
         <a class="btn" href="#preview" data-i18n="hero.demo">Try in browser</a>
       </div>
       <ul class="facts">
@@ -60,12 +60,12 @@
     </div>
     <figure class="stage" data-state="onair">
       <button type="button" class="tv" id="tv" aria-label="Show the next screen" data-i18n-label="tv.next">
-        <img src="img/tv-onair.svg" alt="" data-state="onair" class="on" width="240" height="200">
-        <img src="img/tv-forecast.svg" alt="" data-state="forecast" width="240" height="200">
-        <img src="img/tv-watch.svg" alt="" data-state="watch" width="240" height="200">
-        <img src="img/tv-landed.svg" alt="" data-state="landed" width="240" height="200">
-        <img src="img/tv-refill.svg" alt="" data-state="refill" width="240" height="200">
-        <img src="img/tv-nosignal.svg" alt="" data-state="nosignal" width="240" height="200">
+        <img src="img/tv-onair.png" data-shot="tv-onair" alt="" data-state="onair" class="on" width="240" height="200">
+        <img src="img/tv-forecast.png" data-shot="tv-forecast" alt="" data-state="forecast" width="240" height="200">
+        <img src="img/tv-watch.png" data-shot="tv-watch" alt="" data-state="watch" width="240" height="200">
+        <img src="img/tv-landed.png" data-shot="tv-landed" alt="" data-state="landed" width="240" height="200">
+        <img src="img/tv-refill.png" data-shot="tv-refill" alt="" data-state="refill" width="240" height="200">
+        <img src="img/tv-nosignal.png" data-shot="tv-nosignal" alt="" data-state="nosignal" width="240" height="200">
         <span class="flash" aria-hidden="true"></span>
       </button>
       <figcaption class="caption" aria-live="polite">
@@ -164,25 +164,25 @@
     </div>
     <ol class="steps">
       <li class="step forecast">
-        <img src="img/tv-forecast.svg" alt="FORECAST screen showing a 62% chance" width="240" height="200" loading="lazy">
+        <img src="img/tv-forecast.png" data-shot="tv-forecast" alt="FORECAST screen showing a 72% chance" width="240" height="200" loading="lazy">
         <span class="tag">01 FORECAST</span>
         <h3 data-i18n="s1.t">Odds, not promises</h3>
         <p data-i18n="s1.p">See the chance of a reset within 24 hours. By default you get one alert per reset cycle once it reaches 70%.</p>
       </li>
       <li class="step watch">
-        <img src="img/tv-watch.svg" alt="WATCH screen counting down 02:14" width="240" height="200" loading="lazy">
+        <img src="img/tv-watch.png" data-shot="tv-watch" alt="WATCH screen counting down 02:14" width="240" height="200" loading="lazy">
         <span class="tag">02 WATCH</span>
         <h3 data-i18n="s2.t">A heads-up, counted down</h3>
         <p data-i18n="s2.p">When a reset is announced, the screen turns amber and counts down to the announced window. It stands down once the window passes or the data goes stale.</p>
       </li>
       <li class="step landed">
-        <img src="img/tv-landed.svg" alt="LANDED screen showing 100%" width="240" height="200" loading="lazy">
+        <img src="img/tv-landed.png" data-shot="tv-landed" alt="LANDED screen showing 100%" width="240" height="200" loading="lazy">
         <span class="tag">03 LANDED</span>
         <h3 data-i18n="s3.t">Confirmed by data</h3>
         <p data-i18n="s3.p">The green flash and the landing chime follow only a reset the data reports as done, never the clock alone. Then it rereads your limits to show what dropped.</p>
       </li>
       <li class="step refill">
-        <img src="img/tv-refill.svg" alt="REFILL screen for the 5-hour window" width="240" height="200" loading="lazy">
+        <img src="img/tv-refill.png" data-shot="tv-refill" alt="REFILL screen for the 5-hour window" width="240" height="200" loading="lazy">
         <span class="tag">04 REFILL</span>
         <h3 data-i18n="s4.t">Your limits, verified</h3>
         <p data-i18n="s4.p">Twenty seconds after your 5-hour or weekly window resets, it rechecks usage through the local Codex CLI. REFILL appears only if usage really dropped. After 10 minutes without proof, it says unconfirmed.</p>
@@ -223,6 +223,10 @@
 </section>
 
 <section class="section cream" id="controls">
+  <figure class="wrap channel-strip">
+    <img src="img/channels.png" data-shot="channels" alt="" width="1440" height="400" loading="lazy">
+    <figcaption data-i18n="c.strip">Remaining limits · Pet mode · Desk clock with weather</figcaption>
+  </figure>
   <div class="wrap split">
     <div>
       <p class="kicker">CONTROLS</p>
@@ -258,11 +262,12 @@ UpdateCheck=true</code></pre>
     <div class="head">
       <p class="kicker">AUTO UPDATE</p>
       <h2 data-i18n="u.title">New versions come on air</h2>
-      <p data-i18n="u.lead">One minute after launch and once a day after that, ResetCast checks GitHub for a new release. A TV-style window shows what changed without taking focus from your work.</p>
+      <p data-i18n="u.lead">ResetCast checks GitHub a minute after launch and once a day after that. To check now, right-click the TV and choose <b>About ResetCast → Check for updates</b>.</p>
     </div>
     <figure class="shot">
       <img class="en-only" src="img/update.png" alt="Update window: a new version notice and the file swap in progress" width="1568" height="536" loading="lazy">
       <img class="ko-only" src="img/update-ko.png" alt="업데이트 창: 새 버전 안내와 파일 교체 진행 화면" width="1568" height="536" loading="lazy">
+      <figcaption data-i18n="u.example">Example update from 1.0.0 to 1.0.1</figcaption>
     </figure>
     <ol class="steps upd">
       <li class="step" style="--c:var(--phosphor)">
@@ -298,9 +303,9 @@ UpdateCheck=true</code></pre>
     </div>
     <ol class="install">
       <li><h3 data-i18n="i1.t">Download</h3>
-        <p data-i18n="i1.p">Get <code>ResetCast.exe</code> from <a href="https://github.com/deuxdoom/ResetCast/releases">Releases</a>. No release yet? Build it from source below.</p></li>
+        <p data-i18n="i1.p">Get <code>ResetCast.exe</code> and <code>SHA256SUMS.txt</code> from the <a href="https://github.com/deuxdoom/ResetCast/releases/latest">latest release</a>.</p></li>
       <li><h3 data-i18n="i2.t">Verify</h3>
-        <p data-i18n="i2.p">Compare <code>Get-FileHash .\ResetCast.exe</code> with <code>SHA256SUMS.txt</code>. Builds are not code-signed yet, so SmartScreen may ask once.</p></li>
+        <p data-i18n="i2.p">Compare <code>Get-FileHash .\ResetCast.exe -Algorithm SHA256</code> with <code>SHA256SUMS.txt</code>. Builds are not code-signed yet, so SmartScreen may ask once.</p></li>
       <li><h3 data-i18n="i3.t">Run</h3>
         <p data-i18n="i3.p">Run it from a writable folder. If prompted, install the <a href="https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48">.NET Framework 4.8 Runtime</a> and reopen ResetCast. Sign in to the <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> for personal limits.</p></li>
     </ol>

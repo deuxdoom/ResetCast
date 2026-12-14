@@ -8,7 +8,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_brand import OUT as BRAND, ROOT, STATES, mark, svg, tv, wordmark
+from gen_brand import OUT as BRAND, ROOT, mark, svg, wordmark
 
 DST = os.path.join(ROOT, "docs", "img")
 
@@ -21,8 +21,7 @@ def write(name, content):
 
 if __name__ == "__main__":
     os.makedirs(DST, exist_ok=True)
-    for state in STATES:
-        write(f"tv-{state}.svg", svg(240, 200, tv(state)))
+    # TV 예시는 앱 렌더러를 사용하는 테스트 도구의 --screenshots로 생성합니다.
     write("mark.svg", svg(256, 256, mark()))
     write("wordmark.svg", svg(330, 52, wordmark(6, 5, 6)))
     # Pages는 docs/ 밖의 파일을 제공하지 않으므로 아이콘과 소셜 카드를 복사합니다.

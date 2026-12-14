@@ -63,9 +63,9 @@ A global reset announcement does not mean your own account has refilled yet. Res
 
 **You need**　Windows 10 1903+ or 11 · .NET Framework 4.8 (built in) · [Codex CLI](https://developers.openai.com/codex/cli/) for personal limits
 
-1. Download `ResetCast.exe` from the [latest release](https://github.com/deuxdoom/ResetCast/releases/latest) and put it in a writable folder you control. On first launch it creates `ResetCast.ini` beside the exe. No release yet? [Build it from source](#build).
+1. Download **ResetCast.exe** from the [latest release](https://github.com/deuxdoom/ResetCast/releases/latest) and put it in a writable folder you control. On first launch it creates `ResetCast.ini` in the same folder.
 2. Compare `Get-FileHash .\ResetCast.exe -Algorithm SHA256` with `SHA256SUMS.txt` of the same version. Builds are not code-signed yet, so SmartScreen may warn on the first launch.
-3. Open it. The TV starts **ON AIR** and loads global reset data right away. Sign in to the Codex CLI to see your own limits. Global signals work without it.
+3. Open the app. You may see the desk clock while the TV loads reset data. Sign in to the Codex CLI to see your own limits. Global alerts work without it.
 4. The TV first appears near the bottom right of your main screen. Drag it anywhere and it remembers the position next time. Right-click for size, sounds, alerts and **Run at sign-in**.
 
 If you see the .NET prompt, choose **Open download page**, install the **Runtime** from [Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) and reopen ResetCast. If you already have 4.8 or later, check Windows Update and repair options.
@@ -128,6 +128,11 @@ For your personal limits, ResetCast checks again 20 seconds after each window's 
 
 Every 15 seconds the TV cycles through **elapsed time → 24-hour forecast → remaining limits → desk clock**. It skips unavailable channels. Hover or open a menu to pause. Reset alerts take priority.
 
+<p align="center">
+  <img src="docs/img/channels.png" width="840" alt="68% remaining for five hours and 47% for the week, a waving pet and the clock with date and temperature">
+  <br><sub>Remaining limits · Pet mode · Desk clock with weather</sub>
+</p>
+
 If the clock appears first or you choose a weather location, it switches to the next available channel after five seconds. **Keep clock on** leaves it on screen. The colon between hours and minutes blinks once every two seconds.
 
 | Action | Result |
@@ -139,6 +144,18 @@ If the clock appears first or you choose a weather location, it switches to the 
 | **Channel rotation** | Choose Off, 10, 15, 30 or 60 seconds. Toggle **Idle antics** independently. |
 | **Desk clock** | Choose **Keep clock on** to show your PC’s time, date and weekday or **Include in rotation** to cycle through it. Use **Choose city…** to add temperature and weather. |
 | **Notifications → Preview watch sound · Preview reset sound** | Play both chimes. No alert is sent and the alert history stays unchanged. |
+
+<details>
+<summary><b>See the menu and weather location picker</b></summary>
+
+Right-click the TV and open **Desk clock → Choose city…**. Search for a city, pick a result and confirm your selection.
+
+<p align="center">
+  <img src="brand/menu.png" width="210" alt="Right-click menu with Desk clock and About ResetCast">
+  <img src="brand/city.png" width="436" alt="Weather location picker with a search result for Seoul">
+</p>
+
+</details>
 
 <a id="settings"></a>
 
@@ -186,12 +203,16 @@ UpdateCheck=true
 
 ## 🔄 Updates
 
+Right-click the TV and choose **About ResetCast → Check for updates**. The same window shows your version and links to GitHub.
+
+<p align="center"><img src="brand/about.png" width="380" alt="About ResetCast showing the installed version, GitHub link and Check for updates button"></p>
+
 ResetCast checks GitHub for a new release one minute after launch and once a day after that. When one is out, a TV-style window shows the version and what changed. A notice from the automatic check does not take focus from the app you are using.
 
 <p align="center">
   <img src="brand/update.png" width="760" alt="Update window: a new version notice and the file swap in progress">
   <br>
-  <sub>Example notice for a new version (left) and an update in progress (right)</sub>
+  <sub>Example update notice and file replacement. Version 1.0.1 is shown for illustration.</sub>
 </p>
 
 **Update now** runs four steps, shown by the lights under the progress bar.
@@ -324,6 +345,8 @@ Include your Windows version, the ResetCast version and what the TV showed. Leav
 | Personal limits | The locally installed Codex CLI |
 | Landing chime | Adapts the last notes of [“Win Jingle”](https://opengameart.org/content/win-jingle) by Fupi (CC0) |
 | Korean pixel glyphs | A subset of [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1) |
+| Menu icons | [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft (MIT) |
+| Weather and cities | [Open-Meteo](https://open-meteo.com/) and [GeoNames](https://www.geonames.org/) |
 
 See [NOTICE](NOTICE) for details and [SECURITY.md](SECURITY.md) for data flow and storage.
 

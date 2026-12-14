@@ -39,6 +39,7 @@ internal static partial class FullTest
                 "PCM");
         }
         if (args.Length == 2 && args[0] == "--web-assets") WebAssets(args[1]);
+        if (args.Length == 2 && args[0] == "--screenshots") Screenshots(args[1]);
         Console.WriteLine("ResetCast scenarios passed");
     }
 

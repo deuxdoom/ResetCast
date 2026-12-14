@@ -63,9 +63,9 @@
 
 **준비물**　Windows 10 1903 이상 또는 Windows 11 · .NET Framework 4.8(Windows 기본 포함) · 개인 한도를 보려면 [Codex CLI](https://developers.openai.com/codex/cli/)
 
-1. [최신 릴리스](https://github.com/deuxdoom/ResetCast/releases/latest)에서 `ResetCast.exe`를 내려받아, 본인이 쓰기 권한을 가진 개인 폴더에 둡니다. 처음 실행하면 실행 파일 옆에 `ResetCast.ini`가 생깁니다. 아직 릴리스가 없다면 [소스에서 빌드](#build)합니다.
+1. [최신 릴리스](https://github.com/deuxdoom/ResetCast/releases/latest)에서 **ResetCast.exe**를 내려받아 쓰기 가능한 개인 폴더에 둡니다. 처음 실행하면 같은 폴더에 `ResetCast.ini`가 생깁니다.
 2. `Get-FileHash .\ResetCast.exe -Algorithm SHA256`의 결과를 같은 버전의 `SHA256SUMS.txt`와 비교합니다. 아직 코드 서명이 없어서 처음 실행할 때 SmartScreen 경고가 나올 수 있습니다.
-3. 실행하면 TV가 **ON AIR** 화면으로 시작하고 곧바로 전체 리셋 정보를 가져옵니다. 내 한도를 보려면 Codex CLI에 로그인해 둡니다. CLI가 없어도 전체 리셋 신호는 받을 수 있습니다.
+3. 실행 후 리셋 정보를 읽는 동안 탁상시계가 먼저 보일 수 있습니다. 내 한도도 보려면 Codex CLI에 로그인하세요. CLI가 없어도 전체 리셋 알림은 받을 수 있습니다.
 4. TV는 처음에 주 화면 오른쪽 아래에 나타납니다. 원하는 곳으로 끌면 다음 실행에도 위치를 기억합니다. 우클릭하면 크기, 효과음, 알림, **Windows 시작 시 실행**을 설정할 수 있습니다.
 
 .NET 안내창이 뜨면 **다운로드 페이지 열기**를 선택하세요. [Microsoft 공식 페이지](https://dotnet.microsoft.com/ko-kr/download/dotnet-framework/net48)에서 **런타임**을 설치한 뒤 ResetCast를 다시 실행합니다. 이미 4.8 이상이 설치돼 있으면 Windows 업데이트와 복구 옵션을 확인하세요.
@@ -128,6 +128,11 @@ flowchart LR
 
 기본적으로 **시간 경과 → 24시간 예보 → 잔여 한도 → 탁상시계** 순으로 15초마다 화면이 넘어갑니다. 데이터가 없는 채널은 건너뜁니다. 마우스를 올리거나 메뉴를 열면 순환이 멈추고 리셋 알림은 우선 표시됩니다.
 
+<p align="center">
+  <img src="docs/img/channels-ko.png" width="840" alt="5시간 한도 68%와 주간 한도 47%가 남은 화면, 손을 흔드는 펫, 날짜와 기온을 표시하는 시계">
+  <br><sub>잔여 한도 · 펫 모드 · 날씨가 표시된 탁상시계</sub>
+</p>
+
 처음 시계로 시작하거나 날씨 지역을 선택하면 5초 뒤 준비된 채널로 넘어갑니다. 시계 고정 모드에서는 그대로 시각을 표시합니다. 시와 분 사이의 콜론은 2초마다 한 번 깜빡입니다.
 
 | 조작 | 결과 |
@@ -139,6 +144,18 @@ flowchart LR
 | **자동 채널 전환** | 끄기, 10초, 15초, 30초, 60초 중 선택합니다. **가끔 딴짓하기**를 따로 켜거나 끌 수 있습니다. |
 | **탁상시계** | **시계 고정**으로 PC의 시각과 날짜, 요일을 계속 보거나 **채널에 포함**으로 함께 넘깁니다. **날씨 지역 선택…**에서 도시를 검색하면 기온과 날씨도 표시합니다. |
 | **알림 설정 → 예고음 듣기 · 확정음 듣기** | 두 효과음을 미리 들어 봅니다. 실제 알림은 발생하지 않으며 알림 이력도 바뀌지 않습니다. |
+
+<details>
+<summary><b>우클릭 메뉴와 날씨 지역 선택창 보기</b></summary>
+
+TV를 우클릭하고 **탁상시계 → 날씨 지역 선택…**을 엽니다. 도시를 검색하고 목록에서 원하는 지역을 고른 뒤 **선택**을 누르세요.
+
+<p align="center">
+  <img src="brand/menu-ko.png" width="212" alt="탁상시계와 ResetCast 정보가 있는 우클릭 메뉴">
+  <img src="brand/city-ko.png" width="436" alt="서울을 검색한 날씨 지역 선택창">
+</p>
+
+</details>
 
 <a id="settings"></a>
 
@@ -186,12 +203,16 @@ UpdateCheck=true
 
 ## 🔄 업데이트
 
+TV를 우클릭하고 **ResetCast 정보 → 업데이트 확인**을 선택하세요. 정보창에서 현재 버전을 확인하거나 GitHub 저장소를 열 수도 있습니다.
+
+<p align="center"><img src="brand/about-ko.png" width="380" alt="ResetCast 정보창의 버전, GitHub 링크와 업데이트 확인 버튼"></p>
+
 실행 1분 뒤와 그 뒤 하루마다 GitHub에서 새 릴리스를 확인합니다. 새 버전이 있으면 TV 모양 창에 버전과 변경 사항을 보여 줍니다. 자동 확인으로 나타난 창은 사용 중인 앱의 포커스를 가져가지 않습니다.
 
 <p align="center">
   <img src="brand/update-ko.png" width="760" alt="업데이트 창: 새 버전 안내와 파일 교체 진행 화면">
   <br>
-  <sub>새 버전 안내 예시(왼쪽)와 업데이트 진행 화면(오른쪽)</sub>
+  <sub>새 버전 안내와 파일 교체 예시입니다. 화면의 1.0.1은 설명용 버전입니다.</sub>
 </p>
 
 **지금 업데이트**를 누르면 네 단계를 거치며, 진행 막대 아래의 표시등으로 현재 단계를 보여 줍니다.
@@ -324,6 +345,8 @@ Windows 버전, ResetCast 버전, TV에 표시된 화면을 함께 알려 주시
 | 개인 한도 | 로컬에 설치된 Codex CLI |
 | 확정음 | Fupi의 [“Win Jingle”](https://opengameart.org/content/win-jingle)(CC0) 마지막 네 음을 편곡했습니다. |
 | 한글 픽셀 글자 | [Galmuri](https://github.com/quiple/galmuri)(SIL OFL 1.1)의 일부 글자 |
+| 메뉴 아이콘 | Microsoft [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)(MIT) |
+| 날씨와 도시 정보 | [Open-Meteo](https://open-meteo.com/)와 [GeoNames](https://www.geonames.org/) |
 
 자세한 내용은 [NOTICE](NOTICE)를, 데이터 흐름과 저장 위치는 [SECURITY.md](SECURITY.md)를 확인하세요.
 
