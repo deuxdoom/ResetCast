@@ -16,7 +16,10 @@ internal sealed partial class UpdateWindow
         { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
     private static readonly StringFormat Clip = new StringFormat(StringFormatFlags.NoWrap)
         { Trimming = StringTrimming.EllipsisCharacter };
-    private readonly Font font = new Font(Face, 9f), small = new Font(Face, 8.25f), bold = new Font(Face, 9f, FontStyle.Bold);
+    // 창 전체에 ScaleTransform을 적용하므로 글꼴에 화면 DPI를 한 번 더 곱하지 않습니다.
+    private readonly Font font = new Font(Face, 12, GraphicsUnit.Pixel),
+        small = new Font(Face, 11, GraphicsUnit.Pixel),
+        bold = new Font(Face, 12, FontStyle.Bold, GraphicsUnit.Pixel);
     private readonly SolidBrush fill = new SolidBrush(Color.Black);
     private readonly RectangleF[] hits = new RectangleF[3];
     private Graphics g;
@@ -100,10 +103,12 @@ internal sealed partial class UpdateWindow
             Pixel("RESETCAST", 97, 40, 3.5f, 0x5fe3ff, true);
             Pixel("V" + Release.Current.ToString(3), 98, 73, 1.5f, 0x45f0a2, false);
             g.DrawString(Pick("Codex 한도 리셋을 예보하는 작은 TV", "Your desktop TV for Codex reset forecasts"),
-                bold, Brush(0xf2f7ff), 35, 95);
-            g.DrawString(Pick("클릭으로 채널 전환 · 더블클릭으로 새로고침\n드래그로 이동 · 우클릭으로 설정",
-                "Click to switch channels · Double-click to refresh\nDrag to move · Right-click for options"),
-                font, Brush(0xb9c6d5), 35, 121);
+                bold, Brush(0xf2f7ff), new RectangleF(35, 95, W - 70, 22), Clip);
+            g.DrawString(Pick("클릭하면 채널 전환 · 더블클릭하면 새로고침",
+                "Click to switch channels · Double-click to refresh"),
+                font, Brush(0xb9c6d5), new RectangleF(35, 120, W - 70, 21), Clip);
+            g.DrawString(Pick("드래그로 이동 · 우클릭으로 설정", "Drag to move · Right-click for options"),
+                font, Brush(0xb9c6d5), new RectangleF(35, 140, W - 70, 21), Clip);
             g.FillRectangle(Brush(0x273e59), 36, 167, W - 72, 1);
             g.DrawString("© 2026 deuxdoom   ·   MIT", small, Brush(0x8fa3bd), 35, 179);
             Link("GitHub ↗", 178);

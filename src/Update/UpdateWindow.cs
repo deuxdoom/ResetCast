@@ -40,6 +40,7 @@ internal sealed partial class UpdateWindow : Form
         Text = "ResetCast " + Pick("업데이트", "Update");
         Icon = icon;
         FormBorderStyle = FormBorderStyle.None;
+        MaximizeBox = false;
         StartPosition = FormStartPosition.Manual;
     }
 
@@ -260,6 +261,8 @@ internal sealed partial class UpdateWindow : Form
 
     protected override void WndProc(ref Message m)
     {
+        // 직접 그린 창의 빈 곳은 드래그만 허용합니다. 제목 표시줄 더블클릭으로 최대화하지 않습니다.
+        if (m.Msg == 0xa3 && m.WParam == (IntPtr)2) return; // WM_NCLBUTTONDBLCLK, HTCAPTION
         base.WndProc(ref m);
         long l = (long)m.LParam;
         // 단추와 링크 밖을 끌면 창을 옮깁니다.

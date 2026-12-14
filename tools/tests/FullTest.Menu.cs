@@ -11,6 +11,9 @@ namespace ResetCast;
 
 internal static partial class FullTest
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr w, IntPtr l);
+
     private static void MenuChecks()
     {
         var app = typeof(TvWindow).Assembly;
@@ -42,18 +45,37 @@ internal static partial class FullTest
         using var info = new UpdateWindow(null, icon);
         var type = info.GetType();
         var hits = (RectangleF[])type.GetField("hits", flags).GetValue(info);
-        foreach (int n in new[] { 1, 2 })
+        foreach (int dpi in new[] { 96, 120, 144, 168, 192, 240, 288 })
         {
-            using var bitmap = new Bitmap(380 * n, 268 * n);
+            float n = dpi / 96f;
+            using var bitmap = new Bitmap((int)(380 * n), (int)(268 * n));
+            bitmap.SetResolution(dpi, dpi);
             using var g = Graphics.FromImage(bitmap);
             g.ScaleTransform(n, n);
             info.Set(5, -1);
             info.Draw(g);
             Require(!hits[0].IsEmpty && !hits[1].IsEmpty && !hits[2].IsEmpty &&
                 !hits[0].IntersectsWith(hits[1]) && hits[2].Bottom < hits[1].Top, "About actions");
+            Require(hits[2].Width < 80 && hits[2].Height < 22, "GitHub link scaled twice");
+            foreach (var field in new[] { "font", "small", "bold" })
+            {
+                var face = (Font)type.GetField(field, flags).GetValue(info);
+                Require(face.Unit == GraphicsUnit.Pixel && face.GetHeight(g) <= 20, "dialog text scale " + field);
+            }
             info.Set(0, -1);
             info.Draw(g);
             Require(hits[1].IsEmpty && hits[2].IsEmpty, "scan hides About actions");
+        }
+        var hwnd = info.Handle;
+        var original = info.Bounds;
+        var pt = new IntPtr((info.Top + 50) << 16 | ((info.Left + 50) & 65535));
+        var hit = SendMessage(hwnd, 0x84, IntPtr.Zero, pt); // WM_NCHITTEST
+        Require(hit == (IntPtr)2, "dialog remains draggable");
+        foreach (int phase in new[] { 5, 0, 2, 4 })
+        {
+            info.Set(phase, -1);
+            SendMessage(hwnd, 0xa3, hit, pt);
+            Require(info.WindowState == FormWindowState.Normal && info.Bounds == original, "dialog double click");
         }
         Require(Release.Repository == "https://github.com/deuxdoom/ResetCast", "GitHub project");
     }
