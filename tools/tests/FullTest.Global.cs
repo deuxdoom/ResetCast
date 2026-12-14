@@ -66,6 +66,7 @@ internal static partial class FullTest
                 "stale forecast");
         ScheduleChecks(false);
         ScheduleChecks(true);
+        NotificationDay();
     }
 
     private static void ScheduleChecks(bool hot)
@@ -74,7 +75,7 @@ internal static partial class FullTest
         var elapsed = TimeSpan.Zero;
         var last = TimeSpan.FromMinutes(-1);
         int pushes = 0, forecasts = 0, statuses = 0;
-        while (elapsed < TimeSpan.FromHours(1))
+        while (elapsed < TimeSpan.FromDays(1))
         {
             var delay = timer.Next(elapsed, hot, out var feed);
             if (delay > TimeSpan.Zero) { elapsed += delay; continue; }
@@ -86,9 +87,48 @@ internal static partial class FullTest
             last = elapsed;
         }
         int count = pushes + forecasts + statuses;
-        Require(pushes >= 23 && forecasts >= 3 && statuses >= 5 && count <= (hot ? 60 : 48), "request budget");
+        Require(pushes >= 23 * 24 && forecasts >= 3 * 24 && statuses >= 5 * 24 &&
+            count <= (hot ? 60 : 48) * 24, "24-hour request budget");
         timer.Sent(ResetFeed.Push, elapsed, true);
         Require(timer.Next(elapsed, hot, out var next).TotalSeconds == 60 && next == ResetFeed.Forecast,
                 "forecast priority");
+    }
+
+    // 전날 기록으로 시작해 한 번의 리셋, 두 번의 앱 재시작과 예보 기준 재진입을 재현합니다.
+    private static void NotificationDay()
+    {
+        var day = new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+        var state = new IniFile();
+        int forecasts = 0, landed = 0;
+        bool Show(Notice notice, string text)
+        {
+            if (notice == Notice.Forecast) forecasts++;
+            else if (notice == Notice.Landed) landed++;
+            else throw new InvalidDataException("unexpected daily notification: " + notice);
+            return true;
+        }
+        var brain = new Brain(state, null, day, Show);
+        var data = new GlobalState();
+        for (int minute = 0; minute < 1440; minute++)
+        {
+            var now = day.AddMinutes(minute);
+            if (minute is 360 or 1080)
+            {
+                brain = new Brain(state, null, now, Show);
+                data = new GlobalState();
+            }
+            bool first = minute < 720;
+            string id = first ? "prior" : "next";
+            string at = first ? "2026-12-13T12:00:00Z" : "2026-12-14T12:00:00Z";
+            var feed = minute % 10 == 1 ? ResetFeed.Forecast : ResetFeed.Push;
+            string body = feed == ResetFeed.Push ?
+                "{\"alert\":{\"id\":\"" + id + "\",\"kind\":\"reset\",\"at\":\"" + at + "\"}}" :
+                "{\"last_reset_at\":\"" + at + "\",\"probabilities\":{\"rounded_24h\":" +
+                    (minute % 20 == 1 ? "70" : "69") + "}}";
+            data = ResetParser.Apply(data, feed, J.Parse(body), now);
+            brain.Global(feed, data, now);
+            brain.Tick(now);
+        }
+        Require(forecasts == 2 && landed == 1, "two forecast cycles, one reset across restarts");
     }
 }

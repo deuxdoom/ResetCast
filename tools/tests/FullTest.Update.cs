@@ -19,8 +19,8 @@ internal static partial class FullTest
 
     private static string ReleaseJson(string tag, string flags = "false,\"prerelease\":false", string name = "ResetCast.exe",
                                       string digest = Digest,
-                                      string repo = "deuxdoom/ResetCast") =>
-        "{\"tag_name\":\"" + tag + "\",\"draft\":" + flags + ",\"body\":\"" + Notes + "\"," +
+                                      string repo = "deuxdoom/ResetCast", string notes = Notes) =>
+        "{\"tag_name\":\"" + tag + "\",\"draft\":" + flags + ",\"body\":\"" + notes + "\"," +
         "\"assets\":[{\"name\":\"SHA256SUMS.txt\",\"state\":\"uploaded\",\"size\":80}," +
         "{\"name\":\"" + name + "\",\"state\":\"uploaded\",\"size\":161280,\"digest\":\"" + digest + "\"," +
         "\"browser_download_url\":\"https://github.com/" + repo + "/releases/download/" + tag + "/ResetCast.exe\"}]}";
@@ -131,7 +131,15 @@ internal static partial class FullTest
                 File.WriteAllText(app, "replaced");
             }) && File.ReadAllText(app) == "old", "recheck after swap");
         }
-        finally { Directory.Delete(dir, true); }
+        finally
+        {
+            // 교체한 파일의 삭제가 늦게 끝나는 경우에만 잠시 기다립니다. 계속 실패하면 검사를 실패시킵니다.
+            for (int attempt = 0; Directory.Exists(dir); attempt++)
+            {
+                try { Directory.Delete(dir, true); break; }
+                catch (IOException) when (attempt < 5) { System.Threading.Thread.Sleep(100); }
+            }
+        }
 
         if (preview == null) return;
         var prior = CultureInfo.CurrentUICulture;
@@ -177,11 +185,9 @@ internal static partial class FullTest
         {
             foreach (string locale in new[] { "ko-KR", "en-US" })
             {
-                string json = "{\"tag_name\":\"v1.0.1\",\"draft\":false,\"prerelease\":false,\"body\":\"" +
-                    (locale == "ko-KR" ? ko : en) + "\",\"assets\":[" +
-                    "{\"name\":\"ResetCast.exe\",\"state\":\"uploaded\",\"size\":162304,\"digest\":\"" + Digest + "\"," +
-                    "\"browser_download_url\":\"https://github.com/deuxdoom/ResetCast/releases/download/v1.0.1/ResetCast.exe\"}]}";
-                var release = Release.Parse(json);
+                var current = Release.Current;
+                string tag = "v" + new Version(current.Major, current.Minor, current.Build + 1);
+                var release = Release.Parse(ReleaseJson(tag, notes: locale == "ko-KR" ? ko : en));
                 Require(release != null, "update image release");
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(locale);
                 using var sheet = new Bitmap(1568, 536, PixelFormat.Format32bppPArgb);
