@@ -14,12 +14,12 @@ internal sealed partial class TvWindow
     private int SelectChannel(DateTimeOffset now, long ms, ref double delay)
     {
         bool normal = brain.Mode is Screen.OnAir or Screen.Forecast;
-        if (clockMode == "fixed" && page == 0 && message == null && (normal || brain.Mode == Screen.NoSignal))
+        if (clockMode == "fixed" && page == 0 && !ShowingNotice && (normal || brain.Mode == Screen.NoSignal))
         {
             cycle.Reset();
             return IdleCycle.Clock;
         }
-        if (page != 0 || !normal || message != null || brain.ShortUnknown || brain.WeekUnknown)
+        if (page != 0 || !normal || ShowingNotice || brain.ShortUnknown || brain.WeekUnknown)
         {
             cycle.Reset();
             return page;
@@ -46,7 +46,7 @@ internal sealed partial class TvWindow
         {
             turn = -IdleCycle.TurnMs;
             petTurn = channel == IdleCycle.Pet || previous == IdleCycle.Pet;
-            if (channel > 0 && previous > 0 && frame.Badge == null && message == null &&
+            if (channel > 0 && previous > 0 && frame.Badge == null && !ShowingNotice &&
                 (!petTurn || petMode))
             {
                 outgoing = frame;
@@ -55,7 +55,7 @@ internal sealed partial class TvWindow
             dots = ms;
         }
         frame = Compose(now, ms, channel, ref delay);
-        if (frame.Badge != null || message != null || channel == 0) turn = -IdleCycle.TurnMs;
+        if (frame.Badge != null || ShowingNotice || channel == 0) turn = -IdleCycle.TurnMs;
         double progress = Math.Min(1, (ms - turn) / (double)IdleCycle.TurnMs);
         showingPet = channel == IdleCycle.Pet;
         if (showingPet && switched) petAt = ms + (progress < 1 ? IdleCycle.TurnMs : 0);

@@ -134,13 +134,4 @@ internal sealed partial class TvWindow
             });
         });
     }
-
-    private string WeatherInfo()
-    {
-        if (city == null || clockMode == "off") return "";
-        string result = "\n" + city.Label + " · Open-Meteo";
-        if (weather != null && weather.Fresh(DateTimeOffset.UtcNow))
-            result += "\n" + weather.Temperature + "°C · " + Condition(weather.Icon) + " · " + Local(weather.At);
-        return result;
-    }
 }

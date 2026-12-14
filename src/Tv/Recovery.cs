@@ -31,7 +31,6 @@ internal sealed partial class TvWindow
     {
         bool stale = data != null && data.Stale(feed, site.Now);
         errors[(int)feed] = data == null ? Error(code) : stale ? "!" : null;
-        if (data != null && !stale && feed != ResetFeed.Status) globalAt = site.Now;
     }
 
     private Frame Mark(Frame f, DateTimeOffset now)

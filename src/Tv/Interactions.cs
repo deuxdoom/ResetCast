@@ -2,21 +2,17 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using ResetCast.Sources;
-using static ResetCast.Voice;
 using Monitor = System.Windows.Forms.Screen;
 
 namespace ResetCast.Tv;
 
 internal sealed partial class TvWindow
 {
-    private readonly ToolTip tip = new ToolTip { AutoPopDelay = 20000, InitialDelay = 350, ShowAlways = true };
     private Point anchor, origin;
     private bool pressed, dragging, defaultCorner;
     private long clickAt, automatic;
     private int page;
     private bool Holding => hover || pressed || dragging || clickAt != 0 || menuOpen || choosing;
-    private DateTimeOffset? personalAt, globalAt;
 
     private void Save(IniFile file)
     {
@@ -104,7 +100,6 @@ internal sealed partial class TvWindow
         {
             dragging = true;
             defaultCorner = false;
-            tip.Active = false;
             clickAt = 0;
         }
         MoveTo(new Point(origin.X + dx, origin.Y + dy), Monitor.FromPoint(at));
@@ -122,7 +117,6 @@ internal sealed partial class TvWindow
             else if (Public(frame.Mode) && e.Y / scale is >= 110 and <= 130) Website();
             else clickAt = uptime.ElapsedMilliseconds + SystemInformation.DoubleClickTime;
             dragging = false;
-            tip.Active = true;
             Capture = false;
             if (choose) ChooseCity();
             Render(false);
@@ -132,11 +126,7 @@ internal sealed partial class TvWindow
 
     protected override void OnMouseCaptureChanged(EventArgs e)
     {
-        if (!Capture && pressed)
-        {
-            dragging = pressed = false;
-            tip.Active = true;
-        }
+        if (!Capture && pressed) dragging = pressed = false;
         base.OnMouseCaptureChanged(e);
     }
 
@@ -158,37 +148,5 @@ internal sealed partial class TvWindow
         source.Refresh();
         site.Resume();
         Render(true);
-    }
-
-    private string Details()
-    {
-        string Time(DateTimeOffset? at) => at?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "—";
-        string WindowLine(Window w, bool week)
-        {
-            if (w == null) return "";
-            string value = w.UsedPercent + Pick("% 사용", "% used");
-            var prior = week ? before?.Weekly : before?.FiveHour;
-            if (prior?.UsedPercent > w.UsedPercent) value = prior.UsedPercent + "% → " + value;
-            if (week ? brain.WeekUnknown : brain.ShortUnknown) value += Pick(" · 미확인", " · Unverified");
-            return Limit(week) + Pick(" 리셋 · ", " reset · ") + Time(w.ResetsAt) + "  (" + value + ")\n";
-        }
-        string details = status switch
-        {
-            PersonalStatus.NeedCli => Pick("Codex CLI 필요\n", "Codex CLI required\n"),
-            PersonalStatus.Failed => Pick("개인 한도 조회 실패\n", "Could not check your limits\n"),
-            PersonalStatus.Loading => Pick("개인 한도 확인 중…\n", "Checking your limits…\n"),
-            _ => ""
-        };
-        details += WindowLine(current?.FiveHour, false) + WindowLine(current?.Weekly, true);
-        if (current?.AvailableCount is int n) details += Pick("적립 리셋 · ", "Banked resets · ") + n + "\n";
-        var g = brain.GlobalData;
-        if (g.Watch(site.Now))
-            details += Pick("예고 · ", "Watch · ") + Time(g.Window?.Start) + " – " + Time(g.Window?.End ?? g.Window?.Target) + "\n";
-        if (message != null && site.Now < messageUntil) details += message + "\n";
-        if (site.Announcement is string report) details += "opentherank.com · " + report + "\n";
-        if (brain.Mode == Screen.Landed) details += Outcome() + "\n";
-        string provider = "Codex CLI";
-        if (current?.ViaWham == true) provider = "WHAM";
-        return details + provider + " · " + Time(personalAt) + "\n" + Notify.Source + " · " + Time(globalAt) + WeatherInfo();
     }
 }

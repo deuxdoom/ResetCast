@@ -16,7 +16,7 @@ internal sealed class Notify : IDisposable
     internal bool Sound { get; set; }
     internal bool Windows { get; set; }
     internal ContextMenuStrip Menu { set => tray.ContextMenuStrip = value; }
-    private readonly Func<Notice, string, bool> screen;
+    private readonly Func<Notice, bool> screen;
     private DateTimeOffset soundUntil;
     private bool landed;
     private readonly Phone phone;
@@ -24,7 +24,7 @@ internal sealed class Notify : IDisposable
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
 
-    internal Notify(Icon icon, IniFile config, Func<Notice, string, bool> screen, Action open)
+    internal Notify(Icon icon, IniFile config, Func<Notice, bool> screen, Action open)
     {
         this.screen = screen;
         if (string.Equals(config?["Ntfy"], "true", StringComparison.OrdinalIgnoreCase) &&
@@ -48,7 +48,7 @@ internal sealed class Notify : IDisposable
 
     internal bool Show(Notice type, string message)
     {
-        bool visible = screen(type, message);
+        bool visible = screen(type);
         bool forwarded = phone?.Publish(type, message) == true;
         bool chime = Sound && type is Notice.Landed or Notice.Away or Notice.Watch or Notice.Change;
         if (!Windows)

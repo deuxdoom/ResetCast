@@ -23,7 +23,7 @@
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="최신 릴리스"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="전체 다운로드 수"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="지원 플랫폼: Windows 10 1903 이상과 Windows 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~181%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 181KiB 단일 실행 파일">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~179%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 179KiB 단일 실행 파일">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT 라이선스"></a>
 </p>
 
@@ -78,14 +78,14 @@
 
 | 화면 | 의미 |
 | --- | --- |
-| **ON AIR** | 다음 개인 리셋까지 시간이 얼마나 지났는지 보여 줍니다. 실제 사용률은 마우스를 올려 확인합니다. |
+| **ON AIR** | 5시간 또는 주간 한도 주기에서 시간이 얼마나 지났는지 보여 줍니다. |
 | **FORECAST** | 24시간 안에 리셋될 확률입니다. 기본 설정에서는 70% 이상일 때 주기마다 한 번 알립니다. |
 | **WATCH** | 예고된 리셋 시간대까지 카운트다운합니다. 예고된 시각이 없으면 `--:--`로 표시합니다. |
 | **LANDED** | 전체 리셋이 확인됐습니다. 화면 아래쪽에 내 사용률 변화를 표시합니다. 클릭하면 닫힙니다. |
 | **REFILL** | 내 사용률이 실제로 내려갔습니다. 바가 가득 찬 것은 확인 과정이 끝났다는 뜻이며, 한도가 100% 남았다는 뜻은 아닙니다. |
 | **NO SIGNAL** | 보고할 데이터가 없습니다. `*`는 자료가 오래됐거나 최근 조회에 실패한 값을 뜻합니다. |
 
-LED 세 개는 왼쪽부터 전체 리셋 신호, 5시간 창, 주간 창을 나타냅니다. Windows 표시 언어가 한국어이면 TV 화면과 메뉴, 도움말, 알림이 한글로 표시되고, 다른 언어에서는 [영어 화면](brand/widget.png)으로 표시됩니다.
+LED 세 개는 왼쪽부터 전체 리셋 신호, 5시간 창, 주간 창을 나타냅니다. Windows 표시 언어가 한국어이면 TV 화면과 메뉴, 알림이 한글로 표시되고, 다른 언어에서는 [영어 화면](brand/widget.png)으로 표시됩니다.
 
 <a id="how-it-works"></a>
 
@@ -112,7 +112,7 @@ flowchart LR
 <details>
 <summary><b>특징</b>　하루 종일 켜 두어도 되는 이유</summary>
 
-- **약 181KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 179KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
 - **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켜지 않는 한, 인증은 Codex CLI가 담당합니다.

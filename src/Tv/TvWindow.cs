@@ -17,13 +17,15 @@ internal sealed partial class TvWindow : Form
     private readonly Notify notify;
     private readonly Timer timer = new Timer();
     private readonly Stopwatch uptime = Stopwatch.StartNew();
-    private DateTimeOffset decision, messageUntil;
+    private DateTimeOffset decision, noticeUntil;
     private long celebration = -2000;
     private long dots;
     private bool warmed;
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern bool K32EmptyWorkingSet(IntPtr process);
-    private string message, noticeLine;
+    private string noticeLine;
+    // 예보와 확정처럼 별도 문구가 없는 알림도 채널 전환보다 우선합니다.
+    private bool ShowingNotice => noticeUntil != default;
     private PersonalStatus status;
     private PersonalState current, before;
     private Renderer renderer;
@@ -105,7 +107,7 @@ internal sealed partial class TvWindow : Form
         Render(true);
     }
 
-    private bool Display(Notice type, string text)
+    private bool Display(Notice type)
     {
         var now = site.Now;
         page = 0;
@@ -118,7 +120,6 @@ internal sealed partial class TvWindow : Form
             celebration = uptime.ElapsedMilliseconds;
             status = PersonalStatus.Loading;
         }
-        message = text;
         noticeLine = type switch
         {
             Notice.Soon => Voice.Pick("예고 시간 임박", "WATCH STARTS SOON"),
@@ -129,7 +130,7 @@ internal sealed partial class TvWindow : Form
             Notice.Expire => Voice.Pick("적립 리셋 만료 임박", "CREDIT EXPIRES SOON"),
             _ => null
         };
-        messageUntil = now.AddMinutes(1);
+        noticeUntil = now.AddMinutes(1);
         return live && Visible && WindowState != FormWindowState.Minimized;
     }
 
@@ -161,7 +162,6 @@ internal sealed partial class TvWindow : Form
         {
             var fresh = result == PersonalStatus.Ready ? data : null;
             if (!brain.Personal(fresh, requested, site.Now)) return;
-            if (fresh != null) personalAt = site.Now;
             if (fresh != null || result == PersonalStatus.NeedCli) current = fresh;
             status = result;
         });
@@ -175,12 +175,16 @@ internal sealed partial class TvWindow : Form
         long elapsed = uptime.ElapsedMilliseconds;
         ChangePage(elapsed);
         if (changed || now >= decision) decision = brain.Tick(now);
-        if (now >= messageUntil) message = noticeLine = null;
         if (brain.Mode != Screen.Landed) before = null;
         double delay = (decision - now).TotalMilliseconds;
         if (clickAt > elapsed) delay = Math.Min(delay, clickAt - elapsed);
         if (page != 0 && !Holding) delay = Math.Min(delay, automatic - elapsed);
-        if (message != null) delay = Math.Min(delay, (messageUntil - now).TotalMilliseconds);
+        if (now < noticeUntil) delay = Math.Min(delay, (noticeUntil - now).TotalMilliseconds);
+        else if (ShowingNotice)
+        {
+            noticeUntil = default;
+            noticeLine = null;
+        }
         if (Visible && WindowState != FormWindowState.Minimized)
         {
             PaintChannel(now, elapsed, ref delay);
@@ -190,7 +194,6 @@ internal sealed partial class TvWindow : Form
                 Screen.Watch => Renderer.Amber, Screen.Landed or Screen.Refill => Renderer.Mint,
                 Screen.NoSignal => Renderer.Gray, _ => Renderer.Cyan
             });
-            if (changed) tip.SetToolTip(this, Details());
             if (frame.Mode != Screen.Clock)
                 delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
         }
@@ -264,7 +267,6 @@ internal sealed partial class TvWindow : Form
             updates.Dispose();
             StopWeather();
             notify.Dispose();
-            tip.Dispose();
             menu.Dispose();
             renderer?.Dispose();
         }
