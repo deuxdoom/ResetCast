@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Net.NetworkInformation;
 using System.Windows.Forms;
 using ResetCast.Sources;
 using Monitor = System.Windows.Forms.Screen;
@@ -69,6 +70,7 @@ internal sealed partial class TvWindow : Form
     {
         SetScale(Surface.GetDpiForWindow(Handle));
         live = true;
+        NetworkChange.NetworkAvailabilityChanged += NetworkChanged;
         Restore();
         uptime.Restart();
         Render(true);
@@ -140,7 +142,7 @@ internal sealed partial class TvWindow : Form
 
     private void Global(ResetFeed feed, GlobalState data) => Dispatch(() =>
     {
-        if (data != null) globalAt = site.Now;
+        Receive(feed, data, site.StatusCode);
         brain.Global(feed, data, site.Now);
     });
 
@@ -153,7 +155,7 @@ internal sealed partial class TvWindow : Form
             brain.Personal(fresh, requested, site.Now);
             if (status == PersonalStatus.Loading && announced != default &&
                 (requested == null || requested < announced)) return;
-            current = fresh;
+            if (fresh != null || result == PersonalStatus.NeedCli) current = fresh;
             status = result;
         });
     }
@@ -232,11 +234,10 @@ internal sealed partial class TvWindow : Form
             SetScale((int)((long)m.WParam & 65535));
             Render(false);
         }
-        if (m.Msg == 0x218 && m.WParam == (IntPtr)0x12)
+        if (m.Msg == 0x1e || m.Msg == 0x218 && m.WParam == (IntPtr)0x12)
         {
-            brain.Resume(site.Now);
-            site.Resume();
-            source.Refresh();
+            if (m.Msg == 0x218) brain.Resume(site.Now);
+            Recover(m.Msg == 0x1e);
             Render(true);
         }
     }
@@ -246,6 +247,7 @@ internal sealed partial class TvWindow : Form
         if (disposing && !IsDisposed)
         {
             live = false;
+            NetworkChange.NetworkAvailabilityChanged -= NetworkChanged;
             source.Updated -= Personal;
             site.Updated -= Global;
             timer.Dispose();

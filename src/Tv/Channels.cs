@@ -40,6 +40,8 @@ internal sealed partial class TvWindow
     {
         var data = brain.GlobalData;
         var mode = page switch { 1 or 3 => Screen.OnAir, 2 => Screen.Forecast, _ => brain.Mode };
+        if (mode == Screen.NoSignal && current != null) mode = Screen.OnAir;
+        if (mode == Screen.NoSignal && data.Probability24 != null) mode = Screen.Forecast;
         var f = new Frame
         {
             Mode = mode, Hover = hover, Blink = elapsed % 1000 >= 500,
@@ -58,7 +60,7 @@ internal sealed partial class TvWindow
             f.Foot = w == null ? status == PersonalStatus.NeedCli ? "CODEX CLI REQUIRED" : "NO LIMIT DATA" :
                 (current.FiveHour != null && current.Weekly != null ? "WEEK " + (100-current.Weekly.UsedPercent) + "% LEFT  " : "") +
                 (current.AvailableCount is int n ? "CREDITS " + n : "RESET " + Local(w.ResetsAt));
-            return f;
+            return Mark(f, now);
         }
         switch (mode)
         {
@@ -121,6 +123,6 @@ internal sealed partial class TvWindow
         else if (noticeLine != null && mode != Screen.Landed) f.Foot = noticeLine;
         else if (!Public(mode) && (brain.ShortUnknown || brain.WeekUnknown))
             f.Foot = (brain.ShortUnknown ? "5H" : "WEEKLY") + " RESET UNVERIFIED";
-        return f;
+        return Mark(f, now);
     }
 }

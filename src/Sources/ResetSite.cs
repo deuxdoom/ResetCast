@@ -13,7 +13,7 @@ internal sealed class ResetSite : IDisposable
     private readonly Settings settings;
     private readonly object gate = new object();
     private volatile bool stopped;
-    private bool wake;
+    private int pending;
     private volatile GlobalState current = new GlobalState();
 
     internal GlobalState Current => current;
@@ -36,11 +36,12 @@ internal sealed class ResetSite : IDisposable
 
     private TimeSpan Delay(out ResetFeed feed)
     {
-        if (wake)
+        if (pending != 0)
         {
-            feed = ResetFeed.Push;
+            feed = (pending & 1) != 0 ? ResetFeed.Push :
+                   (pending & 2) != 0 ? ResetFeed.Forecast : ResetFeed.Status;
             var waitForSite = http.RetryAfter;
-            if (waitForSite == TimeSpan.Zero) wake = false;
+            if (waitForSite == TimeSpan.Zero) pending &= ~(1 << (int)feed);
             return waitForSite;
         }
         var wait = schedule.Next(clock.Elapsed, current.Hot(Now), out feed);
@@ -48,11 +49,12 @@ internal sealed class ResetSite : IDisposable
         return wait > retry ? wait : retry;
     }
 
-    internal void Resume()
+    internal void Resume(bool all = false, bool clockChanged = false)
     {
         lock (gate)
         {
-            wake = true;
+            if (clockChanged) http.ClockChanged();
+            pending |= all ? 7 : 1;
             Monitor.Pulse(gate);
         }
     }

@@ -40,6 +40,7 @@ internal sealed class Http : IDisposable
     internal int StatusCode { get; private set; }
     internal string PublishedCheckedAt { get; private set; }
     internal TimeSpan? ClockOffset { get { lock (timing) return timing.ClockOffset; } }
+    internal void ClockChanged() { lock (timing) timing.ClockOffset = null; }
     internal TimeSpan RetryAfter
     {
         get
@@ -146,7 +147,7 @@ internal sealed class Http : IDisposable
 internal sealed class HttpTiming
 {
     private int backoff;
-    internal TimeSpan? ClockOffset { get; private set; }
+    internal TimeSpan? ClockOffset { get; set; }
 
     private static bool Date(string value, out DateTimeOffset date) =>
         DateTimeOffset.TryParseExact(value, "r", CultureInfo.InvariantCulture,
