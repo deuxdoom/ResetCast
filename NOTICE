@@ -9,7 +9,7 @@ Fallback announcement time provided by OpenTheRank
 https://opentherank.com/codex-reset/
 
 Personal rate limits are provided by the locally installed Codex CLI by default.
-The Extras build offers optional direct account reads and delivery via ntfy.sh.
+Direct account reads and delivery via ntfy.sh are optional and off by default.
 OpenAI software and third-party services are distributed separately.
 The MIT license covers the ResetCast code. It does not grant rights to
 third-party service data, service names or trademarks.
@@ -20,7 +20,7 @@ https://opengameart.org/content/win-jingle
 https://creativecommons.org/publicdomain/zero/1.0/
 
 The CastPixel glyphs and TV design are included in this repository.
-The Extras build embeds a modified bitmap subset of Galmuri9 2.40.3
+ResetCast embeds a modified bitmap subset of Galmuri9 2.40.3
 and the full SIL Open Font License 1.1 as the resource Galmuri.OFL.
 Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
 https://github.com/quiple/galmuri

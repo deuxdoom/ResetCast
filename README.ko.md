@@ -18,7 +18,7 @@
 
 <p align="center">
   <img alt="Windows 10 1903 이상과 Windows 11" src="https://img.shields.io/badge/Windows-10%201903%2B%20%7C%2011-4C8DDB">
-  <img alt="약 100KB 단일 exe" src="https://img.shields.io/badge/single%20exe-~100%20KB-13233B">
+  <img alt="약 120KiB 단일 exe" src="https://img.shields.io/badge/single%20exe-~120%20KiB-13233B">
   <img alt="외부 의존성 0개" src="https://img.shields.io/badge/dependencies-0-2E9E6A">
   <img alt="MIT 라이선스" src="https://img.shields.io/badge/license-MIT-F2642D">
 </p>
@@ -51,11 +51,11 @@ LED 세 개는 왼쪽부터 전체 리셋 신호, 5시간 창, 주간 창을 나
 
 ## 특징
 
-- **약 100KB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 120KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **전체와 개인 한도를 한 화면에.** 마우스를 올리면 창별로 정확한 현지 시각, 사용률, 마지막 확인 시각을 볼 수 있습니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
-- **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 기본판은 인증 정보를 읽지 않으며, 사용량이나 계정 정보를 외부 사이트에 보내지 않습니다.
+- **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켠 경우에만 앱이 인증 파일을 읽습니다.
 - **출처를 배려하는 조회.** codex-reset.com에는 1분에 한 번을 넘지 않게 요청합니다. `429`와 `5xx` 오류가 나면 간격을 늘리고 `Retry-After`를 따르며, 화면에 출처를 표시합니다.
 - **칩튠 알림.** 짧은 합성 효과음 두 가지와 Windows 알림을 제공하며, 각각 끌 수 있습니다.
 
@@ -63,7 +63,7 @@ LED 세 개는 왼쪽부터 전체 리셋 신호, 5시간 창, 주간 창을 나
 
 1. [릴리스](https://github.com/deuxdoom/ResetCast/releases)에서 `ResetCast.exe`를 내려받습니다. 아직 공개된 릴리스가 없다면 [소스에서 빌드](#소스에서-빌드)합니다.
 2. `Get-FileHash .\ResetCast.exe -Algorithm SHA256`의 결과를 같은 버전의 `SHA256SUMS.txt`와 비교합니다. 아직 코드 서명이 없어서 처음 실행할 때 SmartScreen 경고가 나올 수 있습니다.
-3. 원하는 폴더에 두고 실행합니다. 내 한도를 보려면 [Codex CLI](https://developers.openai.com/codex/cli/)에 로그인해 둡니다. CLI가 없어도 전체 리셋 신호는 받을 수 있습니다.
+3. 본인이 쓸 수 있는 개인 폴더에 두고 실행합니다. 내 한도를 보려면 [Codex CLI](https://developers.openai.com/codex/cli/)에 로그인해 둡니다. CLI가 없어도 전체 리셋 신호는 받을 수 있습니다.
 
 ## 조작
 
@@ -77,11 +77,12 @@ LED 세 개는 왼쪽부터 전체 리셋 신호, 5시간 창, 주간 창을 나
 
 ## 설정
 
-설정은 `%APPDATA%\ResetCast\settings.ini`에 저장됩니다. 파일을 수정하기 전에 앱을 먼저 종료하세요.
+처음 실행하면 실행 파일 옆에 `ResetCast.ini`가 생깁니다. 파일을 직접 수정하기 전에 앱을 종료하세요. Windows 표시 언어가 한국어이면 [TV 화면](brand/widget-ko.png)과 메뉴·도움말·알림이 한글로 표시됩니다. 다른 언어에서는 영어로 표시됩니다.
 
 ```ini
 Size=100
 TopMost=true
+PetMode=false
 Sound=true
 WindowsNotifications=true
 ForecastAlerts=true
@@ -92,15 +93,14 @@ CodexKeepAlive=false
 - `Size`에는 `75`, `100`, `150`을 지정할 수 있습니다.
 - `CodexPath`에는 신뢰할 수 있는 Codex CLI 실행 파일의 절대 경로를 지정할 수 있습니다.
 - 기본적으로 개인 한도 조회가 끝나면 CLI 자식 프로세스도 종료합니다. `CodexKeepAlive=true`로 설정하면 연결을 계속 유지합니다.
-- 실행 파일 옆에 빈 `ResetCast.ini`를 만들고 다시 실행하면 포터블 모드로 동작합니다. 이때 설정, 상태, 로그를 모두 그 폴더에 저장합니다.
+- `PetMode=true`로 펫 모드를 켤 수 있습니다. 알림 이력과 로그는 `%LOCALAPPDATA%\ResetCast`에 저장됩니다.
 
-## 확장판
+## 선택형 네트워크 기능
 
-`ResetCast-Extras.exe`도 단독으로 실행됩니다. 기본판과 설정을 공유하므로 둘 중 하나만 실행하세요. 확장판은 `SHA256SUMS-Extras.txt`로 확인합니다.
+실행 파일 하나에 다음 두 기능이 포함됩니다. 사용하려면 `ResetCast.ini`에서 켜세요.
 
 | 기능 | 사용법 |
 |---|---|
-| [한글 TV 제목](brand/widget-ko.png) | 한국어 Windows에서 기본으로 켜집니다. 우클릭 메뉴의 **한글 화면 제목** 또는 `KoreanScreen=true`로 바꿉니다. |
 | 개인 한도 보조 조회 | `WhamFallback=true`로 켭니다. CLI 조회에 실패했을 때만 로컬 인증 파일의 토큰으로 비공개 API를 조회합니다. |
 | 휴대폰 알림 | ntfy 앱에서 길고 무작위인 주제를 구독한 뒤, `Ntfy=true`와 `NtfyTopic=구독한주제`를 각각 한 줄에 적습니다. 주제는 영문, 숫자, `_`, `-`로 최대 64자입니다. |
 
@@ -108,26 +108,27 @@ CodexKeepAlive=false
 
 ## 데스크톱 펫
 
-[ResetCast 펫](brand/pets/resetcast)은 TV에 표정을 더한 캐릭터이며, 동작이 9가지입니다. `ResetCast-Pet.zip`을 풀고, 호환되는 클라이언트에서 `pet.json`과 투명 PNG 시트를 함께 사용합니다. 자세한 내용은 [공식 펫 안내](https://learn.chatgpt.com/docs/pets)를 참고하세요. 펫은 작업 상태에 반응하며, 실시간 한도 정보는 Windows 위젯이 담당합니다.
+TV를 우클릭하고 **펫 모드**를 켜면 대기 중에 펫이 나타납니다. 마우스를 올리면 손을 흔들고, 클릭하면 수치를 보여 줍니다. 알림이나 오류가 생기면 자동으로 정보 화면이 열립니다.
+
+**펫 패키지 저장**을 선택하면 [9가지 동작](brand/pets/resetcast)이 담긴 `ResetCast-Pet.zip`을 만듭니다. 압축을 풀어 호환 클라이언트에서 `pet.json`과 투명 PNG 시트를 함께 사용하세요. [공식 펫 안내](https://learn.chatgpt.com/docs/pets)에서 사용법을 확인할 수 있습니다.
 
 ## 소스에서 빌드
 
 Windows, .NET SDK 8 이상, .NET Framework 4.8 Targeting Pack이 필요합니다. 저장소 루트에서 PowerShell로 실행합니다.
 
 ```powershell
-.\tools\verify.ps1            # 기본판 빌드, 자체 검사, 체크섬 생성
-.\tools\verify.ps1 -Extras    # 확장판 빌드
-.\bin\verified\release\ResetCast.exe
+.\tools\verify.ps1
+.\dist\ResetCast.exe
 ```
 
-검증 스크립트는 [docs/fixtures](docs/fixtures)의 샘플로 `--selftest`와 시나리오 검사를 실행합니다. 기본판을 검증한 뒤 `bin\verified\ResetCast-Preview.html`을 열면 펫의 9가지 동작과 두 가지 알림음을 오프라인으로 확인할 수 있습니다.
+검증 스크립트는 [docs/fixtures](docs/fixtures)의 샘플로 `--selftest`와 시나리오 검사를 실행합니다. 실행에는 `dist\ResetCast.exe` 하나만 필요합니다.
 
 ## 데이터 출처와 저작권 표기
 
 - 전체 리셋 공지, 예보, 서비스 상태는 [codex-reset.com](https://codex-reset.com/)에서 가져옵니다. 이 데이터를 보여 주는 화면에는 `DATA: CODEX-RESET.COM`을 표시합니다.
 - 30분 동안 새 데이터를 받지 못하면 [OpenTheRank](https://opentherank.com/codex-reset/)의 마지막 발표 시각을 15분마다 확인합니다. `OTR REPORT`는 참고용이며, 이 정보만으로 확정 알림을 보내지 않습니다.
 - 개인 한도는 로컬에 설치된 Codex CLI로 조회합니다.
-- 확정음의 마지막 네 음은 Fupi의 [“Win Jingle”](https://opengameart.org/content/win-jingle)(CC0)을 편곡했습니다. 확장판에는 [Galmuri](https://github.com/quiple/galmuri)(OFL 1.1)의 일부 글자가 포함되어 있습니다.
+- 확정음의 마지막 네 음은 Fupi의 [“Win Jingle”](https://opengameart.org/content/win-jingle)(CC0)을 편곡했습니다. 실행 파일에는 [Galmuri](https://github.com/quiple/galmuri)(OFL 1.1)의 일부 글자가 포함되어 있습니다.
 
 자세한 내용은 [NOTICE](NOTICE)를, 데이터 흐름과 저장 위치는 [SECURITY.md](SECURITY.md)를 확인하세요.
 
