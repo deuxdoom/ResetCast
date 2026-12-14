@@ -13,8 +13,9 @@ internal sealed partial class Brain
     private readonly IniFile state;
     private readonly Log log;
     private readonly Func<Notice, string, bool> show;
-    private readonly bool forecastAlerts, firstRun;
-    private readonly int threshold;
+    private readonly bool firstRun;
+    internal bool ForecastAlerts { get; set; }
+    internal int Threshold { get; set; }
     private readonly DateTimeOffset started;
     private GlobalState global = new GlobalState();
     private DateTimeOffset landedUntil, refillUntil, resumed, next;
@@ -33,8 +34,8 @@ internal sealed partial class Brain
         firstRun = state["ResetCursor"] == null;
         this.show = show;
         started = start;
-        forecastAlerts = config?.Enabled("ForecastAlerts") ?? true;
-        threshold = int.TryParse(config?["ForecastThreshold"], out int n) && n > 0 && n <= 100 ? n : 70;
+        ForecastAlerts = config?.Enabled("ForecastAlerts") ?? true;
+        Threshold = int.TryParse(config?["ForecastThreshold"], out int n) && n > 0 && n <= 100 ? n : 70;
     }
 
     private bool Send(string key, Notice type, string text)
@@ -67,11 +68,11 @@ internal sealed partial class Brain
         Mode = now < landedUntil ? Screen.Landed :
                global.Watch(now) ? Screen.Watch :
                now < refillUntil ? Screen.Refill :
-               forecast && (global.Probability24 >= threshold || global.InWindow(now)) ? Screen.Forecast :
+               forecast && (global.Probability24 >= Threshold || global.InWindow(now)) ? Screen.Forecast :
                signal ? Screen.OnAir : Screen.NoSignal;
 
         if (global.Watch(now)) Watch(now);
-        else if (Mode == Screen.Forecast && forecastAlerts && global.Probability24 >= threshold &&
+        else if (Mode == Screen.Forecast && ForecastAlerts && global.Probability24 >= Threshold &&
                  !(global.LastResetAt < global.ResetAt))
         {
             string cycle = Stamp(global.LastResetAt ?? global.ResetAt);

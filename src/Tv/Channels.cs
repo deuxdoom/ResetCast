@@ -39,7 +39,7 @@ internal sealed partial class TvWindow
     private Frame Compose(DateTimeOffset now, long elapsed)
     {
         var data = brain.GlobalData;
-        var mode = brain.Mode;
+        var mode = page switch { 1 or 3 => Screen.OnAir, 2 => Screen.Forecast, _ => brain.Mode };
         var f = new Frame
         {
             Mode = mode, Hover = hover, Blink = elapsed % 1000 >= 500,
@@ -49,6 +49,17 @@ internal sealed partial class TvWindow
             Week = Led(current?.Weekly, before?.Weekly, brain.WeekUnknown),
             Badge = data.ServiceBadge(now) ? "SVC" : null
         };
+        if (page == 3)
+        {
+            var w = current?.FiveHour ?? current?.Weekly;
+            f.Head = current?.FiveHour == null ? "WEEKLY LEFT" : "5H LEFT";
+            f.Big = w == null ? "--" : (100 - w.UsedPercent) + "%";
+            f.Fraction = w == null ? 0 : 1 - w.UsedPercent / 100.0;
+            f.Foot = w == null ? status == PersonalStatus.NeedCli ? "CODEX CLI REQUIRED" : "NO LIMIT DATA" :
+                (current.FiveHour != null && current.Weekly != null ? "WEEK " + (100-current.Weekly.UsedPercent) + "% LEFT  " : "") +
+                (current.AvailableCount is int n ? "CREDITS " + n : "RESET " + Local(w.ResetsAt));
+            return f;
+        }
         switch (mode)
         {
             case Screen.Landed:
@@ -107,6 +118,7 @@ internal sealed partial class TvWindow
         }
 
         if (Public(mode) && elapsed / 5000 % 2 == 1) f.Foot = Notify.Source;
+        else if (noticeLine != null && mode != Screen.Landed) f.Foot = noticeLine;
         else if (!Public(mode) && (brain.ShortUnknown || brain.WeekUnknown))
             f.Foot = (brain.ShortUnknown ? "5H" : "WEEKLY") + " RESET UNVERIFIED";
         return f;

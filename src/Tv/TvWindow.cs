@@ -22,7 +22,7 @@ internal sealed partial class TvWindow : Form
     private bool warmed;
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern bool K32EmptyWorkingSet(IntPtr process);
-    private string message;
+    private string message, noticeLine;
     private PersonalStatus status;
     private PersonalState current, before;
     private Renderer renderer;
@@ -47,6 +47,7 @@ internal sealed partial class TvWindow : Form
         Location = new Point(area.Right - 260, area.Bottom - 220);
         notify = new Notify(icon, settings?.Config, Display, Open);
         brain = new Brain(settings, site.Now, notify.Show) { RequestRead = source.Refresh };
+        ConfigureMenu();
         source.Updated += Personal;
         site.Updated += Global;
         timer.Tick += delegate { Render(false); };
@@ -67,9 +68,8 @@ internal sealed partial class TvWindow : Form
     protected override void OnShown(EventArgs e)
     {
         SetScale(Surface.GetDpiForWindow(Handle));
-        var area = Monitor.FromHandle(Handle).WorkingArea;
-        Location = new Point(area.Right - Width - 20, area.Bottom - Height - 20);
         live = true;
+        Restore();
         uptime.Restart();
         Render(true);
         base.OnShown(e);
@@ -99,6 +99,7 @@ internal sealed partial class TvWindow : Form
     private bool Display(Notice type, string text)
     {
         var now = site.Now;
+        page = 0;
         if (type is Notice.Landed or Notice.Away)
         {
             before = current;
@@ -108,6 +109,16 @@ internal sealed partial class TvWindow : Form
             status = PersonalStatus.Loading;
         }
         message = text;
+        noticeLine = type switch
+        {
+            Notice.Soon => "WATCH STARTS SOON",
+            Notice.Change => "WATCH UPDATED",
+            Notice.Before => "REFILL DUE SOON",
+            Notice.Spare => "WEEKLY RESET SOON",
+            Notice.Grant => "NEW BANKED RESET",
+            Notice.Expire => "CREDIT EXPIRES SOON",
+            _ => null
+        };
         messageUntil = now.AddMinutes(1);
         return live && Visible && WindowState != FormWindowState.Minimized;
     }
@@ -127,14 +138,18 @@ internal sealed partial class TvWindow : Form
         catch (InvalidOperationException) { } // 작업자가 응답하는 도중 창이 닫혔습니다.
     }
 
-    private void Global(ResetFeed feed, GlobalState data) =>
-        Dispatch(() => brain.Global(feed, data, site.Now));
+    private void Global(ResetFeed feed, GlobalState data) => Dispatch(() =>
+    {
+        if (data != null) globalAt = site.Now;
+        brain.Global(feed, data, site.Now);
+    });
 
     private void Personal(PersonalStatus result, PersonalState data, DateTimeOffset? requested)
     {
         Dispatch(() =>
         {
             var fresh = result == PersonalStatus.Ready ? data : null;
+            if (fresh != null) personalAt = site.Now;
             brain.Personal(fresh, requested, site.Now);
             if (status == PersonalStatus.Loading && announced != default &&
                 (requested == null || requested < announced)) return;
@@ -148,11 +163,15 @@ internal sealed partial class TvWindow : Form
         if (!live) return;
         timer.Stop();
         var now = site.Now;
-        if (changed || now >= decision) decision = brain.Tick(now);
-        if (now >= messageUntil) message = null;
-        if (brain.Mode != Screen.Landed) before = null;
         long elapsed = uptime.ElapsedMilliseconds;
+        ChangePage(elapsed);
+        if (changed || now >= decision) decision = brain.Tick(now);
+        if (now >= messageUntil) message = noticeLine = null;
+        if (brain.Mode != Screen.Landed) before = null;
         double delay = (decision - now).TotalMilliseconds;
+        if (clickAt > elapsed) delay = Math.Min(delay, clickAt - elapsed);
+        if (page != 0) delay = Math.Min(delay, automatic - elapsed);
+        if (message != null) delay = Math.Min(delay, (messageUntil - now).TotalMilliseconds);
         if (Visible && WindowState != FormWindowState.Minimized)
         {
             if (frame.Mode != brain.Mode) dots = elapsed;
@@ -161,6 +180,12 @@ internal sealed partial class TvWindow : Form
             double burst = frame.Mode == Screen.Landed ? Math.Min(1, (elapsed - celebration) / 1200.0) : 1;
             renderer.Draw(frame, boot, burst);
             renderer.Present(Handle);
+            notify.Dot(brain.Mode switch
+            {
+                Screen.Watch => Renderer.Amber, Screen.Landed or Screen.Refill => Renderer.Mint,
+                Screen.NoSignal => Renderer.Gray, _ => Renderer.Cyan
+            });
+            if (changed) tip.SetToolTip(this, Details());
             void Cycle(int ms) => delay = Math.Min(delay, ms - elapsed % ms);
             delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
             if (boot < 1 || burst < 1) Cycle(33);
@@ -186,16 +211,6 @@ internal sealed partial class TvWindow : Form
     protected override void OnMouseEnter(EventArgs e) { hover = true; Render(false); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { hover = false; Render(false); base.OnMouseLeave(e); }
 
-    protected override void OnMouseClick(MouseEventArgs e)
-    {
-        if (e.Button == MouseButtons.Left)
-        {
-            if (Public(frame.Mode) && e.Y / scale is >= 110 and <= 130) Website();
-            else { brain.Acknowledge(); Render(true); }
-        }
-        base.OnMouseClick(e);
-    }
-
     private static void Website()
     {
         try { Process.Start("https://codex-reset.com/")?.Dispose(); }
@@ -204,7 +219,7 @@ internal sealed partial class TvWindow : Form
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.F5) { source.Refresh(); e.SuppressKeyPress = true; }
+        if (e.KeyCode == Keys.F5) { RefreshData(); e.SuppressKeyPress = true; }
         base.OnKeyDown(e);
     }
 
@@ -235,6 +250,8 @@ internal sealed partial class TvWindow : Form
             site.Updated -= Global;
             timer.Dispose();
             notify.Dispose();
+            tip.Dispose();
+            menu.Dispose();
             renderer?.Dispose();
         }
         base.Dispose(disposing);
