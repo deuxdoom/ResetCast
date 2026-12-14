@@ -31,9 +31,10 @@ internal static class ChildJob
 
     internal static SafeFileHandle Start(Process child)
     {
-        const uint killOnClose = 0x2000;
+        const uint killOnClose = 0x2000, priorityClass = 0x20;
         const int extendedLimits = 9;
-        var limits = new Limits { Flags = killOnClose };
+        // 위젯이 직접 실행한 CLI와 그 자식만 입력을 처리하는 앱보다 낮은 우선순위로 실행합니다.
+        var limits = new Limits { Flags = killOnClose | priorityClass, Priority = (uint)ProcessPriorityClass.BelowNormal };
         var job = CreateJobObjectW(IntPtr.Zero, IntPtr.Zero);
         try
         {

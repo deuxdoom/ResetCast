@@ -39,8 +39,8 @@ internal sealed class Http : IDisposable
 
     internal int StatusCode { get; private set; }
     internal string PublishedCheckedAt { get; private set; }
-    internal TimeSpan? ClockOffset { get { lock (timing) return timing.ClockOffset; } }
-    internal void ClockChanged() { lock (timing) timing.ClockOffset = null; }
+    internal TimeSpan? ClockOffset => timing.ClockOffset;
+    internal void ClockChanged() => timing.ClockOffset = null;
     internal TimeSpan RetryAfter
     {
         get
@@ -164,7 +164,17 @@ internal sealed class Http : IDisposable
 internal sealed class HttpTiming
 {
     private int backoff;
-    internal TimeSpan? ClockOffset { get; set; }
+    // 화면을 그리는 동안 첫 HTTP 요청의 초기화나 응답 헤더 처리를 기다리지 않습니다.
+    private long offset = long.MinValue;
+    internal TimeSpan? ClockOffset
+    {
+        get
+        {
+            long ticks = Interlocked.Read(ref offset);
+            return ticks == long.MinValue ? null : TimeSpan.FromTicks(ticks);
+        }
+        set => Interlocked.Exchange(ref offset, value?.Ticks ?? long.MinValue);
+    }
 
     private static bool Date(string value, out DateTimeOffset date) =>
         DateTimeOffset.TryParseExact(value, "r", CultureInfo.InvariantCulture,

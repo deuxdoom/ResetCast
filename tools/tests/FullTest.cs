@@ -10,6 +10,7 @@ internal static partial class FullTest
 {
     internal static void Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "app-server") { TestServer(); return; }
         if (SelfTest.Run() != 0) throw new InvalidDataException("fixtures");
         Font();
         Json();

@@ -14,7 +14,7 @@ internal sealed class PersonalSource : IDisposable
     private readonly bool keepAlive;
     private readonly Wham fallback;
     private readonly Func<DateTimeOffset> clock;
-    private bool running, refresh = true;
+    private bool running, refresh;
     private volatile bool stopped;
     private AppServer server;
     private object notification;
@@ -39,7 +39,7 @@ internal sealed class PersonalSource : IDisposable
         {
             if (running || stopped) return;
             running = true;
-            new Thread(Run) { IsBackground = true, Name = "ResetCast Codex" }.Start();
+            new Thread(Run) { IsBackground = true, Name = "ResetCast Codex", Priority = ThreadPriority.BelowNormal }.Start();
         }
     }
 
@@ -61,6 +61,12 @@ internal sealed class PersonalSource : IDisposable
 
     private void Run()
     {
+        // 첫 화면과 HTTPS 초기화가 끝날 여유를 둡니다. 직접 새로고침과 확정 재조회는 바로 시작합니다.
+        lock (gate)
+        {
+            if (!refresh && !stopped) Monitor.Wait(gate, 1200);
+            refresh = true;
+        }
         var lastRead = DateTimeOffset.UtcNow;
         while (!stopped)
         {

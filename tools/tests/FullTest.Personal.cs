@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using ResetCast.Sources;
 using static ResetCast.SelfTest;
@@ -7,8 +8,22 @@ namespace ResetCast;
 
 internal static partial class FullTest
 {
+    // 실제 계정이나 네트워크에 접근하지 않고 같은 테스트 프로그램을 CLI 자리에 실행합니다.
+    private static void TestServer()
+    {
+        if (Console.ReadLine() == null) return;
+        using var self = Process.GetCurrentProcess();
+        if (self.PriorityClass != ProcessPriorityClass.BelowNormal) return;
+        Console.WriteLine("{\"id\":1,\"result\":{}}");
+        Console.ReadLine(); // initialized
+        Console.ReadLine(); // account/rateLimits/read
+        Console.WriteLine("{\"id\":2,\"result\":{\"rateLimits\":{\"primary\":{\"windowDurationMins\":300,\"usedPercent\":30}}}}");
+    }
+
     private static void PersonalChecks()
     {
+        using (var server = new AppServer(typeof(FullTest).Assembly.Location))
+            Require(server.Read().FiveHour?.UsedPercent == 30, "background CLI priority and response");
         object Load(string name) => J.Parse(File.ReadAllText(
             Path.Combine(FixtureDirectory(), "as_rate_limits_" + name + ".json")));
         var now = DateTimeOffset.FromUnixTimeSeconds(1797210000);

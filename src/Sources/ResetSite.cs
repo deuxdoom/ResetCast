@@ -33,7 +33,7 @@ internal sealed class ResetSite : IDisposable
         {
             if (stopped || clock.IsRunning) return;
             clock.Start();
-            new Thread(Run) { IsBackground = true, Name = "ResetCast" }.Start();
+            new Thread(Run) { IsBackground = true, Name = "ResetCast", Priority = ThreadPriority.BelowNormal }.Start();
         }
     }
 

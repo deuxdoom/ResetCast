@@ -192,15 +192,11 @@ internal sealed partial class TvWindow : Form
                 delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
         }
         else cycle.Reset();
-        // 최초 CLR·셸·HTTPS 초기화 페이지를 한 번만 반환합니다. 반복 정리는 페이지 폴트를 유발합니다.
-        if (!warmed)
+        // 시작 직후와 첫 펫 동작 도중에는 페이지를 내리지 않습니다. 다음 유휴 갱신 시 한 번만 정리합니다.
+        if (!warmed && elapsed >= 12000 && !Holding && cycle.Act == 0 && elapsed - turn >= IdleCycle.TurnMs)
         {
-            if (elapsed < 6000) delay = Math.Min(delay, 6000 - elapsed);
-            else
-            {
-                warmed = true;
-                K32EmptyWorkingSet(new IntPtr(-1));
-            }
+            warmed = true;
+            K32EmptyWorkingSet(new IntPtr(-1));
         }
         if (delay > int.MaxValue) return;
         timer.Interval = (int)Math.Max(1, Math.Ceiling(delay));
