@@ -43,8 +43,6 @@ internal static partial class FullTest
         foreach (float scale in new[] { .75f, 1, 1.5f, 2.25f })
         {
             using var tv = new Renderer(scale);
-            using var license = typeof(Renderer).Assembly.GetManifestResourceStream("Galmuri.OFL");
-            Require(license != null && license.Length > 4000, "embedded font license");
             void TestTitle(string head)
             {
                 string title = Renderer.Header(head);

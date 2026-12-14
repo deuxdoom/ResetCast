@@ -30,7 +30,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 The CastPixel glyphs and TV design are included in this repository.
 ResetCast embeds a modified bitmap subset of Galmuri9 2.40.3
-and the full SIL Open Font License 1.1 as the resource Galmuri.OFL.
+and the full SIL Open Font License 1.1 in Licenses.zip (Galmuri-LICENSE.txt).
 Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)
 https://github.com/quiple/galmuri
 See brand/Galmuri-LICENSE.txt and https://openfontlicense.org/
@@ -38,7 +38,7 @@ See brand/Galmuri-LICENSE.txt and https://openfontlicense.org/
 The context menu uses 14 recolored Fluent UI System Icons by Microsoft.
 Copyright (c) 2020 Microsoft Corporation. MIT License.
 https://github.com/microsoft/fluentui-system-icons
-See brand/Fluent-LICENSE.txt, also embedded in ResetCast.exe as Fluent.MIT.
+See brand/Fluent-LICENSE.txt, also embedded in ResetCast.exe in Licenses.zip.
 
 No third-party application code or audio recordings are bundled.
 See docs/fixtures/SOURCE.md for the origins of the test samples.

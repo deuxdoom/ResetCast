@@ -23,7 +23,7 @@ Forecast · Heads-up · Confirmed · Your own refill
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="Latest release"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="Total downloads"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="Platform: Windows 10 1903+ and 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~183%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 183 KiB">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~174%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 174 KiB">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT license"></a>
 </p>
 
@@ -112,7 +112,7 @@ For your personal limits, ResetCast checks again 20 seconds after each window's 
 <details>
 <summary><b>Highlights</b>　why it stays on all day</summary>
 
-- **About 183 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
+- **About 174 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
 - **No repeat alarms.** Each alert is recorded once, so restarts and wake-ups never replay old news. A reset that happened before the first launch only becomes a baseline.
 - **Resilient.** It rechecks after sleep, clock changes and network recovery. When a check fails, the last value stays on screen with a `*`.
 - **Private by default.** Personal limits come from the local Codex CLI. ResetCast leaves authentication to the CLI unless you explicitly opt in to direct account reads.

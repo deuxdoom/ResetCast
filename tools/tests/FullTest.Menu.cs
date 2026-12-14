@@ -18,8 +18,6 @@ internal static partial class FullTest
     {
         var app = typeof(TvWindow).Assembly;
         using var icon = Icon.ExtractAssociatedIcon(app.Location);
-        using var license = app.GetManifestResourceStream("Fluent.MIT");
-        Require(license?.Length > 1000, "menu icon license");
         using var sheet = new Bitmap(typeof(TvWindow), "Menu.png");
         Require(sheet.Height == 32 && sheet.Width == Enum.GetValues(typeof(MenuGlyph)).Length * 32, "menu sprites");
         using var menu = new WidgetMenu();

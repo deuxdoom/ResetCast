@@ -61,10 +61,13 @@ internal sealed partial class UpdateWindow
                 int k = ScreenGlyphs.Characters.IndexOf(ch), width = k < 0 ? 5 : 9;
                 int latin = k < 0 ? PixelFont.Offset(ch) : 0;
                 for (int row = 0; row < (k < 0 ? 7 : 9); row++)
+                {
+                    int bits = k < 0 ? PixelFont.Rows[latin + row] : ScreenGlyphs.Row(k*9 + row);
                     for (int col = 0; col < width; col++)
-                        if (((k < 0 ? PixelFont.Rows[latin + row] : ScreenGlyphs.Rows[k*9 + row]) & 1 << width - 1 - col) != 0)
+                        if ((bits & 1 << (width - 1 - col)) != 0)
                             g.FillRectangle(fill, end + col*cell - e, y + (k < 0 ? row : row - 1)*cell - e,
                                             cell + 2*e, cell + 2*e);
+                }
                 end += (width + 1) * cell;
             }
         }

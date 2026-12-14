@@ -2,6 +2,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <mscoree.h>
+#include <intrin.h>
 #import "mscorlib.tlb" raw_interfaces_only no_smart_pointers rename("ReportEvent", "InteropReportEvent")
 
 static HRESULT LoadWidget(mscorlib::_AppDomain* domain, mscorlib::_Assembly** assembly)
@@ -13,7 +14,8 @@ static HRESULT LoadWidget(mscorlib::_AppDomain* domain, mscorlib::_Assembly** as
     if (!bytes || !size) return E_FAIL;
     SAFEARRAY* image = SafeArrayCreateVector(VT_UI1, 0, size);
     if (!image) return E_OUTOFMEMORY;
-    CopyMemory(image->pvData, bytes, size);
+    // x86 문자열 명령으로 리소스를 한 번만 복사합니다.
+    __movsb(static_cast<BYTE*>(image->pvData), static_cast<const BYTE*>(bytes), size);
     HRESULT hr = domain->Load_3(image, assembly);
     SafeArrayDestroy(image);
     return hr;

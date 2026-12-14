@@ -39,7 +39,7 @@ internal sealed partial class Renderer
                 int width = ko ? 9 : 5;
                 for (int row = 0; row < (ko ? 9 : 7); row++)
                 {
-                    int bits = ko ? ScreenGlyphs.Rows[index * 9 + row] : PixelFont.Rows[latin + row];
+                    int bits = ko ? ScreenGlyphs.Row(index * 9 + row) : PixelFont.Rows[latin + row];
                     for (int col = 0; col < width; col++)
                         if ((bits & (1 << (width - 1 - col))) != 0)
                             g.FillRectangle(fill, x + col*cell, y + (ko ? 0 : cell) + row*cell + offset, cell, cell);

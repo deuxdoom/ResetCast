@@ -4,6 +4,7 @@
 #include <commctrl.h>
 #include <shellapi.h>
 #include <metahost.h>
+#include <intrin.h>
 
 HRESULT RunWidget(ICorRuntimeHost* host, int& result);
 extern "C" void __cdecl __security_init_cookie();
@@ -31,7 +32,8 @@ static LPCWSTR Guide(bool korean)
         { 100, korean ? L"다운로드 페이지 열기" : L"Open download page" },
         { IDCANCEL, korean ? L"닫기" : L"Close" }
     };
-    TASKDIALOGCONFIG config{};
+    TASKDIALOGCONFIG config;
+    __stosb(reinterpret_cast<BYTE*>(&config), 0, sizeof(config));
     config.cbSize = sizeof(config);
     config.hInstance = GetModuleHandleW(nullptr);
     config.pszWindowTitle = L"ResetCast";

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using ResetCast.Tv;
 using static ResetCast.SelfTest;
 
@@ -12,6 +14,7 @@ internal static partial class FullTest
     {
         if (args.Length == 1 && args[0] == "app-server") { TestServer(); return; }
         if (SelfTest.Run() != 0) throw new InvalidDataException("fixtures");
+        Licenses();
         Font();
         Json();
         Timing();
@@ -37,6 +40,20 @@ internal static partial class FullTest
         }
         if (args.Length == 2 && args[0] == "--web-assets") WebAssets(args[1]);
         Console.WriteLine("ResetCast scenarios passed");
+    }
+
+    private static void Licenses()
+    {
+        using var resource = typeof(Renderer).Assembly.GetManifestResourceStream("Licenses.zip");
+        using var archive = new ZipArchive(resource);
+        string brand = Path.Combine(FixtureDirectory(), "..", "..", "brand");
+        foreach (string name in new[] { "Galmuri-LICENSE.txt", "Fluent-LICENSE.txt" })
+        {
+            using var input = archive.GetEntry(name).Open();
+            using var copy = new MemoryStream();
+            input.CopyTo(copy);
+            Require(copy.ToArray().SequenceEqual(File.ReadAllBytes(Path.Combine(brand, name))), "license " + name);
+        }
     }
 
     private static void Timing()

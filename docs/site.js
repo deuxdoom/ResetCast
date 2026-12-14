@@ -35,7 +35,7 @@
     "demo.temp": "예시 기온", "demo.sky": "예시 날씨", "demo.sun": "맑음", "demo.cloud": "흐림",
     "demo.rain": "비", "demo.snow": "눈",
     "demo.clockTip": "날짜와 시각은 지금 쓰는 기기를 따릅니다. 실제 날씨는 Windows 앱에서 도시를 선택하면 볼 수 있어요.",
-    "fact.size": "약 183KiB 단일 exe", "fact.install": "설치 과정 없음", "fact.deps": "외부 의존성 0개",
+    "fact.size": "약 174KiB 단일 exe", "fact.install": "설치 과정 없음", "fact.deps": "외부 의존성 0개",
     "tv.next": "다음 화면 보기", "tv.screens": "화면 선택",
     "how.title": "확률에서 실제 충전까지",
     "how.lead": "네 가지 화면은 확실성의 수준이 각각 다릅니다. ResetCast는 이 단계들을 서로 섞지 않습니다.",

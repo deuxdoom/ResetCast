@@ -16,9 +16,8 @@
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
+  <Import Project="tools\Notices.targets" />
   <ItemGroup>
-    <EmbeddedResource Include="brand\Galmuri-LICENSE.txt" LogicalName="Galmuri.OFL" />
-    <EmbeddedResource Include="brand\Fluent-LICENSE.txt" LogicalName="Fluent.MIT" />
     <EmbeddedResource Include="brand\menu-icons.png" LogicalName="ResetCast.Tv.Menu.png" />
   </ItemGroup>
   <ItemGroup>

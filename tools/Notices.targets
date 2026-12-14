@@ -1,0 +1,34 @@
+<Project>
+  <!-- 원문은 그대로 보관합니다. 앱은 이 ZIP을 실행 중에 열지 않습니다. -->
+  <UsingTask TaskName="PackResetCastNotices" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <LicenseFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        using (var file = File.Create(Destination))
+        using (var zip = new ZipArchive(file, ZipArchiveMode.Create))
+        foreach (var license in LicenseFiles)
+        {
+            var item = zip.CreateEntry(Path.GetFileName(license.ItemSpec), CompressionLevel.Optimal);
+            item.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
+            using (var input = File.OpenRead(license.GetMetadata("FullPath")))
+            using (var output = item.Open()) input.CopyTo(output);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <ItemGroup>
+    <LicenseText Include="brand\Galmuri-LICENSE.txt;brand\Fluent-LICENSE.txt" />
+  </ItemGroup>
+  <Target Name="PrepareResetCastNotices" BeforeTargets="PrepareForBuild">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <PackResetCastNotices LicenseFiles="@(LicenseText)" Destination="$(IntermediateOutputPath)Licenses.zip" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)Licenses.zip" LogicalName="Licenses.zip" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -55,7 +55,7 @@ def card():
     o.append(words("Know when your Codex usage limits reset,", x, 316, 24, GRAY))
     o.append(words("from a tiny retro TV on your desktop.", x, 348, 24, GRAY))
     o.append(stages(x, 382))
-    o.append(words("Windows 10/11 · ~183 KiB single exe · Zero dependencies", x, 498, 19, PAL["ink_navy"], 600))
+    o.append(words("Windows 10/11 · ~174 KiB single exe · Zero dependencies", x, 498, 19, PAL["ink_navy"], 600))
     o.append(words("Unofficial · Not affiliated with OpenAI", x, 528, 15, GRAY))
     return svg(W, H, "".join(o), "url(#peach)")
 
