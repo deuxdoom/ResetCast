@@ -108,13 +108,16 @@ internal sealed partial class Renderer : IDisposable
     private void Text(string value, float y, float cell, int color, bool glow = true)
     {
         if (string.IsNullOrEmpty(value)) return;
-#if EXTRAS
-        if (Korean && cell == 2 && Header(value) is string title)
+        if (Voice.Ko)
         {
-            Hangul(title, y - 2, color, glow);
-            return;
+            if (cell == 2) value = Header(value) ?? value;
+            foreach (char c in value)
+                if (c > 127)
+                {
+                    Hangul(value, y, cell, color, glow);
+                    return;
+                }
         }
-#endif
         float start = 120 - (value.Length * 6 - 1) * cell / 2;
         if (cell == 1) start = (float)Math.Round(start);
         for (int offset = glow ? (cell == 1 ? 1 : 2) : 0; offset >= 0; offset--)

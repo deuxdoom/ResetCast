@@ -21,7 +21,8 @@ internal static partial class FullTest
         Extras();
 #endif
         RefillChecks();
-        Television(args.Length == 2 && args[0] == "--preview" ? args[1] : null);
+        Television(args.Length == 2 && args[0] is "--preview" or "--preview-ko" ? args[1] : null,
+                   args.Length > 0 && args[0] == "--preview-ko");
         if (args.Length == 2 && args[0] == "--pet") Pet(args[1]);
         foreach (bool landed in new[] { false, true })
         {

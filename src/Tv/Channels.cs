@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using ResetCast.Sources;
 using static ResetCast.Tv.Renderer;
+using static ResetCast.Voice;
 
 namespace ResetCast.Tv;
 
@@ -12,7 +13,8 @@ internal sealed partial class TvWindow
     private static string Remaining(TimeSpan span)
     {
         int m = (int)Math.Max(0, Math.Ceiling(span.TotalMinutes));
-        return m >= 1440 ? m / 1440 + "D " + m % 1440 / 60 + "H" : $"{m / 60:00}:{m % 60:00}";
+        if (m < 1440) return $"{m / 60:00}:{m % 60:00}";
+        return m / 1440 + Pick("일 ", "D ") + m % 1440 / 60 + Pick("시간", "H");
     }
 
     private int Led(Window w, Window prior, bool unknown)
@@ -25,15 +27,16 @@ internal sealed partial class TvWindow
 
     private string Outcome()
     {
-        if (status == PersonalStatus.Loading) return "CHECKING YOUR LIMITS";
-        if (status != PersonalStatus.Ready) return "PERSONAL UNVERIFIED";
+        if (status == PersonalStatus.Loading) return Pick("개인 한도 확인 중", "CHECKING YOUR LIMITS");
+        if (status != PersonalStatus.Ready) return Pick("개인 한도 미확인", "PERSONAL UNVERIFIED");
         bool five = current.FiveHour?.UsedPercent < before?.FiveHour?.UsedPercent;
         bool week = current.Weekly?.UsedPercent < before?.Weekly?.UsedPercent;
-        if (five || week) return (five && week ? "5H + WEEKLY" : five ? "5H" : "WEEKLY") + " USAGE DOWN";
+        if (five || week) return (five && week ? Pick("5시간 + 주간", "5H + WEEKLY") :
+            five ? Pick("5시간", "5H") : Pick("주간", "WEEKLY")) + Pick(" 사용량 감소", " USAGE DOWN");
         if (before == null || current.FiveHour == null && current.Weekly == null ||
             current.FiveHour?.UsedPercent != before.FiveHour?.UsedPercent ||
-            current.Weekly?.UsedPercent != before.Weekly?.UsedPercent) return "GLOBAL RESET CONFIRMED";
-        return "YOUR USAGE UNCHANGED";
+            current.Weekly?.UsedPercent != before.Weekly?.UsedPercent) return Pick("글로벌 리셋 확정", "GLOBAL RESET CONFIRMED");
+        return Pick("내 사용량 변화 없음", "YOUR USAGE UNCHANGED");
     }
 
     private Frame Compose(DateTimeOffset now, long elapsed)
@@ -57,9 +60,11 @@ internal sealed partial class TvWindow
             f.Head = current?.FiveHour == null ? "WEEKLY LEFT" : "5H LEFT";
             f.Big = w == null ? "--" : (100 - w.UsedPercent) + "%";
             f.Fraction = w == null ? 0 : 1 - w.UsedPercent / 100.0;
-            f.Foot = w == null ? status == PersonalStatus.NeedCli ? "CODEX CLI REQUIRED" : "NO LIMIT DATA" :
-                (current.FiveHour != null && current.Weekly != null ? "WEEK " + (100-current.Weekly.UsedPercent) + "% LEFT  " : "") +
-                (current.AvailableCount is int n ? "CREDITS " + n : "RESET " + Local(w.ResetsAt));
+            f.Foot = w == null ? status == PersonalStatus.NeedCli ? Pick("CODEX CLI 필요", "CODEX CLI REQUIRED") :
+                Pick("한도 정보 없음", "NO LIMIT DATA") :
+                (current.FiveHour != null && current.Weekly != null ? Pick("주간 ", "WEEK ") +
+                    (100-current.Weekly.UsedPercent) + Pick("%  ", "% LEFT  ") : "") +
+                (current.AvailableCount is int n ? Pick("적립 ", "CREDITS ") + n : Pick("리셋 ", "RESET ") + Local(w.ResetsAt));
             return Mark(f, now);
         }
         switch (mode)
@@ -75,7 +80,8 @@ internal sealed partial class TvWindow
                 f.Big = "100%";
                 f.Fraction = 1;
                 var next = (brain.RefilledWeek ? current?.Weekly : current?.FiveHour)?.ResetsAt;
-                f.Foot = next > now ? "NEXT RESET " + Local(next) : "USAGE DROP CONFIRMED";
+                f.Foot = next > now ? Pick("다음 리셋 ", "NEXT RESET ") + Local(next) :
+                    Pick("사용량 감소 확인", "USAGE DROP CONFIRMED");
                 break;
             case Screen.Watch:
                 f.Head = "! RESET WATCH";
@@ -85,18 +91,20 @@ internal sealed partial class TvWindow
                 f.Big = to > now ? Remaining(to.Value - now) : "--:--";
                 if (w?.Start < end)
                     f.Fraction = Math.Min(1, Math.Max(0, (now-w.Start.Value).TotalSeconds / (end.Value-w.Start.Value).TotalSeconds));
-                f.Foot = w?.Start < end ? "WINDOW " + Local(w.Start) + "-" + Local(end) :
-                    to > now ? "LOCAL " + Local(to) : "AWAITING CONFIRMATION";
+                f.Foot = w?.Start < end ? Pick("예고 ", "WINDOW ") + Local(w.Start) + "-" + Local(end) :
+                    to > now ? Pick("현지 시각 ", "LOCAL ") + Local(to) : Pick("확정 대기 중", "AWAITING CONFIRMATION");
                 break;
             case Screen.Forecast:
                 f.Head = "FORECAST 24H";
                 f.Big = data.Probability24 is int p ? p + "%" : "--";
                 f.Fraction = (data.Probability24 ?? 0) / 100.0;
-                f.Foot = data.Probability48 is int p48 ? "48H CHANCE " + p48 + "%" : "NEXT 24 HOURS";
+                f.Foot = data.Probability48 is int p48 ? Pick("48시간 확률 ", "48H CHANCE ") + p48 + "%" :
+                    Pick("앞으로 24시간", "NEXT 24 HOURS");
                 break;
             case Screen.NoSignal:
                 f.Head = "NO SIGNAL";
-                f.Foot = status == PersonalStatus.NeedCli ? "CODEX CLI REQUIRED" : "WAITING FOR DATA";
+                f.Foot = status == PersonalStatus.NeedCli ? Pick("CODEX CLI 필요", "CODEX CLI REQUIRED") :
+                    Pick("데이터 대기 중", "WAITING FOR DATA");
                 break;
             default:
                 var window = current?.FiveHour ?? current?.Weekly;
@@ -106,24 +114,26 @@ internal sealed partial class TvWindow
                 {
                     f.Fraction = Math.Max(0, 1 - left.TotalMinutes / (week ? 10080 : 300));
                     f.Big = (int)(100 * f.Fraction) + "%";
-                    f.Foot = (week ? "WEEKLY" : "5H") + " RESET IN " + Remaining(left);
-                    if (left == TimeSpan.Zero) f.Foot = "CHECKING RESET";
+                    f.Foot = (week ? Pick("주간", "WEEKLY") : Pick("5시간", "5H")) +
+                        Pick(" 리셋까지 ", " RESET IN ") + Remaining(left);
+                    if (left == TimeSpan.Zero) f.Foot = Pick("리셋 확인 중", "CHECKING RESET");
                 }
                 else
                 {
                     f.Head = "ON AIR";
                     f.Big = window == null ? "--" : (100 - window.UsedPercent) + "%";
-                    f.Foot = status == PersonalStatus.NeedCli ? "CODEX CLI REQUIRED" :
-                        window != null ? "LIMIT REMAINING" : "WAITING FOR DATA";
+                    f.Foot = status == PersonalStatus.NeedCli ? Pick("CODEX CLI 필요", "CODEX CLI REQUIRED") :
+                        window != null ? Pick("남은 한도", "LIMIT REMAINING") : Pick("데이터 대기 중", "WAITING FOR DATA");
                 }
                 break;
         }
 
         if (Public(mode) && elapsed / 5000 % 2 == 1) f.Foot = Notify.Source;
-        else if (site.Announcement is string report) f.Foot = "OTR REPORT " + report;
+        else if (site.Announcement is string report) f.Foot = Pick("OTR 발표 ", "OTR REPORT ") + report;
         else if (noticeLine != null && mode != Screen.Landed) f.Foot = noticeLine;
         else if (!Public(mode) && (brain.ShortUnknown || brain.WeekUnknown))
-            f.Foot = (brain.ShortUnknown ? "5H" : "WEEKLY") + " RESET UNVERIFIED";
+            f.Foot = (brain.ShortUnknown ? Pick("5시간", "5H") : Pick("주간", "WEEKLY")) +
+                Pick(" 리셋 미확인", " RESET UNVERIFIED");
         return Mark(f, now);
     }
 }

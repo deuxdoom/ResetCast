@@ -38,10 +38,6 @@ internal sealed partial class TvWindow
             }, () => percent == n);
         Item(menu, Pick("항상 위", "Always on top"),
             () => Store("TopMost", TopMost = !TopMost), () => TopMost);
-#if EXTRAS
-        Item(menu, Pick("한글 화면 제목", "Korean TV titles"),
-            () => Store("KoreanScreen", renderer.Korean = !renderer.Korean), () => renderer.Korean);
-#endif
         Item(menu, Pick("효과음", "Sound"),
             () => Store("Sound", notify.Sound = !notify.Sound), () => notify.Sound);
         var alerts = menu.MenuItems.Add(Pick("알림 설정", "Notifications"));

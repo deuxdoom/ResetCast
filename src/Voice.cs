@@ -5,7 +5,7 @@ namespace ResetCast;
 
 internal static class Voice
 {
-    private static bool Ko => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko";
+    internal static bool Ko => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko";
     internal static string Pick(string ko, string en) => Ko ? ko : en;
 
     private static string Time(DateTimeOffset at) => at.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);

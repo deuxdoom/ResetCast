@@ -83,11 +83,6 @@ internal sealed partial class TvWindow : Form
         float ratio = dpi * percent / 9600f;
         if (scale == ratio) return;
         var updated = new Renderer(ratio);
-#if EXTRAS
-        updated.Korean = settings?.Config["KoreanScreen"] is string language
-            ? string.Equals(language, "true", StringComparison.OrdinalIgnoreCase)
-            : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ko";
-#endif
         renderer?.Dispose();
         renderer = updated;
         scale = ratio;
@@ -118,12 +113,12 @@ internal sealed partial class TvWindow : Form
         message = text;
         noticeLine = type switch
         {
-            Notice.Soon => "WATCH STARTS SOON",
-            Notice.Change => "WATCH UPDATED",
-            Notice.Before => "REFILL DUE SOON",
-            Notice.Spare => "WEEKLY RESET SOON",
-            Notice.Grant => "NEW BANKED RESET",
-            Notice.Expire => "CREDIT EXPIRES SOON",
+            Notice.Soon => Voice.Pick("예고 시간 임박", "WATCH STARTS SOON"),
+            Notice.Change => Voice.Pick("예고 변경", "WATCH UPDATED"),
+            Notice.Before => Voice.Pick("한도 충전 임박", "REFILL DUE SOON"),
+            Notice.Spare => Voice.Pick("주간 리셋 임박", "WEEKLY RESET SOON"),
+            Notice.Grant => Voice.Pick("리셋 적립", "NEW BANKED RESET"),
+            Notice.Expire => Voice.Pick("적립 리셋 만료 임박", "CREDIT EXPIRES SOON"),
             _ => null
         };
         messageUntil = now.AddMinutes(1);

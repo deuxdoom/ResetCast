@@ -1,10 +1,7 @@
-#if EXTRAS
 namespace ResetCast.Tv;
 
 internal sealed partial class Renderer
 {
-    internal bool Korean { get; set; }
-
     internal static string Header(string head) => head switch
     {
         "ON AIR" => "방송 중",
@@ -22,14 +19,18 @@ internal sealed partial class Renderer
         _ => null
     };
 
-    private void Hangul(string value, float y, int color, bool glow)
+    private void Hangul(string value, float y, float cell, int color, bool glow)
     {
-        int start = 121;
-        foreach (char c in value) start -= c > 127 ? 10 : 6;
+        int widthSum = -1;
+        foreach (char c in value) widthSum += c > 127 ? 10 : 6;
+        float original = cell;
+        if (widthSum * cell > 172) cell = System.Math.Max(1, 172 / widthSum);
+        float start = (float)System.Math.Round(120 - widthSum * cell / 2);
+        y += (7*original - 9*cell) / 2;
         for (int offset = glow ? 1 : 0; offset >= 0; offset--)
         {
             Brush(color, offset == 1 ? 77 : 255);
-            int x = start + offset;
+            float x = start + offset;
             foreach (char c in value)
             {
                 int index = ScreenGlyphs.Characters.IndexOf(c);
@@ -41,11 +42,10 @@ internal sealed partial class Renderer
                     int bits = ko ? ScreenGlyphs.Rows[index * 9 + row] : latin[row];
                     for (int col = 0; col < width; col++)
                         if ((bits & (1 << (width - 1 - col))) != 0)
-                            g.FillRectangle(fill, x + col*2, y + (ko ? 0 : 2) + row*2 + offset, 2, 2);
+                            g.FillRectangle(fill, x + col*cell, y + (ko ? 0 : cell) + row*cell + offset, cell, cell);
                 }
-                x += (width + 1) * 2;
+                x += (width + 1) * cell;
             }
         }
     }
 }
-#endif
