@@ -31,7 +31,11 @@ try {
     $release = Join-Path $Output 'release'
     New-Item -ItemType Directory -Path $release -Force | Out-Null
     Copy-Item -LiteralPath $exe -Destination $release
-    "$hash  ResetCast.exe" | Set-Content -LiteralPath (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
+    $pet = Join-Path $release 'ResetCast-Pet.zip'
+    Compress-Archive -LiteralPath 'brand\pets\resetcast' -DestinationPath $pet -Force
+    $petHash = (Get-FileHash -LiteralPath $pet).Hash
+    @("$hash  ResetCast.exe", "$petHash  ResetCast-Pet.zip") |
+        Set-Content -LiteralPath (Join-Path $release 'SHA256SUMS.txt') -Encoding ascii
     Write-Output "$size bytes   $hash"
 } finally {
     Pop-Location

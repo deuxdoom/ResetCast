@@ -50,6 +50,12 @@ CodexKeepAlive=false
 
 `CodexPath`에 신뢰할 수 있는 CLI 실행 파일의 절대 경로를 지정할 수 있습니다. 기본적으로 개인 한도 조회가 끝나면 자식 프로세스도 종료합니다. `CodexKeepAlive=true`는 상시 연결을 유지합니다.
 
+## 데스크톱 펫 / Desktop pet
+
+[ResetCast 펫](brand/pets/resetcast)은 TV에 표정을 더한 9가지 동작의 캐릭터입니다. 호환 클라이언트에서 `pet.json`과 투명 PNG 시트를 함께 사용합니다. [공식 펫 안내](https://learn.chatgpt.com/docs/pets)를 참고하세요. 펫은 작업 상태에 반응하며 사용량 조회와 알림은 Windows 위젯이 담당합니다.
+
+The [optional pet](brand/pets/resetcast) includes a manifest and a transparent 8×9 sprite sheet. Compatible clients drive its animations. Run the Windows widget for live quota data.
+
 ## 빌드 / Build
 
 Windows, .NET SDK 8 이상, .NET Framework 4.8 Targeting Pack이 필요합니다. 저장소 루트에서 PowerShell로 실행합니다.

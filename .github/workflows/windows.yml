@@ -44,6 +44,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $expected = (Get-Content release/SHA256SUMS.txt -Raw).Split(' ')[0]
-          if ((Get-FileHash release/ResetCast.exe).Hash -ne $expected) { throw 'Checksum mismatch' }
-          gh release create "$env:GITHUB_REF_NAME" --repo "$env:GITHUB_REPOSITORY" --verify-tag --draft --generate-notes release/ResetCast.exe release/SHA256SUMS.txt
+          foreach ($line in Get-Content release/SHA256SUMS.txt) {
+            $expected, $file = $line -split '  ', 2
+            if ((Get-FileHash -LiteralPath (Join-Path release $file)).Hash -ne $expected) { throw 'Checksum mismatch' }
+          }
+          gh release create "$env:GITHUB_REF_NAME" --repo "$env:GITHUB_REPOSITORY" --verify-tag --draft --generate-notes release/ResetCast.exe release/ResetCast-Pet.zip release/SHA256SUMS.txt

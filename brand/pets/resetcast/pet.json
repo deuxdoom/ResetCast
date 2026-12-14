@@ -1,0 +1,6 @@
+{
+  "id": "resetcast",
+  "displayName": "ResetCast",
+  "description": "A little blue CRT that tunes in while you work.",
+  "spritesheetPath": "spritesheet.png"
+}
