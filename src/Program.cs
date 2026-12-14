@@ -29,7 +29,7 @@ internal static class Program
         using var site = new ResetSite(settings);
         using var personal = new PersonalSource(settings, () => site.Now);
         using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        using var window = new PersonalView(personal, site, settings, icon);
+        using var window = new Tv.TvWindow(personal, site, settings, icon);
         window.Shown += delegate { personal.Start(); site.Start(); };
         Application.Run(window);
         return 0;

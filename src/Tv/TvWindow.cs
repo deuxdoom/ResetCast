@@ -1,0 +1,242 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.Windows.Forms;
+using ResetCast.Sources;
+using Monitor = System.Windows.Forms.Screen;
+
+namespace ResetCast.Tv;
+
+internal sealed partial class TvWindow : Form
+{
+    private readonly PersonalSource source;
+    private readonly ResetSite site;
+    private readonly Settings settings;
+    private readonly Brain brain;
+    private readonly Notify notify;
+    private readonly Timer timer = new Timer();
+    private readonly Stopwatch uptime = Stopwatch.StartNew();
+    private DateTimeOffset decision, announced, messageUntil;
+    private long celebration = -2000;
+    private long dots;
+    private bool warmed;
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool K32EmptyWorkingSet(IntPtr process);
+    private string message;
+    private PersonalStatus status;
+    private PersonalState current, before;
+    private Renderer renderer;
+    private Frame frame;
+    private int percent, dpi;
+    private float scale;
+    private bool hover, live;
+
+    internal TvWindow(PersonalSource source, ResetSite site, Settings settings, Icon icon)
+    {
+        this.source = source;
+        this.site = site;
+        this.settings = settings;
+        Text = "ResetCast";
+        Icon = icon;
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        TopMost = settings?.Config.Enabled("TopMost") ?? true;
+        percent = settings?.Config["Size"] switch { "75" => 75, "150" => 150, _ => 100 };
+        var area = Monitor.PrimaryScreen.WorkingArea;
+        Location = new Point(area.Right - 260, area.Bottom - 220);
+        notify = new Notify(icon, settings?.Config, Display, Open);
+        brain = new Brain(settings, site.Now, notify.Show) { RequestRead = source.Refresh };
+        source.Updated += Personal;
+        site.Updated += Global;
+        timer.Tick += delegate { Render(false); };
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            cp.ExStyle |= 0x80000 | 0x80; // WS_EX_LAYERED | WS_EX_TOOLWINDOW
+            return cp;
+        }
+    }
+
+    protected override bool ShowWithoutActivation => true;
+
+    protected override void OnShown(EventArgs e)
+    {
+        SetScale(Surface.GetDpiForWindow(Handle));
+        var area = Monitor.FromHandle(Handle).WorkingArea;
+        Location = new Point(area.Right - Width - 20, area.Bottom - Height - 20);
+        live = true;
+        uptime.Restart();
+        Render(true);
+        base.OnShown(e);
+    }
+
+    private void SetScale(int dots)
+    {
+        dpi = dots > 0 ? dots : 96;
+        float ratio = dpi * percent / 9600f;
+        if (scale == ratio) return;
+        var updated = new Renderer(ratio);
+        renderer?.Dispose();
+        renderer = updated;
+        scale = ratio;
+        Size = renderer.Image.Size;
+    }
+
+    private void Open()
+    {
+        Show();
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        BringToFront();
+        Activate();
+        Render(true);
+    }
+
+    private bool Display(Notice type, string text)
+    {
+        var now = site.Now;
+        if (type is Notice.Landed or Notice.Away)
+        {
+            before = current;
+            current = null;
+            announced = now;
+            celebration = uptime.ElapsedMilliseconds;
+            status = PersonalStatus.Loading;
+        }
+        message = text;
+        messageUntil = now.AddMinutes(1);
+        return live && Visible && WindowState != FormWindowState.Minimized;
+    }
+
+    private void Dispatch(Action apply)
+    {
+        if (!IsHandleCreated || IsDisposed) return;
+        try
+        {
+            BeginInvoke((Action)(() =>
+            {
+                if (!live) return;
+                apply();
+                Render(true);
+            }));
+        }
+        catch (InvalidOperationException) { } // 작업자가 응답하는 도중 창이 닫혔습니다.
+    }
+
+    private void Global(ResetFeed feed, GlobalState data) =>
+        Dispatch(() => brain.Global(feed, data, site.Now));
+
+    private void Personal(PersonalStatus result, PersonalState data, DateTimeOffset? requested)
+    {
+        Dispatch(() =>
+        {
+            var fresh = result == PersonalStatus.Ready ? data : null;
+            brain.Personal(fresh, requested, site.Now);
+            if (status == PersonalStatus.Loading && announced != default &&
+                (requested == null || requested < announced)) return;
+            current = fresh;
+            status = result;
+        });
+    }
+
+    private void Render(bool changed)
+    {
+        if (!live) return;
+        timer.Stop();
+        var now = site.Now;
+        if (changed || now >= decision) decision = brain.Tick(now);
+        if (now >= messageUntil) message = null;
+        if (brain.Mode != Screen.Landed) before = null;
+        long elapsed = uptime.ElapsedMilliseconds;
+        double delay = (decision - now).TotalMilliseconds;
+        if (Visible && WindowState != FormWindowState.Minimized)
+        {
+            if (frame.Mode != brain.Mode) dots = elapsed;
+            frame = Compose(now, elapsed);
+            double boot = Math.Min(1, elapsed / 400.0);
+            double burst = frame.Mode == Screen.Landed ? Math.Min(1, (elapsed - celebration) / 1200.0) : 1;
+            renderer.Draw(frame, boot, burst);
+            renderer.Present(Handle);
+            void Cycle(int ms) => delay = Math.Min(delay, ms - elapsed % ms);
+            delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
+            if (boot < 1 || burst < 1) Cycle(33);
+            else if (frame.Mode == Screen.Watch) Cycle(500);
+            else if (elapsed - dots < 3000 && frame.Head.StartsWith("LOADING", StringComparison.Ordinal)) Cycle(1000);
+            else if (Public(frame.Mode)) Cycle(5000);
+        }
+        // 최초 CLR·셸·HTTPS 초기화 페이지를 한 번만 반환합니다. 반복 정리는 페이지 폴트를 유발합니다.
+        if (!warmed)
+        {
+            if (elapsed < 6000) delay = Math.Min(delay, 6000 - elapsed);
+            else
+            {
+                warmed = true;
+                K32EmptyWorkingSet(new IntPtr(-1));
+            }
+        }
+        if (delay > int.MaxValue) return;
+        timer.Interval = (int)Math.Max(1, Math.Ceiling(delay));
+        timer.Start();
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { hover = true; Render(false); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hover = false; Render(false); base.OnMouseLeave(e); }
+
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left)
+        {
+            if (Public(frame.Mode) && e.Y / scale is >= 110 and <= 130) Website();
+            else { brain.Acknowledge(); Render(true); }
+        }
+        base.OnMouseClick(e);
+    }
+
+    private static void Website()
+    {
+        try { Process.Start("https://codex-reset.com/")?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.F5) { source.Refresh(); e.SuppressKeyPress = true; }
+        base.OnKeyDown(e);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        base.WndProc(ref m);
+        if (!live) return;
+        if (m.Msg == 0x2e0) // WM_DPICHANGED
+        {
+            SetScale((int)((long)m.WParam & 65535));
+            Render(false);
+        }
+        if (m.Msg == 0x218 && m.WParam == (IntPtr)0x12)
+        {
+            brain.Resume(site.Now);
+            site.Resume();
+            source.Refresh();
+            Render(true);
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !IsDisposed)
+        {
+            live = false;
+            source.Updated -= Personal;
+            site.Updated -= Global;
+            timer.Dispose();
+            notify.Dispose();
+            renderer?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

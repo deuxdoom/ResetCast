@@ -8,6 +8,7 @@ internal sealed partial class Brain
     private PersonalState personal;
     internal bool ShortUnknown => shortLimit.Unknown;
     internal bool WeekUnknown => weekly.Unknown;
+    internal bool RefilledWeek { get; private set; }
     internal bool Checking(bool week, DateTimeOffset now) => (week ? weekly : shortLimit).Pending(now);
 
     internal void Personal(PersonalState data, DateTimeOffset? requested, DateTimeOffset now)
@@ -23,6 +24,7 @@ internal sealed partial class Brain
         string key = "personal:codex:" + (week ? "10080:" : "300:") + Stamp(time);
         if (state[key] != null) return true;
         if (!Send(key, Notice.Refill, Voice.Refill(week))) return false;
+        RefilledWeek = week;
         refillUntil = now.AddMinutes(10);
         return true;
     }
