@@ -38,9 +38,6 @@ internal sealed partial class TvWindow
     {
         menu.Renderer = new MenuSkin(menu, Icon);
         var root = menu.Items;
-        var title = root.Entry("RESETCAST");
-        title.Enabled = false;
-        title.Padding = new Padding(0, 8, 0, 8);
 
         void Item(ToolStripItemCollection parent, string name, Action action, Func<bool> check = null, MenuGlyph? glyph = null)
         {

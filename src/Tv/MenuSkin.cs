@@ -21,16 +21,26 @@ internal static class MenuItems
 // 메뉴 동작과 키보드 탐색은 Windows Forms에 맡기고, TV 화면과 같은 색으로 그립니다.
 internal sealed class MenuSkin : ToolStripRenderer
 {
-    private readonly Icon icon;
+    private readonly ToolStripMenuItem title;
     private readonly Bitmap icons = new Bitmap(typeof(MenuSkin), "Menu.png");
     private static Color Ink(int rgb) => Color.FromArgb(rgb | (255 << 24));
 
     internal MenuSkin(ContextMenuStrip menu, Icon icon)
     {
-        this.icon = icon;
         var font = new Font(Voice.Pick("Malgun Gothic", "Segoe UI"), 9.5f);
         menu.Font = font;
-        menu.Disposed += delegate { icons.Dispose(); font.Dispose(); };
+        var logo = icon.ToBitmap();
+        title = menu.Items.Entry("RESETCAST");
+        title.Enabled = false;
+        title.Padding = new Padding(0, 8, 0, 8);
+        title.Image = logo;
+        // net48의 기본 이미지 열은 아이콘 16px과 고정 여백 16px입니다. 열 전체를 메뉴 DPI에 맞춥니다.
+        menu.Opening += delegate
+        {
+            int dpi = Surface.GetDpiForWindow(menu.Handle);
+            menu.ImageScalingSize = new Size(Math.Max(16, 32 * dpi / 96 - 16), 16);
+        };
+        menu.Disposed += delegate { logo.Dispose(); icons.Dispose(); font.Dispose(); };
     }
 
     protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) =>
@@ -60,7 +70,7 @@ internal sealed class MenuSkin : ToolStripRenderer
         }
         if (e.Item.Tag is MenuGlyph glyph)
         {
-            int size = (int)Math.Round(e.Graphics.DpiX / 6);
+            int size = Math.Min((int)Math.Round(e.Graphics.DpiX / 6), e.ToolStrip.Padding.Left / 2);
             var box = new Rectangle(size * 9 / 16, (e.Item.Height - size) / 2, size, size);
             var before = e.Graphics.PixelOffsetMode;
             e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
@@ -69,15 +79,24 @@ internal sealed class MenuSkin : ToolStripRenderer
         }
     }
 
+    // 왼쪽 여백 9 + 로고 18 + 간격 7 + 픽셀 글자 106 + 간격 8 + 상태 점 영역 18.
+    private static float TitleScale(Graphics g, ToolStripItem item) => Math.Min(g.DpiX / 96, item.Width / 166f);
+
+    protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
+    {
+        if (e.Item != title) { base.OnRenderItemImage(e); return; }
+        int size = (int)(18 * TitleScale(e.Graphics, e.Item));
+        e.Graphics.DrawImage(e.Image, size / 2, (e.Item.Height - size) / 2, size, size);
+    }
+
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
-        if (e.Text == "RESETCAST")
+        if (e.Item == title)
         {
-            float scale = e.Graphics.DpiX / 96;
+            float scale = TitleScale(e.Graphics, e.Item);
             int mid = e.Item.Height / 2, size = (int)(18 * scale);
-            e.Graphics.DrawIcon(icon, new Rectangle(size / 2, mid - size / 2, size, size));
             using var ink = new SolidBrush(Ink(Renderer.Cyan));
-            Updates.UpdateWindow.Lettering(e.Graphics, ink, e.Text, e.TextRectangle.Left, mid - 7 * scale, 2 * scale);
+            Updates.UpdateWindow.Lettering(e.Graphics, ink, e.Text, 34 * scale, mid - 7 * scale, 2 * scale);
             ink.Color = Ink(0xf2642d);
             e.Graphics.FillEllipse(ink, e.Item.Width - size, mid - size / 5, size * .4f, size * .4f);
             return;
@@ -93,10 +112,11 @@ internal sealed class MenuSkin : ToolStripRenderer
 
     protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
     {
-        using var pen = new Pen(Ink(Renderer.Mint), Math.Max(2, e.ImageRectangle.Width / 7));
         var r = e.ImageRectangle;
-        int x = r.Left + r.Width / 2, y = e.Item.Height / 2, d = r.Width / 4;
-        if (e.Item.Tag is MenuGlyph) x = e.Item.Width - r.Width;
+        int side = Math.Min(r.Width, r.Height);
+        using var pen = new Pen(Ink(Renderer.Mint), Math.Max(2, side / 7));
+        int x = r.Left + side / 2, y = e.Item.Height / 2, d = side / 4;
+        if (e.Item.Tag is MenuGlyph) x = e.Item.Width - side;
         e.Graphics.DrawLine(pen, x - d, y, x - 1, y + d);
         e.Graphics.DrawLine(pen, x - 1, y + d, x + d + 1, y - d);
     }
