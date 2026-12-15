@@ -175,11 +175,10 @@ internal static partial class FullTest
     // README와 소개 페이지용으로 새 버전 안내와 교체 중 화면을 2배 크기로 나란히 그립니다.
     private static void UpdateImages(string dir)
     {
-        // 영어 화면은 한글이 든 줄을 걸러 내므로 언어마다 예시 노트를 따로 둡니다.
-        string ko = "- **알림 문구**\\u3000예고 시간 안내를 더 짧게 다듬었습니다.\\n" +
-            "- **펫 모드**\\u3000대기 동작이 더 자연스러워졌습니다.\\n- **안정성**\\u3000절전에서 복귀한 뒤 더 빨리 다시 확인합니다.";
-        string en = "- **Alerts**\\u3000Heads-up times read shorter.\\n" +
-            "- **Pet mode**\\u3000Idle moves look more natural.\\n- **Stability**\\u3000Rechecks sooner after sleep.";
+        // 한국어는 릴리스 본문을 읽고 영어 예시에는 같은 항목을 번역해 표시합니다.
+        string ko = File.ReadAllText(Path.Combine(FixtureDirectory(), "..", "..", "release.md"));
+        string en = "- **Hide to tray**\u3000Keep alerts while the TV is hidden.\n" +
+            "- **Menu**\u3000Icons and text stay apart at larger scales.";
         var prior = CultureInfo.CurrentUICulture;
         try
         {
@@ -187,8 +186,9 @@ internal static partial class FullTest
             {
                 var current = Release.Current;
                 string tag = "v" + new Version(current.Major, current.Minor, current.Build + 1);
-                var release = Release.Parse(ReleaseJson(tag, notes: locale == "ko-KR" ? ko : en));
+                var release = Release.Parse(ReleaseJson(tag));
                 Require(release != null, "update image release");
+                release.Notes = locale == "ko-KR" ? ko : en;
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(locale);
                 using var sheet = new Bitmap(1568, 536, PixelFormat.Format32bppPArgb);
                 using (var page = Graphics.FromImage(sheet))

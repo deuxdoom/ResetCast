@@ -23,7 +23,7 @@
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="최신 릴리스"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="전체 다운로드 수"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="지원 플랫폼: Windows 10 1903 이상과 Windows 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~180%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 180KiB 단일 실행 파일">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~181%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 181KiB 단일 실행 파일">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT 라이선스"></a>
 </p>
 
@@ -53,6 +53,7 @@
 | 한도가 언제 리셋되는지 알기 | [빠른 시작](#quick-start) → [화면 읽기](#screens) |
 | *내* 한도가 실제로 돌아왔는지 확인 | [확정 방식](#how-it-works) |
 | 알림과 효과음 조정 | [조작](#controls) · [설정](#settings) |
+| TV를 숨기고 알림만 받기 | [트레이로 숨기기](#controls) |
 | 휴대폰으로 알림 받기 | [선택형 네트워크 기능](#optional) |
 | TV 대신 펫으로 두기 | [펫 모드](#pet) |
 | 새 버전으로 업데이트 | [업데이트](#updates) |
@@ -112,7 +113,7 @@ flowchart LR
 <details>
 <summary><b>특징</b>　하루 종일 켜 두어도 되는 이유</summary>
 
-- **약 180KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 181KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
 - **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켜지 않는 한, 인증은 Codex CLI가 담당합니다.
@@ -141,7 +142,7 @@ flowchart LR
 | **클릭** | 다음 채널을 30초간 유지한 뒤 자동 표시로 돌아옵니다. 전체 리셋 화면에서는 바닥글이 [데이터 출처](https://codex-reset.com/)를 엽니다. |
 | **더블클릭** · `F5` | 즉시 새로고침합니다. 전체 리셋 정보는 서버가 정한 요청 간격을 지켜서 조회합니다. |
 | **우클릭** | 크기, **항상 위**, **펫 모드**, 효과음, Windows 알림, 예보 기준, **Windows 시작 시 실행**을 설정합니다. **ResetCast 정보**에서 버전과 업데이트를 확인하거나 GitHub 저장소를 열 수 있습니다. **종료**로 앱을 닫습니다. 트레이 아이콘에서도 같은 메뉴를 사용할 수 있습니다. |
-| **트레이로 숨기기** | TV나 트레이 아이콘을 우클릭해 위젯을 숨깁니다. 한도 조회와 알림은 계속됩니다. 트레이 아이콘을 클릭하거나 우클릭 메뉴에서 **위젯 표시**를 선택하면 원래 위치에 다시 나타납니다. |
+| **트레이로 숨기기** | TV나 트레이 아이콘을 우클릭하고 **트레이로 숨기기**를 선택합니다. 화면과 애니메이션이 멈춰도 한도 조회와 알림은 계속됩니다. 트레이 아이콘을 클릭하거나 우클릭 메뉴에서 **위젯 표시**를 선택하면 원래 위치에 다시 나타납니다. |
 | **자동 채널 전환** | 끄기, 10초, 15초, 30초, 60초 중 선택합니다. **가끔 딴짓하기**를 따로 켜거나 끌 수 있습니다. |
 | **탁상시계** | **시계 고정**으로 PC의 시각과 날짜, 요일을 계속 보거나 **채널에 포함**으로 함께 넘깁니다. **날씨 지역 선택…**에서 도시를 검색하면 기온과 날씨도 표시합니다. |
 | **알림 설정 → 예고음 듣기 · 확정음 듣기** | 두 효과음을 미리 들어 봅니다. 실제 알림은 발생하지 않으며 알림 이력도 바뀌지 않습니다. |
@@ -204,7 +205,7 @@ UpdateCheck=true
 
 ## 🔄 업데이트
 
-TV를 우클릭하고 **ResetCast 정보 → 업데이트 확인**을 선택하세요. 정보창에서 현재 버전을 확인하거나 GitHub 저장소를 열 수도 있습니다.
+TV나 트레이 아이콘을 우클릭하고 **ResetCast 정보 → 업데이트 확인**을 선택하세요. 정보창에서 현재 버전을 확인하거나 GitHub 저장소를 열 수도 있습니다.
 
 <p align="center"><img src="brand/about-ko.png" width="380" alt="ResetCast 정보창의 버전, GitHub 링크와 업데이트 확인 버튼"></p>
 
@@ -213,7 +214,7 @@ TV를 우클릭하고 **ResetCast 정보 → 업데이트 확인**을 선택하�
 <p align="center">
   <img src="brand/update-ko.png" width="760" alt="업데이트 창: 새 버전 안내와 파일 교체 진행 화면">
   <br>
-  <sub>새 버전 안내와 파일 교체 예시입니다. 화면의 1.0.1은 설명용 버전입니다.</sub>
+  <sub>1.0.0에서 1.0.1로 업데이트할 때의 새 버전 안내와 파일 교체 화면입니다.</sub>
 </p>
 
 **지금 업데이트**를 누르면 네 단계를 거치며, 진행 막대 아래의 표시등으로 현재 단계를 보여 줍니다.
@@ -261,6 +262,13 @@ Windows에서 .NET SDK 8 이상, .NET Framework 4.8 SDK와 타기팅 팩, Visual
 <a id="faq"></a>
 
 ## ❓ 자주 묻는 질문
+
+<details>
+<summary><b>숨긴 TV를 다시 보려면 어떻게 하나요?</b></summary>
+
+작업 표시줄의 알림 영역에서 ResetCast 아이콘을 클릭하세요. 아이콘을 찾기 어렵다면 `ResetCast.exe`를 다시 실행해도 됩니다. 실행 중인 TV가 원래 위치에 나타납니다. **종료**를 선택하면 한도 조회와 알림도 멈추며, 다음 실행 때는 TV가 보입니다.
+
+</details>
 
 <details>
 <summary><b>예보가 90%까지 올랐는데 아무 일도 없었어요.</b></summary>

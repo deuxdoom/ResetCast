@@ -23,7 +23,7 @@ Forecast · Heads-up · Confirmed · Your own refill
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="Latest release"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="Total downloads"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="Platform: Windows 10 1903+ and 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~180%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 180 KiB">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~181%20KiB-F2642D?style=flat&labelColor=2f353a" alt="Single exe, about 181 KiB">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT license"></a>
 </p>
 
@@ -53,6 +53,7 @@ A global reset announcement does not mean your own account has refilled yet. Res
 | Know when limits reset | [Quick start](#quick-start) → [Screens](#screens) |
 | Check that *my* limits came back | [How it works](#how-it-works) |
 | Tune alerts and sounds | [Controls](#controls) · [Settings](#settings) |
+| Keep alerts while the TV is hidden | [Hide to tray](#controls) |
 | Get alerts on my phone | [Optional connections](#optional) |
 | Keep a pet instead of a TV | [Pet mode](#pet) |
 | Move to a new version | [Updates](#updates) |
@@ -112,7 +113,7 @@ For your personal limits, ResetCast checks again 20 seconds after each window's 
 <details>
 <summary><b>Highlights</b>　why it stays on all day</summary>
 
-- **About 180 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
+- **About 181 KiB, one file.** No installer and no third-party packages. It runs on the .NET Framework 4.8 that ships with Windows 10 1903+ and Windows 11.
 - **No repeat alarms.** Each alert is recorded once, so restarts and wake-ups never replay old news. A reset that happened before the first launch only becomes a baseline.
 - **Resilient.** It rechecks after sleep, clock changes and network recovery. When a check fails, the last value stays on screen with a `*`.
 - **Private by default.** Personal limits come from the local Codex CLI. ResetCast leaves authentication to the CLI unless you explicitly opt in to direct account reads.
@@ -141,7 +142,7 @@ If the clock appears first or you choose a weather location, it switches to the 
 | **Click** | Hold the next channel for 30 seconds before returning to automatic display. On a global screen, the footer opens the [data source](https://codex-reset.com/). |
 | **Double-click** · `F5` | Refresh now. Global requests still follow the server's pacing. |
 | **Right-click** | Size, **Always on top**, **Pet mode**, sound, Windows notifications, forecast threshold, **Run at sign-in**, **About ResetCast** (version, GitHub and update check) and **Exit**. The tray icon has the same menu. |
-| **Hide to tray** | Right-click the TV or tray icon and choose **Hide to tray**. Limit checks and alerts continue. Click the tray icon or right-click it and choose **Show widget** to bring the TV back to its previous position. |
+| **Hide to tray** | Right-click the TV or tray icon and choose **Hide to tray**. Animations stop while limit checks and alerts continue. Click the tray icon or right-click it and choose **Show widget** to bring the TV back to its previous position. |
 | **Channel rotation** | Choose Off, 10, 15, 30 or 60 seconds. Toggle **Idle antics** independently. |
 | **Desk clock** | Choose **Keep clock on** to show your PC’s time, date and weekday or **Include in rotation** to cycle through it. Use **Choose city…** to add temperature and weather. |
 | **Notifications → Preview watch sound · Preview reset sound** | Play both chimes. No alert is sent and the alert history stays unchanged. |
@@ -204,7 +205,7 @@ UpdateCheck=true
 
 ## 🔄 Updates
 
-Right-click the TV and choose **About ResetCast → Check for updates**. The same window shows your version and links to GitHub.
+Right-click the TV or tray icon and choose **About ResetCast → Check for updates**. The same window shows your version and links to GitHub.
 
 <p align="center"><img src="brand/about.png" width="380" alt="About ResetCast showing the installed version, GitHub link and Check for updates button"></p>
 
@@ -213,7 +214,7 @@ ResetCast checks GitHub for a new release one minute after launch and once a day
 <p align="center">
   <img src="brand/update.png" width="760" alt="Update window: a new version notice and the file swap in progress">
   <br>
-  <sub>Example update notice and file replacement. Version 1.0.1 is shown for illustration.</sub>
+  <sub>Example update from 1.0.0 to 1.0.1, showing the release notice and file replacement.</sub>
 </p>
 
 **Update now** runs four steps, shown by the lights under the progress bar.
@@ -261,6 +262,13 @@ The script packages the C# widget and the native Windows launcher that shows the
 <a id="faq"></a>
 
 ## ❓ FAQ
+
+<details>
+<summary><b>How do I bring back a hidden TV?</b></summary>
+
+Click the ResetCast icon in the Windows notification area. If you can't find the icon, run `ResetCast.exe` again. The existing widget returns to its previous position. Choosing **Exit** stops limit checks and alerts. The TV will be visible the next time you launch it.
+
+</details>
 
 <details>
 <summary><b>The forecast reached 90%, but nothing happened.</b></summary>
