@@ -14,6 +14,7 @@ internal static partial class FullTest
     {
         if (args.Length == 1 && args[0] == "app-server") { TestServer(); return; }
         if (SelfTest.Run() != 0) throw new InvalidDataException("fixtures");
+        if (args.Length == 1 && args[0] == "--tray-test") { TrayChecks(); return; }
         Licenses();
         Font();
         Json();

@@ -48,13 +48,13 @@ internal sealed class Notify : IDisposable
 
     internal bool Show(Notice type, string message)
     {
-        bool visible = screen(type);
+        bool displayed = screen(type);
         bool forwarded = phone?.Publish(type, message) == true;
         bool chime = Sound && type is Notice.Landed or Notice.Away or Notice.Watch or Notice.Change;
         if (!Windows)
         {
-            if (visible && chime && Allowed()) Chime.Play(type is Notice.Landed or Notice.Away);
-            return visible || forwarded;
+            if (displayed && chime && Allowed()) Chime.Play(type is Notice.Landed or Notice.Away);
+            return displayed || forwarded;
         }
 
         if (type <= Notice.Forecast) message += "\n" + Source;
@@ -71,14 +71,15 @@ internal sealed class Notify : IDisposable
         catch (Win32Exception)
         {
             soundUntil = default;
-            return visible || forwarded;
+            return displayed || forwarded;
         }
     }
 
     [DllImport("user32")] private static extern bool DestroyIcon(IntPtr icon);
 
-    internal void Dot(int rgb)
+    internal void Dot(int rgb, bool pending)
     {
+        tray.Text = pending ? Voice.Pick("ResetCast · 새 알림", "ResetCast · New alert") : "ResetCast";
         if (color == rgb) return;
         using var image = new Bitmap(16, 16);
         using (var canvas = Graphics.FromImage(image))

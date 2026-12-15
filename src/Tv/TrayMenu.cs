@@ -57,6 +57,12 @@ internal sealed partial class TvWindow
             Render(true);
         }
         root.Entry(Pick("새로고침", "Refresh"), (_, __) => RefreshData(), MenuGlyph.Refresh).ShortcutKeyDisplayString = "F5";
+        var visibility = root.Entry("", (_, __) => { if (InTray) Open(); else Hide(); });
+        menu.Opening += delegate
+        {
+            visibility.Text = InTray ? Pick("위젯 표시", "Show widget") : Pick("트레이로 숨기기", "Hide to tray");
+            visibility.Tag = InTray ? MenuGlyph.Show : MenuGlyph.Hide;
+        };
         root.Add("-");
         var sizes = root.Entry(Pick("크기", "Size"), glyph: MenuGlyph.Size).DropDownItems;
         foreach (int n in new[] { 75, 100, 150 })

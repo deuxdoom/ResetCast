@@ -13,6 +13,22 @@ internal sealed partial class TvWindow
     private long clickAt, automatic;
     private int page;
     private bool Holding => hover || pressed || dragging || clickAt != 0 || menuOpen || choosing;
+    private bool InTray => live && (!Visible || WindowState == FormWindowState.Minimized);
+
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        if (!live || Disposing) return;
+        if (!Visible)
+        {
+            // 숨기기 직전의 클릭과 전환이 복원 후에 이어지지 않게 합니다.
+            hover = pressed = dragging = false;
+            clickAt = 0;
+            channel = 0;
+            turn = -IdleCycle.TurnMs;
+        }
+        Render(Visible);
+    }
 
     private void Save(IniFile file)
     {

@@ -100,11 +100,11 @@ internal sealed partial class TvWindow : Form
 
     private void Open()
     {
-        Show();
         if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        if (Visible) Render(true);
+        else Show(); // 두 번째 실행으로 복원할 때도 OnVisibleChanged에서 다시 그립니다.
         BringToFront();
         Activate();
-        Render(true);
     }
 
     private bool Display(Notice type)
@@ -131,7 +131,8 @@ internal sealed partial class TvWindow : Form
             _ => null
         };
         noticeUntil = now.AddMinutes(1);
-        return live && Visible && WindowState != FormWindowState.Minimized;
+        // TV가 숨겨져 있어도 트레이에 알림을 표시해야 확정 후 재조회와 중복 방지가 이어집니다.
+        return live;
     }
 
     internal void Dispatch(Action apply)
@@ -185,15 +186,15 @@ internal sealed partial class TvWindow : Form
             noticeUntil = default;
             noticeLine = null;
         }
-        if (Visible && WindowState != FormWindowState.Minimized)
+        notify.Dot(brain.Mode switch
+        {
+            Screen.Watch => Renderer.Amber, Screen.Landed or Screen.Refill => Renderer.Mint,
+            Screen.NoSignal => Renderer.Gray, _ => Renderer.Cyan
+        }, InTray && ShowingNotice);
+        if (!InTray)
         {
             PaintChannel(now, elapsed, ref delay);
             Presented = renderer.Present(Handle);
-            notify.Dot(brain.Mode switch
-            {
-                Screen.Watch => Renderer.Amber, Screen.Landed or Screen.Refill => Renderer.Mint,
-                Screen.NoSignal => Renderer.Gray, _ => Renderer.Cyan
-            });
             if (frame.Mode != Screen.Clock)
                 delay = Math.Min(delay, 60000 - now.ToUnixTimeMilliseconds() % 60000);
         }

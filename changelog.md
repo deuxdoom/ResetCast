@@ -5,6 +5,14 @@ ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니�
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-15
+
+### Added
+
+- **트레이로 숨기기** TV를 우클릭해 위젯을 숨겨도 한도 조회와 리셋 알림은 계속됩니다.
+  - 트레이 아이콘을 클릭하거나 우클릭 메뉴에서 **위젯 표시**를 선택하면 원래 위치로 돌아옵니다.
+  - 숨긴 동안에는 화면 그리기와 애니메이션을 멈춥니다. **종료**로 앱을 닫고 다시 실행하면 위젯이 표시됩니다.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
@@ -38,5 +46,6 @@ ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니�
 - **[웹 체험](https://deuxdoom.github.io/ResetCast/?lang=ko#preview)** 설치나 로그인 없이 알림음을 듣고 TV와 펫, 시계를 조작할 수 있습니다.
   - 웹 체험에서는 예시 한도와 날씨를 사용합니다.
 
-[Unreleased]: https://github.com/deuxdoom/ResetCast/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/deuxdoom/ResetCast/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/deuxdoom/ResetCast/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/deuxdoom/ResetCast/releases/tag/v1.0.0

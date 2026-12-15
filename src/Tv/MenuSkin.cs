@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace ResetCast.Tv;
 
 // brand/menu-icons.svg의 왼쪽부터 한 칸씩 대응합니다.
-internal enum MenuGlyph { Refresh, Size, Pin, Pet, Sound, Alerts, Rotate, Play, Clock, Startup, Web, Package, Info, Exit }
+internal enum MenuGlyph { Refresh, Size, Pin, Pet, Sound, Alerts, Rotate, Play, Clock, Startup, Web, Package, Info, Exit, Hide, Show }
 
 internal static class MenuItems
 {
