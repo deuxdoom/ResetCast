@@ -110,7 +110,7 @@ flowchart LR
 
 **WATCH STARTS** counts down to the start of the announced window. **WATCH ENDS** counts down to its deadline. The date and time below the bar show when the countdown ends. **RESET LANDED!** shows the actual reset time when the announcement includes it.
 
-Reset times use the time zone of your selected weather city. For example, Seoul uses Korea Standard Time (`KST`). If the city's time zone is unavailable, ResetCast uses your PC's time zone.
+Reset times use the time zone of your selected weather city. For example, Seoul uses Korea Standard Time (`KST`). If you picked a city in an earlier version, the next weather update saves its time zone. Until a time zone is available, ResetCast uses your PC's time zone.
 
 For your personal limits, ResetCast checks again 20 seconds after each window's scheduled reset. If usage has not dropped yet, it retries after 30, 60 and 120 seconds, then every 120 seconds. After 10 minutes without a measured drop, it marks the window unconfirmed instead of alerting.
 

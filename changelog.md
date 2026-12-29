@@ -3,7 +3,7 @@
 ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니다.
 이 문서는 [Keep a Changelog 1.1.0](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며, 버전은 [유의적 버전 2.0.0](https://semver.org/lang/ko/)을 사용합니다.
 
-## [1.0.2] - 배포예정
+## [1.0.2] - 2026-12-29
 
 ### Changed
 
@@ -65,6 +65,6 @@ ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니�
 - **[웹 체험](https://deuxdoom.github.io/ResetCast/?lang=ko#preview)** 설치나 로그인 없이 알림음을 듣고 TV와 펫, 시계를 조작할 수 있습니다.
   - 웹 체험에서는 예시 한도와 날씨를 사용합니다.
 
-[1.0.2]: https://github.com/deuxdoom/ResetCast/compare/v1.0.1...HEAD
+[1.0.2]: https://github.com/deuxdoom/ResetCast/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/deuxdoom/ResetCast/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/deuxdoom/ResetCast/releases/tag/v1.0.0
