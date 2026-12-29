@@ -5,7 +5,7 @@ namespace ResetCast.Tv;
 // UI의 단조 시각만 사용합니다. 데이터 조회나 알림 시각에는 관여하지 않습니다.
 internal sealed class IdleCycle
 {
-    internal const int Elapsed = 1, Forecast = 2, Remaining = 3, Pet = 4, Clock = 5;
+    internal const int Elapsed = 1, Forecast = 2, Remaining = 3, Pet = 4, Clock = 5, Watch = 6;
     internal const int TurnMs = 330, ActMs = 2600;
     internal const int ClockPreviewMs = 5000;
     internal int Seconds;
@@ -22,7 +22,7 @@ internal sealed class IdleCycle
 
     internal IdleCycle(IniFile config)
     {
-        Seconds = int.TryParse(config?["ChannelSeconds"], out int s) && s is 0 or 10 or 15 or 30 or 60 ? s : 15;
+        Seconds = Settings.ChannelSeconds(config);
         Play = config?.Enabled("IdlePlay") ?? true;
     }
 
@@ -32,15 +32,16 @@ internal sealed class IdleCycle
         turnAt = playAt = 0;
     }
 
-    internal static int Mask(bool time, bool forecast, bool left, bool pet, bool clock = false) =>
+    internal static int Mask(bool time, bool forecast, bool left, bool pet, bool clock = false, bool watch = false) =>
         (time ? 1 << Elapsed : 0) | (forecast ? 1 << Forecast : 0) |
-        (left ? 1 << Remaining : 0) | (pet ? 1 << Pet : 0) | (clock ? 1 << Clock : 0);
+        (left ? 1 << Remaining : 0) | (pet ? 1 << Pet : 0) | (clock ? 1 << Clock : 0) |
+        (watch ? 1 << Watch : 0);
 
     private static int Next(int page, int mask)
     {
-        for (int i = 0; i < Clock; i++)
+        for (int i = 0; i < Watch; i++)
         {
-            page = page % Clock + 1;
+            page = page % Watch + 1;
             if ((mask & (1 << page)) != 0) return page;
         }
         return 0;
@@ -82,7 +83,7 @@ internal sealed class IdleCycle
 
         // 처음 보는 숫자는 충분히 읽게 하고, 채널 경계에 걸치는 동작은 다음 화면으로 미룹니다.
         if (!Play || !allowAct) { playAt = Act = 0; return Channel; }
-        if (Channel == Clock) { Act = 0; return Channel; }
+        if (Channel is Clock or Watch) { Act = 0; return Channel; }
         if (playAt == 0) playAt = ms + (lastAct == 0 ? 6000 : random.Next(38000, 66001));
         if (Act != 0)
         {

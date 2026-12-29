@@ -29,7 +29,7 @@ internal sealed partial class Brain
         if (state[key] != null) return true;
         if (!Send(key, Notice.Refill, Voice.Refill(week))) return false;
         RefilledWeek = week;
-        refillUntil = now.AddMinutes(10);
+        refillSince = now;
         return true;
     }
 

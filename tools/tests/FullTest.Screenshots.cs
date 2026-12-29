@@ -54,7 +54,8 @@ internal static partial class FullTest
         var frame = new Frame
         {
             Mode = Screen.OnAir, Head = "5H LEFT", Big = "68%", Fraction = .68,
-            Foot = Voice.Pick("주간 47%  리셋 17:50", "WEEK 47% LEFT  RESET 17:50"),
+            Foot = Voice.Pick("주간 47%  다음 리셋", "WEEK 47% LEFT  NEXT RESET"),
+            When = Voice.Pick("12월 14일 17:50", "DEC 14 17:50"), Zone = "KST",
             Global = Renderer.Cyan, Five = Renderer.Cyan, Week = Renderer.Cyan
         };
         using var row = new Bitmap(tv.Image.Width * 3, tv.Image.Height);

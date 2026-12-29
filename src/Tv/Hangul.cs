@@ -10,6 +10,9 @@ internal sealed partial class Renderer
         "LOADING..." => "시간 경과...",
         "FORECAST 24H" => "24시간 예보",
         "! RESET WATCH" => "리셋 예고",
+        "WATCH STARTS" => "예고 시작까지",
+        "WATCH ENDS" => "예고 마감까지",
+        "WATCH TARGET" => "예정 시각까지",
         "RESET LANDED!" => "리셋 확정!",
         "5H REFILLED" => "5시간 충전",
         "WEEKLY REFILL" => "주간 충전",
@@ -19,12 +22,18 @@ internal sealed partial class Renderer
         _ => null
     };
 
-    private void Hangul(string value, float y, float cell, int color, bool glow)
+    private static int TextWidth(string value, int space = 6)
     {
         int widthSum = -1;
-        foreach (char c in value) widthSum += c > 127 && c != '°' ? 10 : 6;
+        foreach (char c in value) widthSum += c == ' ' ? space : c > 127 && c != '°' ? 10 : 6;
+        return widthSum;
+    }
+
+    private void Hangul(string value, float y, float cell, int color, bool glow, int space)
+    {
+        int widthSum = TextWidth(value, space);
         float original = cell;
-        if (widthSum * cell > 172) cell = System.Math.Max(1, 172 / widthSum);
+        if (widthSum * cell > 172) cell = System.Math.Max(1, 172f / widthSum);
         float start = (float)System.Math.Round(120 - widthSum * cell / 2);
         y += (7*original - 9*cell) / 2;
         for (int offset = glow ? 1 : 0; offset >= 0; offset--)
@@ -33,6 +42,7 @@ internal sealed partial class Renderer
             float x = start + offset;
             foreach (char c in value)
             {
+                if (c == ' ') { x += space * cell; continue; }
                 int index = ScreenGlyphs.Characters.IndexOf(c);
                 bool ko = index >= 0;
                 var latin = ko ? 0 : PixelFont.Offset(c);

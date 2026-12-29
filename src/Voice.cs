@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using ResetCast.Sources;
 
 namespace ResetCast;
 
@@ -27,14 +28,18 @@ internal static class Voice
         ? Pick("자리를 비운 동안 리셋되었습니다.", "A global reset landed while you were away.")
         : Pick("글로벌 리셋이 확정되었습니다.", "Global reset landed.");
 
-    internal static string Watch(AlertWindow w, bool update)
+    internal static string Watch(AlertWindow w, bool update, TimeZoneInfo zone = null)
     {
-        var text = update ? Pick("예고 업데이트", "Watch updated") :
+        var text = update ? Pick("리셋 예고가 바뀌었습니다.", "Watch updated.") :
                             Pick("리셋 예고가 떴습니다.", "Reset watch is on.");
-        if ((w?.End ?? w?.Target) is DateTimeOffset at)
-            text += Pick($" {Time(at)}까지 리셋될 가능성이 높습니다.", $" Expected by {Time(at)}.");
-        else if (w?.Start is DateTimeOffset start)
-            text += Pick($" {Time(start)}부터 예고 시간대입니다.", $" Window starts at {Time(start)}.");
+        string Stamp(DateTimeOffset at)
+        {
+            var local = CityTime.Convert(at, zone);
+            return CityTime.Date(local) + " " + CityTime.Label(local, zone);
+        }
+        if (w?.Start is DateTimeOffset start) text += Pick("\n시작 ", "\nStarts ") + Stamp(start);
+        if (w?.End is DateTimeOffset end) text += Pick("\n마감 ", "\nEnds ") + Stamp(end);
+        else if (w?.Target is DateTimeOffset at) text += Pick("\n예정 ", "\nExpected ") + Stamp(at);
         return text;
     }
 

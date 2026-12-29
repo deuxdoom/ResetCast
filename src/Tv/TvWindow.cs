@@ -24,8 +24,8 @@ internal sealed partial class TvWindow : Form
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern bool K32EmptyWorkingSet(IntPtr process);
     private string noticeLine;
-    // 예보와 확정처럼 별도 문구가 없는 알림도 채널 전환보다 우선합니다.
-    private bool ShowingNotice => noticeUntil != default;
+    // 리셋 알림은 Brain의 기한으로 화면과 트레이 표시를 함께 끝냅니다.
+    private bool ShowingNotice => noticeUntil != default || brain.WatchPriority || brain.Mode is Screen.Landed or Screen.Refill;
     private PersonalStatus status;
     private PersonalState current, before;
     private Renderer renderer;
@@ -130,7 +130,8 @@ internal sealed partial class TvWindow : Form
             Notice.Expire => Voice.Pick("적립 리셋 만료 임박", "CREDIT EXPIRES SOON"),
             _ => null
         };
-        noticeUntil = now.AddMinutes(1);
+        noticeUntil = type is Notice.Landed or Notice.Away or Notice.Refill or Notice.Watch or Notice.Change or Notice.Soon
+            ? default : now.AddMinutes(1);
         // TV가 숨겨져 있어도 트레이에 알림을 표시해야 확정 후 재조회와 중복 방지가 이어집니다.
         return live;
     }
@@ -181,10 +182,10 @@ internal sealed partial class TvWindow : Form
         if (clickAt > elapsed) delay = Math.Min(delay, clickAt - elapsed);
         if (page != 0 && !Holding) delay = Math.Min(delay, automatic - elapsed);
         if (now < noticeUntil) delay = Math.Min(delay, (noticeUntil - now).TotalMilliseconds);
-        else if (ShowingNotice)
+        else
         {
             noticeUntil = default;
-            noticeLine = null;
+            if (!brain.WatchPriority) noticeLine = null;
         }
         notify.Dot(brain.Mode switch
         {

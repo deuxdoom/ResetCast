@@ -6,6 +6,13 @@
     "latest_alert.state": "confirmed",
     "age_days": 1.9
   },
+  "cr_forecast_watch": {
+    "latest_alert.kind": "watch",
+    "latest_alert.state": "active",
+    "official_signal.window.start_at": "2026-12-19T05:41:43.000Z",
+    "official_signal.window.end_at": "2026-12-20T00:00:00.000Z",
+    "official_signal.window.target_kind": "deadline"
+  },
   "cr_push_latest": {
     "alert.kind": "reset",
     "alert.event_id": "reset:2131494304573215049",

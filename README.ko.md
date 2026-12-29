@@ -23,7 +23,7 @@
   <a href="https://github.com/deuxdoom/ResetCast/releases/latest"><img src="https://img.shields.io/github/v/release/deuxdoom/ResetCast?sort=semver&style=flat&logo=github&logoColor=white&label=RELEASE&labelColor=2f353a&color=4C8DDB" alt="최신 릴리스"></a>
   <a href="https://github.com/deuxdoom/ResetCast/releases"><img src="https://img.shields.io/github/downloads/deuxdoom/ResetCast/total?style=flat&logo=github&logoColor=white&label=DOWNLOADS&labelColor=2f353a&color=7DB5F0" alt="전체 다운로드 수"></a>
   <img src="https://img.shields.io/badge/PLATFORM-WINDOWS%2010%201903%2B%20%7C%2011-0078d4?style=flat&logo=windows&logoColor=white&labelColor=2f353a" alt="지원 플랫폼: Windows 10 1903 이상과 Windows 11">
-  <img src="https://img.shields.io/badge/SINGLE%20EXE-~181%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 181KiB 단일 실행 파일">
+  <img src="https://img.shields.io/badge/SINGLE%20EXE-~185%20KiB-F2642D?style=flat&labelColor=2f353a" alt="약 185KiB 단일 실행 파일">
   <a href="#license"><img src="https://img.shields.io/badge/LICENSE-MIT-45F0A2?style=flat&labelColor=2f353a" alt="MIT 라이선스"></a>
 </p>
 
@@ -108,12 +108,16 @@ flowchart LR
 > [!IMPORTANT]
 > 예보 확률이나 카운트다운이 0에 도달한 것만으로는 확정 알림을 보내지 않습니다. 확정은 항상 새로 받은 데이터로 판단합니다.
 
+**예고 시작까지**는 예고 구간이 열릴 때까지, **예고 마감까지**는 그 구간이 끝날 때까지 남은 시간입니다. 아래 날짜와 시각은 카운트다운이 끝나는 시점입니다. **리셋 확정!**에서는 공지에 기록된 실제 리셋 시각이 있으면 표시합니다.
+
+날씨 도시를 선택하면 해당 도시의 시간대로 표시합니다. 서울은 한국 표준시(`KST`)입니다. 도시 시간대를 알 수 없으면 PC 시간대를 씁니다.
+
 개인 한도는 각 창의 예정된 리셋 시각으로부터 20초 뒤에 다시 조회합니다. 사용률이 아직 내려가지 않았으면 30초, 60초, 120초 간격으로 다시 확인하고, 이후에는 120초마다 확인합니다. 10분 동안 감소를 확인하지 못하면 알림을 보내지 않고 미확인으로 표시합니다.
 
 <details>
 <summary><b>특징</b>　하루 종일 켜 두어도 되는 이유</summary>
 
-- **약 181KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
+- **약 185KiB, 파일 하나.** 설치 과정과 외부 패키지가 없습니다. Windows 10 1903 이상과 Windows 11에 기본으로 포함된 .NET Framework 4.8에서 실행됩니다.
 - **중복 알림 없음.** 보낸 알림을 기록하므로, 앱을 다시 시작하거나 절전에서 복귀해도 지난 소식을 다시 알리지 않습니다. 처음 실행하기 전에 일어난 리셋은 기준값으로만 저장합니다.
 - **안정적인 복구.** 절전 복귀, 시계 변경, 네트워크 복구 직후에 다시 조회합니다. 조회에 실패하면 마지막 값에 `*`를 붙여 그대로 표시합니다.
 - **기본은 개인정보 보호.** 개인 한도는 로컬 Codex CLI로 조회합니다. 직접 조회를 따로 켜지 않는 한, 인증은 Codex CLI가 담당합니다.
@@ -143,7 +147,8 @@ flowchart LR
 | **더블클릭** · `F5` | 즉시 새로고침합니다. 전체 리셋 정보는 서버가 정한 요청 간격을 지켜서 조회합니다. |
 | **우클릭** | 크기, **항상 위**, **펫 모드**, 효과음, Windows 알림, 예보 기준, **Windows 시작 시 실행**을 설정합니다. **ResetCast 정보**에서 버전과 업데이트를 확인하거나 GitHub 저장소를 열 수 있습니다. **종료**로 앱을 닫습니다. 트레이 아이콘에서도 같은 메뉴를 사용할 수 있습니다. |
 | **트레이로 숨기기** | TV나 트레이 아이콘을 우클릭하고 **트레이로 숨기기**를 선택합니다. 화면과 애니메이션이 멈춰도 한도 조회와 알림은 계속됩니다. 트레이 아이콘을 클릭하거나 우클릭 메뉴에서 **위젯 표시**를 선택하면 원래 위치에 다시 나타납니다. |
-| **자동 채널 전환** | 끄기, 10초, 15초, 30초, 60초 중 선택합니다. **가끔 딴짓하기**를 따로 켜거나 끌 수 있습니다. |
+| **자동 채널 전환** | 예고와 확정도 선택한 간격(10·15·30·60초)만큼 표시한 뒤 넘어갑니다. 유효한 예고는 순환 중 다시 보입니다. **끄기**로 설정하면 예고가 유효한 동안 화면을 유지하고, 확정 화면은 클릭해서 닫습니다. |
+| **가끔 딴짓하기** | 채널 전환과 별도로 대기 동작을 켜거나 끕니다. |
 | **탁상시계** | **시계 고정**으로 PC의 시각과 날짜, 요일을 계속 보거나 **채널에 포함**으로 함께 넘깁니다. **날씨 지역 선택…**에서 도시를 검색하면 기온과 날씨도 표시합니다. |
 | **알림 설정 → 예고음 듣기 · 확정음 듣기** | 두 효과음을 미리 들어 봅니다. 실제 알림은 발생하지 않으며 알림 이력도 바뀌지 않습니다. |
 
@@ -214,7 +219,7 @@ TV나 트레이 아이콘을 우클릭하고 **ResetCast 정보 → 업데이트
 <p align="center">
   <img src="brand/update-ko.png" width="760" alt="업데이트 창: 새 버전 안내와 파일 교체 진행 화면">
   <br>
-  <sub>1.0.0에서 1.0.1로 업데이트할 때의 새 버전 안내와 파일 교체 화면입니다.</sub>
+  <sub>1.0.1에서 1.0.2로 업데이트할 때의 새 버전 안내와 파일 교체 화면입니다.</sub>
 </p>
 
 **지금 업데이트**를 누르면 네 단계를 거치며, 진행 막대 아래의 표시등으로 현재 단계를 보여 줍니다.

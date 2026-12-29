@@ -177,8 +177,8 @@ internal static partial class FullTest
     {
         // 한국어는 릴리스 본문을 읽고 영어 예시에는 같은 항목을 번역해 표시합니다.
         string ko = File.ReadAllText(Path.Combine(FixtureDirectory(), "..", "..", "release.md"));
-        string en = "- **Hide to tray**\u3000Keep alerts while the TV is hidden.\n" +
-            "- **Menu**\u3000Icons and text stay apart at larger scales.";
+        string en = "- **Reset watch**\u3000See the date in your weather city's time zone.\n" +
+            "- **Channel rotation**\u3000Alerts follow your chosen interval.";
         var prior = CultureInfo.CurrentUICulture;
         try
         {

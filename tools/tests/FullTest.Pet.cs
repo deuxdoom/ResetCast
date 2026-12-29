@@ -45,7 +45,8 @@ internal static partial class FullTest
         foreach (float scale in new[] { .75f, 1, 1.5f, 2.25f })
         {
             using var tv = new Renderer(scale);
-            var frame = new Frame { Mode = Screen.OnAir, Head = "ON AIR", Fraction = .42 };
+            var frame = new Frame { Mode = Screen.OnAir, Head = "5H LEFT", Big = "42%", Fraction = .42,
+                Foot = "NEXT RESET", When = "DEC 30 16:59", Zone = "KST" };
             for (int i = 0; i <= 10; i++)
             {
                 tv.DrawPet(frame, 0, 0, reveal: i / 10f);

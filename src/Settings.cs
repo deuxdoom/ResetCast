@@ -11,6 +11,9 @@ internal sealed class Settings
     internal readonly IniFile State;
     internal readonly Log Log;
 
+    internal static int ChannelSeconds(IniFile config) =>
+        int.TryParse(config?["ChannelSeconds"], out int s) && s is 0 or 10 or 15 or 30 or 60 ? s : 15;
+
     internal Settings() : this(AppDomain.CurrentDomain.BaseDirectory,
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) { }
 
@@ -29,6 +32,7 @@ internal sealed class Settings
             Config["WeatherCity"] = "";
             Config["WeatherLat"] = "";
             Config["WeatherLon"] = "";
+            Config["WeatherZone"] = "";
             Config["Sound"] = "true";
             Config["WindowsNotifications"] = "true";
             Config["ForecastAlerts"] = "true";

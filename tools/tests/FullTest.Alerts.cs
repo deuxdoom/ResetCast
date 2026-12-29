@@ -11,6 +11,7 @@ internal static partial class FullTest
     private static void AlertChecks()
     {
         OutOfOrderChecks();
+        AlertDurationChecks();
         var t = new DateTimeOffset(2026, 12, 14, 1, 1, 0, TimeSpan.Zero);
         var events = new List<Notice>();
         var state = new IniFile();
@@ -38,8 +39,10 @@ internal static partial class FullTest
         Feed(fc, J.Parse(watch));
         Require(events.Count == 1 && events[0] == Notice.Watch && brain.Mode == Screen.Watch, "active once");
         Feed(fc, J.Parse(watch.Replace("01:22", "01:24")));
-        Require(events.Count == 2 && events[1] == Notice.Change &&
-                brain.Tick(t) == t.AddMinutes(5), "watch update");
+        Require(events.Count == 2 && events[1] == Notice.Change && brain.WatchPriority &&
+                brain.Tick(t) == t.AddSeconds(15), "watch update");
+        Require(brain.Tick(t.AddSeconds(15)) == t.AddMinutes(5) && !brain.WatchPriority,
+                "watch rotates before reminder");
         brain.Tick(t.AddMinutes(5));
         brain.Tick(t.AddMinutes(23));
         Require(events.Count == 3 && events[2] == Notice.Soon && brain.Mode == Screen.OnAir, "watch expiry");
@@ -84,6 +87,53 @@ internal static partial class FullTest
         brain = new Brain(state, null, t, Show);
         Feed(push, latest);
         Require(state["reset:fail"] != null, "redelivered");
+    }
+
+    private static void AlertDurationChecks()
+    {
+        var t = new DateTimeOffset(2026, 12, 29, 1, 20, 0, TimeSpan.Zero);
+        foreach (int seconds in new[] { 0, 10, 15, 30, 60 })
+        {
+            var config = new IniFile { ["ChannelSeconds"] = seconds.ToString() };
+            int shown = 0, reads = 0;
+            var brain = new Brain(new IniFile(), config, t.AddMinutes(-1), (_, _) => { shown++; return true; });
+            brain.RequestRead = () => reads++;
+            var watch = new GlobalState
+            {
+                Official = true, WatchId = "watch", ForecastUntil = t.AddMinutes(30),
+                Window = new AlertWindow { Start = t.AddHours(-1), End = t.AddHours(28) }
+            };
+            brain.Global(ResetFeed.Forecast, watch, t);
+            var due = seconds == 0 ? watch.ForecastUntil : t.AddSeconds(seconds);
+            Require(brain.Tick(t) == due && brain.WatchPriority, "first watch interval");
+            brain.Global(ResetFeed.Forecast, watch.Copy(), t.AddSeconds(2));
+            Require(brain.Tick(t.AddSeconds(2)) == due && shown == 1, "duplicate does not extend watch");
+            brain.Tick(due.AddMilliseconds(-1));
+            Require(brain.WatchPriority, "full watch dwell");
+            brain.Tick(due);
+            Require(!brain.WatchPriority && brain.Mode == (seconds == 0 ? Screen.NoSignal : Screen.Watch),
+                "watch remains eligible until expiry");
+
+            var at = t.AddHours(1);
+            var reset = new GlobalState { Kind = "reset", ResetAt = at, ResetId = "next", PushUntil = at.AddMinutes(30) };
+            brain.Global(ResetFeed.Push, reset, at);
+            due = seconds == 0 ? reset.PushUntil : at.AddSeconds(seconds);
+            Require(brain.Tick(at) == due && brain.LandedAt == at && brain.Mode == Screen.Landed, "reset interval");
+            brain.Global(ResetFeed.Push, reset, at.AddSeconds(3));
+            brain.Tick(due.AddMilliseconds(-1));
+            Require(brain.Mode == Screen.Landed && reads == 1 && shown == 2, "one alert and one personal read");
+            brain.Tick(due);
+            if (seconds == 0)
+            {
+                Require(brain.Mode == Screen.Landed, "rotation disabled keeps reset");
+                config["ChannelSeconds"] = "10";
+                brain.Tick(due);
+            }
+            Require(brain.Mode == (seconds == 0 ? Screen.NoSignal : Screen.OnAir), "return from reset");
+            config["ChannelSeconds"] = "0";
+            brain.Tick(due.AddMinutes(5));
+            Require(brain.Mode != Screen.Landed, "old reset never reappears");
+        }
     }
 
     private static void OutOfOrderChecks()

@@ -45,7 +45,7 @@ internal static class SelfTest
     {
         string root = FixtureDirectory();
         var tests = (Dictionary<string, object>)J.Parse(File.ReadAllText(Path.Combine(root, "contract.json")));
-        Require(tests.Count == 9, "fixture count");
+        Require(tests.Count == 10, "fixture count");
         foreach (var test in tests)
         {
             string name = test.Key + ".json";

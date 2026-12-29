@@ -94,12 +94,14 @@ dotnet run --project tools/tests/ResetCast.Tests.csproj -c Release -- --screensh
 | FORECAST | `FORECAST 24H` | 24시간 확률 `72%` | 확률 | Cyan |
 | 잔여 한도 | `5H LEFT` / `WEEKLY LEFT` | 잔여 한도 `68%` | 잔여율 | Cyan |
 | 탁상시계 | 날짜와 요일 | 현지 시각 `14:25` | 날씨와 기온 | Cyan, Mint |
-| WATCH | `! RESET WATCH` | 남은 시간 `02:14` | 예고 창의 경과율 | Amber, 테두리 깜빡임 |
+| WATCH | `WATCH STARTS` / `WATCH ENDS` | 남은 시간 `30H 39M` | 예고 창의 경과율 | Amber, 테두리 깜빡임 |
 | LANDED | `RESET LANDED!` | `100%` | 가득 참 | Mint, 반짝임 |
 | REFILL | `5H REFILLED` / `WEEKLY REFILL` | `100%` | 가득 참 | Mint |
 | NO SIGNAL | `NO SIGNAL` | 없음 | 없음 | 회색 노이즈 |
 
-- **출처 표기 규칙**: 글로벌 데이터를 보여 주는 화면(FORECAST, WATCH, LANDED)에서는 바닥글이 `맥락 문구 ↔ DATA: CODEX-RESET.COM`을 5초마다 번갈아 표시합니다. 바닥글을 클릭하면 `https://codex-reset.com/`을 엽니다.
+- 예고 시작 전에는 시작까지, 시작 후에는 마감까지 남은 시간과 해당 날짜를 표시합니다. 확정 화면은 실제 리셋 시각을, 충전 화면은 다음 리셋 예정 시각을 표시합니다. 날짜는 진행 바 아래 1.5배 크기로 유지합니다. 머리글에 날씨 도시의 시간대 또는 PC 시간대를 표시합니다.
+- 예고와 확정도 자동 채널 전환 간격을 따릅니다. 예고가 유효하면 순환 중 다시 나타납니다. 자동 전환을 끄면 해당 상태를 유지합니다.
+- 글로벌 화면의 바닥글은 `DATA: CODEX-RESET.COM`을 표시합니다. 별도 안내 문구가 있으면 5초마다 출처와 번갈아 표시합니다. 바닥글을 클릭하면 `https://codex-reset.com/`을 엽니다.
 - 배지: 서비스 장애는 화면 오른쪽 위 `SVC` 빨간 점으로, 오래된 데이터는 큰 숫자 뒤 `*`로 표시합니다.
 
 ### 6.3 애니메이션

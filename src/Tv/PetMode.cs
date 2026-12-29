@@ -77,7 +77,7 @@ internal sealed partial class Renderer
         g.TranslateTransform((28 + step) * scale, 0);
         g.ScaleTransform(.96f * scale, .96f * scale);
         // 실제 경과율과 세 LED는 그대로 두고 문자 영역만 표정으로 바꿉니다.
-        if (reveal >= Pet.FaceAt) frame.Head = frame.Big = frame.Foot = null;
+        if (reveal >= Pet.FaceAt) frame.Head = frame.Big = frame.Foot = frame.When = frame.Zone = null;
         frame.Hover = false;
         Pet.Draw(g, petBody, row, index, frame, reveal);
         g.Restore(state);

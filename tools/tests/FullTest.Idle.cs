@@ -28,8 +28,11 @@ internal static partial class FullTest
                 Step(115099) == Elapsed && Step(115100) == Forecast, "resume with fresh dwell");
         pages = Mask(true, false, true, false);
         Require(Step(115200) == Elapsed && Step(130200) == Remaining, "skip missing forecast");
+        pages |= 1 << Watch;
+        Require(Step(145200) == Watch && delay == 15000 && Step(160199) == Watch && cycle.Act == 0 &&
+                Step(160200) == Elapsed, "live watch returns in rotation without antics");
         pages = Mask(false, true, false, false);
-        Require(Step(140000) == Forecast && Step(180000) == Forecast, "forecast only");
+        Require(Step(170000) == Forecast && Step(180000) == Forecast, "forecast only");
         pages = 0;
         Require(Step(180001) == 0 && cycle.Act == 0 && delay == double.MaxValue, "no channels");
         cycle.Play = false;

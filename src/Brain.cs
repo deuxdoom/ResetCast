@@ -10,7 +10,7 @@ internal enum Notice { Landed, Away, Watch, Change, Soon, Forecast, Before, Refi
 // 입력과 시간 경과를 UI 스레드에서 차례로 처리합니다. 판정 시각은 호출자가 공급합니다.
 internal sealed partial class Brain
 {
-    private readonly IniFile state;
+    private readonly IniFile state, config;
     private readonly Log log;
     private readonly Func<Notice, string, bool> show;
     private readonly bool firstRun;
@@ -18,10 +18,13 @@ internal sealed partial class Brain
     internal int Threshold { get; set; }
     private readonly DateTimeOffset started;
     private GlobalState global = new GlobalState();
-    private DateTimeOffset landedUntil, refillUntil, resumed, next;
+    private DateTimeOffset landedSince, refillSince, watchSince, resumed, next;
     private bool refresh;
 
     internal Screen Mode { get; private set; }
+    internal bool WatchPriority { get; private set; }
+    internal DateTimeOffset? LandedAt { get; private set; }
+    internal TimeZoneInfo DisplayZone { get; set; }
     internal Action RequestRead;
     internal GlobalState GlobalData => global;
 
@@ -31,6 +34,7 @@ internal sealed partial class Brain
     internal Brain(IniFile state, IniFile config, DateTimeOffset start, Func<Notice, string, bool> show)
     {
         this.state = state;
+        this.config = config;
         firstRun = state["ResetCursor"] == null;
         this.show = show;
         started = start;
@@ -50,8 +54,19 @@ internal sealed partial class Brain
         if (due > now && due < next) next = due.Value;
     }
 
-    internal void Acknowledge() => landedUntil = default;
+    internal void Acknowledge() => landedSince = refillSince = default;
     internal void Resume(DateTimeOffset now) => resumed = now;
+
+    private bool Active(ref DateTimeOffset since, DateTimeOffset now)
+    {
+        if (since == default) return false;
+        int seconds = Settings.ChannelSeconds(config);
+        if (seconds == 0) return true;
+        var until = since.AddSeconds(seconds);
+        if (now >= until) { since = default; return false; }
+        At(until, now);
+        return true;
+    }
 
     internal DateTimeOffset Tick(DateTimeOffset now)
     {
@@ -59,20 +74,22 @@ internal sealed partial class Brain
         At(global.PushUntil, now);
         At(global.ForecastUntil, now);
         At(global.StatusUntil, now);
-        At(landedUntil, now);
-        At(refillUntil, now);
+        bool landed = Active(ref landedSince, now);
+        bool refill = Active(ref refillSince, now);
         bool forecast = global.ForecastUntil > now;
         bool signal = forecast || global.PushUntil > now || global.StatusUntil > now || personal != null;
         if (forecast && global.StartHour != null && global.EndHour != null)
             At(DateTimeOffset.FromUnixTimeSeconds((now.ToUnixTimeSeconds() / 3600 + 1) * 3600), now);
-        Mode = now < landedUntil ? Screen.Landed :
+        Mode = landed ? Screen.Landed :
                global.Watch(now) ? Screen.Watch :
-               now < refillUntil ? Screen.Refill :
+               refill ? Screen.Refill :
                forecast && (global.Probability24 >= Threshold || global.InWindow(now)) ? Screen.Forecast :
                signal ? Screen.OnAir : Screen.NoSignal;
 
         if (global.Watch(now)) Watch(now);
-        else if (Mode == Screen.Forecast && ForecastAlerts && global.Probability24 >= Threshold &&
+        else watchSince = default;
+        WatchPriority = Active(ref watchSince, now);
+        if (Mode == Screen.Forecast && ForecastAlerts && global.Probability24 >= Threshold &&
                  !(global.LastResetAt < global.ResetAt))
         {
             string cycle = Stamp(global.LastResetAt ?? global.ResetAt);
@@ -142,7 +159,9 @@ internal sealed partial class Brain
             if (state[key] == null)
             {
                 if (!Send(key, away ? Notice.Away : Notice.Landed, Voice.Landed(away))) return;
-                landedUntil = now.AddMinutes(30);
+                LandedAt = at;
+                landedSince = now;
+                refillSince = default;
                 personal = null;
                 readAfter = now;
                 refresh = true;
@@ -161,12 +180,16 @@ internal sealed partial class Brain
             "/" + w?.TargetKind + "/" + (w?.Start == null && w?.End == null && w?.Target == null ? w?.Label : ""));
         string key = "watch:" + id + ":" + window;
         bool changed = state["WatchCursor"] == id;
-        if (Send(key, changed ? Notice.Change : Notice.Watch, Voice.Watch(w, changed)))
+        if (state[key] == null && Send(key, changed ? Notice.Change : Notice.Watch, Voice.Watch(w, changed, DisplayZone)))
+        {
+            watchSince = now;
             state["WatchCursor"] = id;
+        }
         if (!global.Official || !(w?.Start > now)) return;
         var alert = w.Start.Value.AddMinutes(-10);
         At(alert, now);
-        if (now >= alert && state[key] != null)
-            Send("soon:" + id + ":" + Stamp(w.Start), Notice.Soon, Voice.Soon(w.Start.Value, now));
+        if (now >= alert && state[key] != null &&
+            Send("soon:" + id + ":" + Stamp(w.Start), Notice.Soon, Voice.Soon(w.Start.Value, now)))
+            watchSince = now;
     }
 }

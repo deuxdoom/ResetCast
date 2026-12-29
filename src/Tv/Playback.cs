@@ -13,7 +13,10 @@ internal sealed partial class TvWindow
 
     private int SelectChannel(DateTimeOffset now, long ms, ref double delay)
     {
-        bool normal = brain.Mode is Screen.OnAir or Screen.Forecast;
+        // 새 예고만 먼저 보여 주고, 유효한 동안에는 일반 순환에 포함합니다.
+        bool watch = brain.Mode == Screen.Watch;
+        if (watch && cycle.Seconds == 0) { cycle.Reset(); return page; }
+        bool normal = watch || brain.Mode is Screen.OnAir or Screen.Forecast;
         if (clockMode == "fixed" && page == 0 && !ShowingNotice && (normal || brain.Mode == Screen.NoSignal))
         {
             cycle.Reset();
@@ -22,7 +25,7 @@ internal sealed partial class TvWindow
         if (page != 0 || !normal || ShowingNotice || brain.ShortUnknown || brain.WeekUnknown)
         {
             cycle.Reset();
-            return page;
+            return watch && page == 0 && !ShowingNotice ? IdleCycle.Elapsed : page;
         }
         var w = current?.FiveHour ?? current?.Weekly;
         var data = brain.GlobalData;
@@ -32,8 +35,11 @@ internal sealed partial class TvWindow
                      errors[0] == null && errors[1] == null && errors[2] == null;
         bool pet = petMode && clear;
         int mask = IdleCycle.Mask(personal && w.ResetsAt > now, forecast, personal, pet,
-                                  clockMode == "rotate" && clear && cycle.Seconds > 0);
+                                  clockMode == "rotate" && clear && cycle.Seconds > 0,
+                                  watch);
         int home = brain.Mode == Screen.Forecast ? IdleCycle.Forecast : pet ? IdleCycle.Pet : IdleCycle.Elapsed;
+        // 한도나 예보를 아직 받지 못해도 예고가 유일한 채널로 고정되지 않게 합니다.
+        if (mask == 1 << IdleCycle.Watch) mask |= 1 << IdleCycle.Elapsed;
         return cycle.Select(ms, mask, home, Holding, ref delay, clear);
     }
 

@@ -8,6 +8,17 @@ internal sealed class City
 {
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
     internal readonly string Label, Latitude, Longitude;
+    internal string ZoneId { get; private set; }
+    internal TimeZoneInfo Zone { get; private set; }
+
+    internal bool SetZone(string id)
+    {
+        var zone = CityTime.Resolve(id);
+        if (zone == null) return false;
+        Zone = zone;
+        ZoneId = id;
+        return true;
+    }
 
     private City(string label, double lat, double lon)
     {
@@ -19,14 +30,16 @@ internal sealed class City
 
     public override string ToString() => Label;
     internal string Path => "/v1/forecast?latitude=" + Latitude + "&longitude=" + Longitude +
-        "&current=temperature_2m,weather_code,is_day&timeformat=unixtime";
+        "&current=temperature_2m,weather_code,is_day&timeformat=unixtime" + (Zone == null ? "&timezone=auto" : "");
 
-    private static City Create(string label, double lat, double lon)
+    private static City Create(string label, double lat, double lon, string zone)
     {
         if (string.IsNullOrWhiteSpace(label) || label.Length > 128 ||
             !(Math.Abs(lat) <= 90 && Math.Abs(lon) <= 180)) return null;
         foreach (char c in label) if (char.IsControl(c)) return null;
-        return new City(label, lat, lon);
+        var city = new City(label, lat, lon);
+        city.SetZone(zone);
+        return city;
     }
 
     internal static City Load(IniFile ini)
@@ -34,7 +47,7 @@ internal sealed class City
         const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
         return double.TryParse(ini?["WeatherLat"], style, Invariant, out double lat) &&
                double.TryParse(ini?["WeatherLon"], style, Invariant, out double lon)
-               ? Create(ini["WeatherCity"], lat, lon) : null;
+               ? Create(ini["WeatherCity"], lat, lon, ini["WeatherZone"]) : null;
     }
 
     internal static List<City> Results(string json)
@@ -50,7 +63,7 @@ internal sealed class City
                     !(J.Get(row, "longitude") is double lon)) continue;
                 if (J.Get(row, "admin1") is string area && area != name) name += ", " + area;
                 if (J.Get(row, "country_code") is string code) name += " (" + code + ")";
-                var city = Create(name, lat, lon);
+                var city = Create(name, lat, lon, J.Get(row, "timezone") as string);
                 if (city != null) result.Add(city);
                 if (result.Count >= 8) break;
             }
@@ -67,12 +80,14 @@ internal sealed class Weather
     internal readonly DateTimeOffset At;
     internal readonly Sky Icon;
     internal readonly int Temperature;
+    internal readonly string ZoneId;
 
-    private Weather(DateTimeOffset at, Sky icon, int temperature)
+    private Weather(DateTimeOffset at, Sky icon, int temperature, string zone)
     {
         At = at;
         Icon = icon;
         Temperature = temperature;
+        ZoneId = zone;
     }
 
     internal bool Fresh(DateTimeOffset now) => At <= now.AddMinutes(5) && At > now.AddHours(-1);
@@ -82,7 +97,8 @@ internal sealed class Weather
         if (json == null) return null;
         try
         {
-            var current = J.Get(J.Parse(json), "current");
+            var data = J.Parse(json);
+            var current = J.Get(data, "current");
             if (!(J.Get(current, "time") is double ts) || ts < 0 || ts > 253402300799 || ts % 1 != 0 ||
                 !(J.Get(current, "temperature_2m") is double temp) || temp < -100 || temp > 70 ||
                 !(J.Get(current, "weather_code") is double code) || code % 1 != 0 ||
@@ -100,7 +116,7 @@ internal sealed class Weather
             };
             if (!sky.HasValue) return null;
             var report = new Weather(DateTimeOffset.FromUnixTimeSeconds((long)ts), sky.Value,
-                                     (int)Math.Round(temp, MidpointRounding.AwayFromZero));
+                                     (int)Math.Round(temp, MidpointRounding.AwayFromZero), J.Get(data, "timezone") as string);
             return report.Fresh(now) ? report : null;
         }
         catch (FormatException) { return null; }

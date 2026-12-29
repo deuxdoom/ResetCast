@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using ResetCast.Sources;
 using static ResetCast.Tv.Renderer;
 using static ResetCast.Voice;
@@ -9,7 +8,36 @@ namespace ResetCast.Tv;
 internal sealed partial class TvWindow
 {
     private static bool Public(Screen mode) => mode is Screen.Forecast or Screen.Watch or Screen.Landed;
-    private static string Local(DateTimeOffset? at) => at?.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
+    internal static void ShowDate(ref Frame frame, DateTimeOffset? at, TimeZoneInfo zone)
+    {
+        if (!at.HasValue) return;
+        var local = CityTime.Convert(at.Value, zone);
+        frame.When = CityTime.Date(local);
+        frame.Zone = CityTime.Label(local, zone);
+    }
+
+    internal static void WatchFace(ref Frame frame, AlertWindow window, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        var end = window?.End ?? window?.Target;
+        bool early = window?.Start > now;
+        var to = early ? window.Start : end;
+        if (!(to > now))
+        {
+            frame.Head = "! RESET WATCH";
+            frame.Big = "--:--";
+            frame.Foot = Pick("확정 대기 중", "AWAITING CONFIRMATION");
+            return;
+        }
+        frame.Head = early ? "WATCH STARTS" : window.End != null || window.TargetKind == "deadline"
+            ? "WATCH ENDS" : "WATCH TARGET";
+        long minutes = (long)Math.Ceiling((to.Value - now).TotalMinutes);
+        frame.Big = (minutes >= 60 ? minutes / 60 + Pick("시간 ", "H ") : "") + minutes % 60 + Pick("분", "M");
+        if (window.Start < end)
+            frame.Fraction = Math.Max(0, (now - window.Start.Value).TotalSeconds / (end.Value - window.Start.Value).TotalSeconds);
+        ShowDate(ref frame, to, zone);
+        frame.Foot = Notify.Source;
+    }
+
     private static string Remaining(TimeSpan span)
     {
         int m = (int)Math.Max(0, Math.Ceiling(span.TotalMinutes));
@@ -71,7 +99,10 @@ internal sealed partial class TvWindow
                 Pick("한도 정보 없음", "NO LIMIT DATA") :
                 (current.FiveHour != null && current.Weekly != null ? Pick("주간 ", "WEEK ") +
                     (100-current.Weekly.UsedPercent) + Pick("%  ", "% LEFT  ") : "") +
-                (current.AvailableCount is int n ? Pick("적립 ", "CREDITS ") + n : Pick("리셋 ", "RESET ") + Local(w.ResetsAt));
+                (current.AvailableCount is int n ? Pick("적립 ", "CREDITS ") + n :
+                    w.ResetsAt > now ? Pick("다음 리셋", "NEXT RESET") : Pick("남은 한도", "LIMIT REMAINING"));
+            if (w?.ResetsAt > now && current.AvailableCount == null)
+                ShowDate(ref f, w.ResetsAt, brain.DisplayZone);
             return Mark(f, now);
         }
         switch (mode)
@@ -81,25 +112,19 @@ internal sealed partial class TvWindow
                 f.Big = "100%";
                 f.Fraction = 1;
                 f.Foot = Outcome();
+                ShowDate(ref f, brain.LandedAt, brain.DisplayZone);
                 break;
             case Screen.Refill:
                 f.Head = brain.RefilledWeek ? "WEEKLY REFILL" : "5H REFILLED";
                 f.Big = "100%";
                 f.Fraction = 1;
                 var next = (brain.RefilledWeek ? current?.Weekly : current?.FiveHour)?.ResetsAt;
-                f.Foot = next > now ? Pick("다음 리셋 ", "NEXT RESET ") + Local(next) :
+                if (next > now) ShowDate(ref f, next, brain.DisplayZone);
+                f.Foot = next > now ? Pick("다음 리셋 예정", "NEXT RESET") :
                     Pick("사용량 감소 확인", "USAGE DROP CONFIRMED");
                 break;
             case Screen.Watch:
-                f.Head = "! RESET WATCH";
-                var w = data.Window;
-                var end = w?.End ?? w?.Target;
-                var to = w?.Start > now ? w.Start : end;
-                f.Big = to > now ? Remaining(to.Value - now) : "--:--";
-                if (w?.Start < end)
-                    f.Fraction = Math.Min(1, Math.Max(0, (now-w.Start.Value).TotalSeconds / (end.Value-w.Start.Value).TotalSeconds));
-                f.Foot = w?.Start < end ? Pick("예고 ", "WINDOW ") + Local(w.Start) + "-" + Local(end) :
-                    to > now ? Pick("현지 시각 ", "LOCAL ") + Local(to) : Pick("확정 대기 중", "AWAITING CONFIRMATION");
+                WatchFace(ref f, data.Window, now, brain.DisplayZone);
                 break;
             case Screen.Forecast:
                 f.Head = "FORECAST 24H";

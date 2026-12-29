@@ -22,6 +22,7 @@ internal sealed partial class TvWindow
             "fixed" => "fixed", "off" => "off", _ => "rotate"
         };
         city = City.Load(settings?.Config);
+        brain.DisplayZone = city?.Zone;
         var clock = menu.Items.Entry(Pick("탁상시계", "Desk clock"), glyph: MenuGlyph.Clock).DropDownItems;
         void Mode(string value, string label)
         {
@@ -81,6 +82,7 @@ internal sealed partial class TvWindow
     {
         StopWeather();
         city = value;
+        brain.DisplayZone = city?.Zone;
         if (city != null)
         {
             if (clockMode == "off") clockMode = "rotate";
@@ -93,6 +95,7 @@ internal sealed partial class TvWindow
             ini["WeatherCity"] = city?.Label ?? "";
             ini["WeatherLat"] = city?.Latitude ?? "";
             ini["WeatherLon"] = city?.Longitude ?? "";
+            ini["WeatherZone"] = city?.ZoneId ?? "";
             ini["ClockMode"] = clockMode;
             Save(ini);
         }
@@ -108,7 +111,7 @@ internal sealed partial class TvWindow
         weather = null;
     }
 
-    // 시계가 보일 때만 갱신합니다. 중복 요청과 지역 변경 전의 응답은 버립니다.
+    // 구버전의 도시 설정은 첫 날씨 응답에서 시간대도 함께 복원합니다.
     private void UpdateClock(DateTimeOffset now, long ms, ref double delay)
     {
         if (city == null || clockMode == "off") return;
@@ -128,6 +131,15 @@ internal sealed partial class TvWindow
             Dispatch(() =>
             {
                 if (client != weatherClient) return;
+                if (city.Zone == null && city.SetZone(report?.ZoneId))
+                {
+                    brain.DisplayZone = city.Zone;
+                    if (settings != null)
+                    {
+                        settings.Config["WeatherZone"] = city.ZoneId;
+                        Save(settings.Config);
+                    }
+                }
                 weather = report;
                 waiting = false;
                 weatherDue = uptime.ElapsedMilliseconds + (report == null ? 5 : 15) * 60000L;

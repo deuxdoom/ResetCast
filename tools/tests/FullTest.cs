@@ -26,6 +26,7 @@ internal static partial class FullTest
         SettingsChecks();
         IdleChecks();
         ClockChecks();
+        ResetDisplayChecks();
         RefillChecks();
         UpdateChecks(args.Length == 2 && args[0] == "--update-preview" ? args[1] : null);
         if (args.Length == 2 && args[0] == "--update-images") UpdateImages(args[1]);

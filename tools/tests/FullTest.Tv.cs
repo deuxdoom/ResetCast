@@ -53,17 +53,22 @@ internal static partial class FullTest
 
     private static Frame[] Samples()
     {
-        Frame Sample(Screen mode, string head, string big, string foot, double value, int global = Renderer.Cyan) =>
+        Frame Sample(Screen mode, string head, string big, string foot, double value, int global = Renderer.Cyan,
+                     string when = null) =>
             new Frame { Mode = mode, Head = head, Big = big, Foot = foot, Fraction = value, Global = global,
+                When = when, Zone = when == null ? null : "KST",
                 Five = mode == Screen.Refill ? Renderer.Mint : mode == Screen.OnAir ? 0 : Renderer.Cyan,
                 Week = mode == Screen.Landed ? Renderer.Mint : Renderer.Cyan };
         return new[]
         {
             Sample(Screen.OnAir, "LOADING...", "27%", Voice.Pick("주간 리셋까지 5일 2시간", "WEEKLY RESET IN 5D 2H"), .27),
             Sample(Screen.Forecast, "FORECAST 24H", "72%", Notify.Source, .72),
-            Sample(Screen.Watch, "! RESET WATCH", "02:14", Voice.Pick("예고 13:00-15:00", "WINDOW 13:00-15:00"), 0, Renderer.Amber),
-            Sample(Screen.Landed, "RESET LANDED!", "100%", Voice.Pick("주간 사용량 감소", "WEEKLY USAGE DOWN"), 1, Renderer.Mint),
-            Sample(Screen.Refill, "5H REFILLED", "100%", Voice.Pick("다음 리셋 18:42", "NEXT RESET 18:42"), 1),
+            Sample(Screen.Watch, "WATCH ENDS", Voice.Pick("30시간 39분", "30H 39M"), Notify.Source, .01,
+                Renderer.Amber, Voice.Pick("12월 30일 16:59", "DEC 30 16:59")),
+            Sample(Screen.Landed, "RESET LANDED!", "100%", Voice.Pick("주간 사용량 감소", "WEEKLY USAGE DOWN"), 1,
+                Renderer.Mint, Voice.Pick("12월 30일 13:42", "DEC 30 13:42")),
+            Sample(Screen.Refill, "5H REFILLED", "100%", Voice.Pick("다음 리셋 예정", "NEXT RESET"), 1,
+                when: Voice.Pick("12월 30일 18:42", "DEC 30 18:42")),
             new Frame { Mode = Screen.NoSignal, Head = "NO SIGNAL", Foot = Voice.Pick("데이터 대기 중", "WAITING FOR DATA") }
         };
     }
@@ -84,7 +89,7 @@ internal static partial class FullTest
             foreach (var f in frames)
             {
                 TestTitle(f.Head);
-                foreach (char c in f.Foot)
+                foreach (char c in f.Big + f.Foot + f.When)
                     Require(c <= 127 || ScreenGlyphs.Characters.IndexOf(c) >= 0, "missing footer glyph");
             }
             foreach (string head in new[] { "ON AIR", "LOADING.", "LOADING..", "5H LEFT", "WEEKLY LEFT", "WEEKLY REFILL" })

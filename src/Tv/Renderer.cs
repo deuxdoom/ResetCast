@@ -8,7 +8,7 @@ namespace ResetCast.Tv;
 internal struct Frame
 {
     internal Screen Mode;
-    internal string Head, Big, Foot, Badge;
+    internal string Head, Big, Foot, Badge, When, Zone;
     internal double Fraction;
     internal int Global, Five, Week;
     internal int Act, Age;
@@ -107,7 +107,7 @@ internal sealed partial class Renderer : IDisposable
         g.FillEllipse(power, 197.5f, 151.5f, 17, 17);
     }
 
-    private void Text(string value, float y, float cell, int color, bool glow = true)
+    private void Text(string value, float y, float cell, int color, bool glow = true, int space = 6)
     {
         if (string.IsNullOrEmpty(value)) return;
         if (Voice.Ko)
@@ -116,11 +116,11 @@ internal sealed partial class Renderer : IDisposable
             foreach (char c in value)
                 if (c > 127 && c != '°')
                 {
-                    Hangul(value, y, cell, color, glow);
+                    Hangul(value, y, cell, color, glow, space);
                     return;
                 }
         }
-        float start = 120 - (value.Length * 6 - 1) * cell / 2;
+        float start = 120 - TextWidth(value, space) * cell / 2;
         if (cell == 1) start = (float)Math.Round(start);
         for (int offset = glow ? (cell == 1 ? 1 : 2) : 0; offset >= 0; offset--)
         {
@@ -129,6 +129,7 @@ internal sealed partial class Renderer : IDisposable
             float x = start + offset - 2*extra;
             foreach (char ch in value)
             {
+                if (ch == ' ') { x += space * cell; continue; }
                 var glyph = PixelFont.Offset(ch);
                 for (int row = 0; row < 7; row++)
                     for (int col = 0; col < 5; col++)
@@ -192,7 +193,8 @@ internal sealed partial class Renderer : IDisposable
                     g.FillRectangle(Brush(Mint), x, y+3, 7, 1);
                     g.FillRectangle(fill, x+3, y, 1, 7);
                 }
-                Star(42,54); Star(192,60); Star(50,86); Star(184,88);
+                Star(42,54); Star(192,60);
+                Star(50, f.When == null ? 86 : 73); Star(184, f.When == null ? 88 : 74);
                 if (landed < 1)
                     Box(Brush(White, (int)(96 * Math.Pow(Math.Sin(3*Math.PI*landed), 6))), 28, 24, 184, 112, 13);
             }
@@ -228,18 +230,29 @@ internal sealed partial class Renderer : IDisposable
     private void Content(Frame f, int accent, double landed)
     {
         if (f.Mode == Screen.Clock) { Clock(f); return; }
+        bool dated = f.When != null;
         if (f.Act != 0) Expression(f.Act, f.Age);
+        else if (dated)
+        {
+            string title = (Voice.Ko ? Header(f.Head) ?? f.Head : f.Head) + " " + f.Zone;
+            float heading = Math.Min(2, 166f / TextWidth(title));
+            Text(title, 40 - 3.5f * heading, heading, accent);
+            float size = Math.Min(4, 166f / TextWidth(f.Big));
+            Text(f.Big, 66 - 3.5f * size, size, f.Mode == Screen.Watch ? 0xffe3b0 : White);
+        }
         else
         {
             Text(f.Head, 34, 2, accent);
             Text(f.Big, 54, f.Big?.Length > 5 ? 4 : 5, accent == Amber ? 0xffe3b0 : accent == Mint ? 0xf0fff8 : White);
         }
-        Box(Brush(accent, 36), 40, 97, 160, 11, 2, 5);
-        Box(Brush(accent), 40, 97, 160, 11, 2, 1.2f);
+        int top = dated ? 84 : 97, height = dated ? 8 : 11;
+        Box(Brush(accent, 36), 40, top, 160, height, 2, 5);
+        Box(Brush(accent), 40, top, 160, height, 2, 1.2f);
         int on = (int)Math.Round(f.Fraction * Math.Min(1, landed * 1.5) * 26);
         for (int i = 0; i < 26; i++)
-            g.FillRectangle(Brush(i < on ? accent : 0x0f2a3a), 42 + 6*i, 99, 5, 7);
-        Text(f.Foot, 116, 1, accent);
+            g.FillRectangle(Brush(i < on ? accent : 0x0f2a3a), 42 + 6*i, top + 2, 5, height - 4);
+        if (dated) Text(f.When, 99, 1.5f, White, false, space: 4);
+        Text(f.Foot, dated ? 118 : 116, 1, accent);
     }
 
     private void Static(Frame f)

@@ -15,15 +15,18 @@ $utf8 = [Text.UTF8Encoding]::new($false, $true)
 
 $log = [IO.File]::ReadAllText($source, $utf8).Replace("`r`n", "`n")
 $sections = $log -csplit '(?m)^## '
-if ($sections.Count -lt 3 -or $sections[1] -cnotmatch '^\[Unreleased\](\n|$)') {
-    throw 'changelog.md 맨 위에 ## [Unreleased]와 최신 버전 항목이 필요합니다.'
-}
-$entry = $sections[2].Trim() -csplit '(?m)^### '
-if ($entry[0].Trim() -cnotmatch '^\[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$') {
-    throw '최신 버전 제목은 ## [1.0.0] - 2026-12-14 형식이어야 합니다.'
+if ($sections.Count -lt 2) { throw 'changelog.md에 버전 항목이 필요합니다.' }
+$entry = $sections[1].Trim() -csplit '(?m)^### '
+if ($entry[0].Trim() -cnotmatch '^\[(\d+\.\d+\.\d+)\] - (배포예정|\d{4}-\d{2}-\d{2})$') {
+    throw '최신 버전 제목에는 배포예정 또는 배포일(YYYY-MM-DD)을 적어 주세요.'
 }
 $latest = $Matches[1]
-$null = [DateTime]::ParseExact($Matches[2], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+$pending = $Matches[2] -ceq '배포예정'
+if ($pending) {
+    if ($Tag) { throw '태그를 배포하기 전에 changelog.md의 배포예정을 실제 날짜로 바꿔 주세요.' }
+} else {
+    $null = [DateTime]::ParseExact($Matches[2], 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+}
 if ($version -cne $latest) { throw "프로젝트 버전($version)과 변경 이력($latest)이 다릅니다." }
 if ($Tag -and $Tag -cne "v$version") { throw "태그($Tag)와 프로젝트 버전(v$version)이 다릅니다." }
 if ($Executable -and (Get-Item -LiteralPath $Executable).VersionInfo.ProductVersion -cne $version) {
@@ -39,7 +42,8 @@ $headings = @{
     Security   = '🔐 보안'
 }
 $lines = [Collections.Generic.List[string]]::new()
-$lines.Add("## 🚀 What's New in $version")
+if ($pending) { $lines.Add("## [$version] - 배포예정") }
+else { $lines.Add("## 🚀 What's New in $version") }
 if ($entry.Count -lt 2) { throw '최신 버전의 변경 사항이 비어 있습니다.' }
 for ($i = 1; $i -lt $entry.Count; $i++) {
     $group = $entry[$i].Trim() -split "`n"
@@ -60,22 +64,27 @@ for ($i = 1; $i -lt $entry.Count; $i++) {
 }
 
 $repo = 'https://github.com/deuxdoom/ResetCast'
-$download = "$repo/releases/download/v$version"
-$lines.AddRange([string[]]@(
-    '',
-    '---',
-    '',
-    '### 📦 설치 방법',
-    '',
-    "[ResetCast.exe]($download/ResetCast.exe)를 쓰기 가능한 폴더에 저장하고 실행하세요. 설정 파일은 같은 폴더에 자동으로 생깁니다.",
-    '전체 리셋 알림은 바로 받을 수 있습니다. 내 한도도 보려면 [Codex CLI](https://developers.openai.com/codex/cli/)에 로그인하세요.',
-    '',
-    '### 🔐 파일 검증',
-    '',
-    "PowerShell에서 ``Get-FileHash .\ResetCast.exe -Algorithm SHA256``을 실행하고 [SHA256SUMS.txt]($download/SHA256SUMS.txt)의 값과 비교하세요.",
-    '',
-    "**💬 [질문과 제보]($repo/issues)** · **🔍 [전체 변경 기록]($repo/blob/v$version/changelog.md)**"
-))
+if ($pending) {
+    $lines.Add('')
+    $lines.Add("[현재 공개 버전]($repo/releases/latest) · [전체 변경 기록](changelog.md)")
+} else {
+    $download = "$repo/releases/download/v$version"
+    $lines.AddRange([string[]]@(
+        '',
+        '---',
+        '',
+        '### 📦 설치 방법',
+        '',
+        "[ResetCast.exe]($download/ResetCast.exe)를 쓰기 가능한 폴더에 저장하고 실행하세요. 설정 파일은 같은 폴더에 자동으로 생깁니다.",
+        '전체 리셋 알림은 바로 받을 수 있습니다. 내 한도도 보려면 [Codex CLI](https://developers.openai.com/codex/cli/)에 로그인하세요.',
+        '',
+        '### 🔐 파일 검증',
+        '',
+        "PowerShell에서 ``Get-FileHash .\ResetCast.exe -Algorithm SHA256``을 실행하고 [SHA256SUMS.txt]($download/SHA256SUMS.txt)의 값과 비교하세요.",
+        '',
+        "**💬 [질문과 제보]($repo/issues)** · **🔍 [전체 변경 기록]($repo/blob/v$version/changelog.md)**"
+    ))
+}
 $content = ($lines -join "`n") + "`n"
 if ($Check) {
     if (!(Test-Path -LiteralPath $output -PathType Leaf) -or

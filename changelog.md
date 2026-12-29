@@ -3,7 +3,20 @@
 ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니다.
 이 문서는 [Keep a Changelog 1.1.0](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며, 버전은 [유의적 버전 2.0.0](https://semver.org/lang/ko/)을 사용합니다.
 
-## [Unreleased]
+## [1.0.2] - 배포예정
+
+### Changed
+
+- **리셋 예고** 날짜와 시간대를 함께 표시합니다.
+  - 예고 시작 전에는 시작까지, 시작 후에는 마감까지 남은 시간을 시·분으로 표시합니다.
+  - 날씨 도시의 시간대로 월·일과 시각을 표시합니다. 도시 시간대를 알 수 없으면 PC 시간대를 씁니다.
+  - 확정 화면에는 공지에 기록된 리셋 시각을 표시합니다. 시각 정보가 없으면 생략합니다.
+
+### Fixed
+
+- **채널 전환** 예고와 확정도 설정한 간격을 따릅니다.
+  - 자동 채널 전환에서 선택한 10초, 15초, 30초 또는 60초 뒤에 다른 채널로 넘어갑니다.
+  - 유효한 예고는 순환 중 다시 볼 수 있습니다. 자동 전환을 끄면 알림 화면을 유지합니다.
 
 ## [1.0.1] - 2026-12-15
 
@@ -52,6 +65,6 @@ ResetCast 사용자에게 중요한 변경 사항을 버전별로 기록합니�
 - **[웹 체험](https://deuxdoom.github.io/ResetCast/?lang=ko#preview)** 설치나 로그인 없이 알림음을 듣고 TV와 펫, 시계를 조작할 수 있습니다.
   - 웹 체험에서는 예시 한도와 날씨를 사용합니다.
 
-[Unreleased]: https://github.com/deuxdoom/ResetCast/compare/v1.0.1...HEAD
+[1.0.2]: https://github.com/deuxdoom/ResetCast/compare/v1.0.1...HEAD
 [1.0.1]: https://github.com/deuxdoom/ResetCast/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/deuxdoom/ResetCast/releases/tag/v1.0.0

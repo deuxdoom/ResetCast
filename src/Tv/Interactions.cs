@@ -151,7 +151,7 @@ internal sealed partial class TvWindow
         if (clickAt > 0 && ms >= clickAt)
         {
             clickAt = 0;
-            if (brain.Mode == Screen.Landed) { brain.Acknowledge(); page = 0; decision = default; }
+            if (brain.Mode is Screen.Landed or Screen.Refill) { brain.Acknowledge(); page = 0; decision = default; }
             else if (channel == IdleCycle.Remaining) page = clockMode == "off" ? 1 : IdleCycle.Clock;
             else page = showingPet ? 1 : frame.Mode == Screen.Forecast ? 3 : frame.Mode == Screen.OnAir ? 2 : 1;
             automatic = ms + 30000;
